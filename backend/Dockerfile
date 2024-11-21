@@ -1,19 +1,20 @@
-FROM node:20-alpine
+# Use the official Node.js image as the base
+FROM node:18-alpine
 
-RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
+# Set working directory in the container
+WORKDIR /app
 
-WORKDIR /home/node/app
+# Copy package.json and package-lock.json to install dependencies
+COPY package*.json ./
 
-USER node
+# Install all dependencies, including devDependencies
+RUN npm install --omit=optional
 
-COPY --chown=node:node package*.json ./
+# Copy the rest of the application files
+COPY . .
 
-RUN npm ci
-
-COPY --chown=node:node . .
-
-ENV PORT=3000
-
+# Expose the port your application will run on
 EXPOSE 3000
 
-CMD ["node", "index.js"]
+# Start the application in development mode
+CMD ["npm", "run", "dev"]
