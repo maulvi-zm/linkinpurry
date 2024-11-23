@@ -37,6 +37,7 @@
         "depd": "^2.0.0",
         "destroy": "^1.2.0",
         "diff": "^4.0.2",
+        "dotenv": "^16.4.5",
         "ee-first": "^1.1.1",
         "encodeurl": "^2.0.0",
         "es-define-property": "^1.0.0",

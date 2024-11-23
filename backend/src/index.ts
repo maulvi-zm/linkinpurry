@@ -1,15 +1,18 @@
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
+import * as dotenv from 'dotenv';
+
+dotenv.config(); 
 
 const app = new Hono();
 const port = parseInt(process.env.PORT || '3000', 10);
 
 app.get('/', (c) => c.text('Hono + TypeScript Server'));
 
-// dummy endpoint
+// Dummy endpoint
 app.get('/api/dummy', (c) => c.json({ message: 'test this' }));
 
-// start the server
+// Start the server
 serve({
   fetch: app.fetch,
   port: port
