@@ -3,15 +3,11 @@ import { serve } from '@hono/node-server';
 import * as dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
+import { PrismaClient } from '@prisma/client';
 
 dotenv.config();
 
-interface User {
-  userId: string;
-  email: string;
-  password: string;
-  role: string;
-}
+const prisma = new PrismaClient();
 
 interface JWTPayload {
   userId: string;
@@ -31,15 +27,6 @@ const port = parseInt(process.env.PORT || '3000', 10);
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
 const SALT_ROUNDS = 10;
 const TOKEN_EXPIRATION = 3600; // 1 hour
-
-const users: User[] = [
-  {
-    userId: '1',
-    email: 'user@example.com',
-    password: bcrypt.hashSync('password', SALT_ROUNDS),
-    role: 'job_seeker',
-  },
-];
 
 const authMiddleware = async (c: any, next: any) => {
   if (c.req.path === '/api/login') {
@@ -67,16 +54,21 @@ app.post('/api/login', async (c) => {
   try {
     const { identifier, password } = await c.req.json();
 
-    const user = users.find((u) => u.email === identifier);
-    if (!user || !bcrypt.compareSync(password, user.password)) {
+    const user = await prisma.user.findUnique({
+      where: {
+        email: identifier,
+      },
+    });
+
+    if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
       return c.json({ success: false, message: 'Invalid identifier or password', body: {} }, 401);
     }
 
     const token = jwt.sign(
       {
-        userId: user.userId,
+        userId: user.id.toString(),
         email: user.email,
-        role: user.role,
+        role: 'user', // Assuming role is 'user' for now
         iat: Math.floor(Date.now() / 1000),
         exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
       },
