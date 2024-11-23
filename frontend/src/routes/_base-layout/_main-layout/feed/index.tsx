@@ -11,7 +11,7 @@ interface Post {
   timestamp: string
 }
 
-export const Route = createFileRoute('/_base-layout/_main-layout/feeds/')({
+export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
   component: Feed,
 })
 
