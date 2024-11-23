@@ -15,7 +15,6 @@ export function ProfileOwner({ profileData }: { profileData: any }) {
     }
 
     const handleSave = async () => {
-        // Implement save logic here
         setIsEditing(false)
     }
 

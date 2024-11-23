@@ -8,7 +8,6 @@ export function ProfileConnected({ profileData, currentUserId }: { profileData: 
 
     const handleDisconnect = async () => {
         setIsDisconnecting(true)
-        // Implement disconnection logic here
         setIsDisconnecting(false)
     }
 
