@@ -1,12 +1,20 @@
-import express, { Express, Request, Response } from "express";
+import { Hono } from 'hono';
+import { serve } from '@hono/node-server';
 
-const app: Express = express();
-const port = process.env.PORT || 3000;
+const app = new Hono();
+const port = parseInt(process.env.PORT || '3000', 10);
 
-app.get("/", (req: Request, res: Response) => {
-    res.send("Express + TypeScript Server");
+app.get('/', (c) => c.text('Hono + TypeScript Server'));
+
+// dummy endpoint
+app.get('/api/dummy', (c) => c.json({ message: 'test this' }));
+
+// start the server
+serve({
+  fetch: app.fetch,
+  port: port
+}, (info) => {
+  console.log(`[server]: Server is running at http://localhost:${port}`);
 });
 
-app.listen(port, () => {
-    console.log(`[server]: Server is running at http://localhost:${port}`);
-});
+export default app;
