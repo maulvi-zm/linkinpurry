@@ -1,6 +1,4 @@
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
-import ConnectionRecommendation from '@/components/connections/connection-recommendation'
-import ConnectionRequest from '@/components/connections/connection-request'
 import { ModeToggle } from '@/components/theme-handler/mode-toggle'
 import {
     Breadcrumb,
@@ -17,15 +15,6 @@ import {
     SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip'
-import { UserPlus } from 'lucide-react'
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
-
 export const Route = createFileRoute('/_base-layout')({
     component: MainLayout,
 })
