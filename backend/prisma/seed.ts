@@ -4,8 +4,8 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 const users = [
-    { username: 'user1', email: 'user1@example.com', password: 'password1' },
-    { username: 'user2', email: 'user2@example.com', password: 'password2' },
+    { username: 'user1', email: 'user1@example.com', name:'name1', password: 'password1' },
+    { username: 'user2', email: 'user2@example.com',  name:'name2', password: 'password2' },
 ];
 
 async function main() {
@@ -20,6 +20,7 @@ async function main() {
             data: {
                 username: user.username,
                 email: user.email,
+                name: user.name,
                 passwordHash: hashedPassword,
             },
         });

@@ -57,13 +57,14 @@ loginRouter.openapi(loginRoute, async (c) => {
 
 registerRouter.openapi(registerRoute, async (c) => {
     try {
-        const { username, email, password } = await c.req.json<RegisterRequest>();
+        const { username, email, name, password } = await c.req.json<RegisterRequest>();
         const hashedPassword = bcrypt.hashSync(password, SALT_ROUNDS);
 
         const user = await prisma.user.create({
             data: {
                 username,
                 email,
+                name,
                 passwordHash: hashedPassword,
             },
         });
@@ -72,6 +73,7 @@ registerRouter.openapi(registerRoute, async (c) => {
             {
                 userId: user.id.toString(),
                 email: user.email,
+                name: user.name,
                 iat: Math.floor(Date.now() / 1000),
                 exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
             },

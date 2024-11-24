@@ -15,6 +15,7 @@ export const RegisterRequestSchema = z.object({
 export const JWTPayloadSchema = z.object({
     id: z.string(),
     email: z.string().email(),
+    name: z.string(),
     role: z.enum(['user', 'admin']),
     iat: z.number(),
     exp: z.number(),
@@ -31,6 +32,7 @@ export const AuthResponseSchema = z.object({
 export const UserSchema = z.object({
     id: z.string(),
     username: z.string(),
+    name: z.string(),
     email: z.string().email(),
     role: z.enum(['user', 'admin']).default('user'),
     passwordHash: z.string(),
