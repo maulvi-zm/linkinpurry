@@ -11,13 +11,13 @@ model User {
     id                    BigInt              @id @default(autoincrement())
     username              String              @unique
     email                 String              @unique
-    passwordHash          String
-    name                  String
-    profilePhoto          String              @default("default-profile-photo.png")
-    workHistory           String              @default("")
-    skills                String              @default("")
-    createdAt             DateTime            @default(now())
-    updatedAt             DateTime            @updatedAt
+    passwordHash          String              @map("password_hash")
+    fullName              String?             @map("full_name")
+    profilePhotoPath      String              @default("default-profile-photo.png") @map("profile_photo_path")
+    workHistory           String?             @default("") @map("work_history")
+    skills                String?             @default("")
+    createdAt             DateTime            @default(now()) @map("created_at")
+    updatedAt             DateTime            @updatedAt @map("updated_at")
     Feed                  Feed[]
     ChatFrom              Chat[]              @relation("ChatFrom")
     ChatTo                Chat[]              @relation("ChatTo")
@@ -30,8 +30,8 @@ model User {
 
 model Feed {
     id        BigInt   @id @default(autoincrement())
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
     content   String
     userId    BigInt
     User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -50,7 +50,7 @@ model Chat {
 model ConnectionRequest {
     fromId    BigInt
     toId      BigInt
-    createdAt DateTime
+    createdAt DateTime @map("created_at")
     From      User     @relation("ConnectionRequestFrom", fields: [fromId], references: [id], onDelete: Cascade)
     To        User     @relation("ConnectionRequestTo", fields: [toId], references: [id], onDelete: Cascade)
 
@@ -60,7 +60,7 @@ model ConnectionRequest {
 model Connection {
     fromId    BigInt
     toId      BigInt
-    createdAt DateTime
+    createdAt DateTime @map("created_at")
     From      User     @relation("ConnectionFrom", fields: [fromId], references: [id], onDelete: Cascade)
     To        User     @relation("ConnectionTo", fields: [toId], references: [id], onDelete: Cascade)
 
@@ -71,6 +71,6 @@ model PushSubscription {
     endpoint  String   @id
     userId    BigInt?
     keys      Json
-    createdAt DateTime @default(now())
+    createdAt DateTime @default(now()) @map("created_at")
     User      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 }

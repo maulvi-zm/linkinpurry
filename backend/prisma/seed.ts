@@ -2,31 +2,64 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
-
-const users = [
-    { username: 'user1', email: 'user1@example.com', name:'name1', password: 'password1' },
-    { username: 'user2', email: 'user2@example.com',  name:'name2', password: 'password2' },
-];
+const SALT_ROUNDS = 10;
 
 async function main() {
-    // clear existing data
+    // Clear existing data
+    await prisma.feed.deleteMany();
+    await prisma.chat.deleteMany();
+    await prisma.connectionRequest.deleteMany();
+    await prisma.connection.deleteMany();
+    await prisma.pushSubscription.deleteMany();
     await prisma.user.deleteMany();
 
+    // Reset auto-increment index
     await prisma.$executeRaw`ALTER SEQUENCE "User_id_seq" RESTART WITH 1`;
+    await prisma.$executeRaw`ALTER SEQUENCE "Feed_id_seq" RESTART WITH 1`;
+    await prisma.$executeRaw`ALTER SEQUENCE "Chat_id_seq" RESTART WITH 1`;
 
+    // Seed users
+    const users = [
+        {
+            username: 'user1',
+            email: 'user1@example.com',
+            passwordHash: bcrypt.hashSync('password1', SALT_ROUNDS),
+            fullName: 'User One',
+            profilePhotoPath: 'default-profile-photo.png',
+            workHistory: 'Worked at Company A',
+            skills: 'JavaScript, TypeScript',
+        },
+        {
+            username: 'user2',
+            email: 'user2@example.com',
+            passwordHash: bcrypt.hashSync('password2', SALT_ROUNDS),
+            fullName: 'User Two',
+            profilePhotoPath: 'default-profile-photo.png',
+            workHistory: 'Worked at Company B',
+            skills: 'Python, Django',
+        },
+    ];
+
+    const createdUsers = [];
     for (const user of users) {
-        const hashedPassword = bcrypt.hashSync(user.password, 10);
-        await prisma.user.create({
-            data: {
-                username: user.username,
-                email: user.email,
-                name: user.name,
-                passwordHash: hashedPassword,
-            },
+        const createdUser = await prisma.user.create({
+            data: user,
+        });
+        createdUsers.push(createdUser);
+    }
+    // Seed feeds
+    const feeds = [
+        { content: 'Feed content 1', userId: createdUsers[0].id },
+        { content: 'Feed content 2', userId: createdUsers[1].id },
+    ];
+
+    for (const feed of feeds) {
+        await prisma.feed.create({
+            data: feed,
         });
     }
 
-    console.log('Database has been seeded with multiple users.');
+    console.log("berhasil");
 }
 
 main()

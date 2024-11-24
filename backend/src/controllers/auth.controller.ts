@@ -65,8 +65,9 @@ registerRouter.openapi(registerRoute, async (c) => {
             data: {
                 username,
                 email,
-                name,
+                fullName: name,
                 passwordHash: hashedPassword,
+                profilePhotoPath: 'default-profile-photo.png',
                 workHistory: '',
                 skills: '',
             },
@@ -76,7 +77,7 @@ registerRouter.openapi(registerRoute, async (c) => {
             {
                 userId: user.id.toString(),
                 email: user.email,
-                name: user.name,
+                name: user.fullName,
                 iat: Math.floor(Date.now() / 1000),
                 exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
             },
@@ -106,8 +107,8 @@ profileRouter.openapi(updateProfileRoute, async (c) => {
         const user = await prisma.user.update({
             where: { id: BigInt(user_id) },
             data: {
-                name,
-                profilePhoto: profile_photo || 'default-profile-photo.png',
+                fullName: name,
+                profilePhotoPath: profile_photo || 'default-profile-photo.png',
                 workHistory: work_history || '',
                 skills: skills || '',
             },
