@@ -4,6 +4,7 @@ import * as dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
+import { authMiddleware } from './middleware/authMiddleware'; 
 
 dotenv.config();
 
@@ -27,26 +28,6 @@ const port = parseInt(process.env.PORT || '3000', 10);
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
 const SALT_ROUNDS = 10;
 const TOKEN_EXPIRATION = 3600; // 1 hour
-
-const authMiddleware = async (c: any, next: any) => {
-  if (c.req.path === '/api/login') {
-    return next();
-  }
-
-  const authHeader = c.req.header('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return c.json({ message: 'Unauthorized' }, 401);
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, SECRET_KEY) as JWTPayload;
-    c.set('user', decoded);
-    await next();
-  } catch (err) {
-    return c.json({ message: 'Unauthorized' }, 401);
-  }
-};
 
 app.use('/api/*', authMiddleware);
 
@@ -79,6 +60,38 @@ app.post('/api/login', async (c) => {
     return c.json({ success: true, message: 'Login successful', body: { token } });
   } catch (error) {
     console.error('Login error:', error);
+    return c.json({ success: false, message: 'Internal server error', body: {} }, 500);
+  }
+});
+
+app.post('/api/register', async (c) => {
+  try {
+    const { username, email, password } = await c.req.json();
+
+    const hashedPassword = bcrypt.hashSync(password, SALT_ROUNDS);
+
+    const user = await prisma.user.create({
+      data: {
+        username,
+        email,
+        passwordHash: hashedPassword,
+      },
+    });
+
+    const token = jwt.sign(
+      {
+        userId: user.id.toString(),
+        email: user.email,
+        role: 'user', // Assuming role is 'user' for now
+        iat: Math.floor(Date.now() / 1000),
+        exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
+      },
+      SECRET_KEY
+    );
+
+    return c.json({ success: true, message: 'User registered successfully', body: { token } });
+  } catch (error) {
+    console.error('Registration error:', error);
     return c.json({ success: false, message: 'Internal server error', body: {} }, 500);
   }
 });
