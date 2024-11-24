@@ -1,0 +1,72 @@
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+model User {
+    id                    BigInt              @id @default(autoincrement())
+    username              String              @unique
+    email                 String              @unique
+    passwordHash          String
+    createdAt             DateTime            @default(now())
+    updatedAt             DateTime            @updatedAt
+    Feed                  Feed[]
+    ChatFrom              Chat[]              @relation("ChatFrom")
+    ChatTo                Chat[]              @relation("ChatTo")
+    PushSubscriptions     PushSubscription[]
+    ConnectionRequestFrom ConnectionRequest[] @relation("ConnectionRequestFrom")
+    ConnectionRequestTo   ConnectionRequest[] @relation("ConnectionRequestTo")
+    ConnectionFrom        Connection[]        @relation("ConnectionFrom")
+    ConnectionTo          Connection[]        @relation("ConnectionTo")
+}
+
+model Feed {
+    id        BigInt   @id @default(autoincrement())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    content   String
+    userId    BigInt
+    User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Chat {
+    id        BigInt   @id @default(autoincrement())
+    timestamp DateTime @default(now())
+    fromId    BigInt
+    toId      BigInt
+    message   String
+    From      User     @relation("ChatFrom", fields: [fromId], references: [id], onDelete: Cascade)
+    To        User     @relation("ChatTo", fields: [toId], references: [id], onDelete: Cascade)
+}
+
+model ConnectionRequest {
+    fromId    BigInt
+    toId      BigInt
+    createdAt DateTime
+    From      User     @relation("ConnectionRequestFrom", fields: [fromId], references: [id], onDelete: Cascade)
+    To        User     @relation("ConnectionRequestTo", fields: [toId], references: [id], onDelete: Cascade)
+
+    @@id([fromId, toId])
+}
+
+model Connection {
+    fromId    BigInt
+    toId      BigInt
+    createdAt DateTime
+    From      User     @relation("ConnectionFrom", fields: [fromId], references: [id], onDelete: Cascade)
+    To        User     @relation("ConnectionTo", fields: [toId], references: [id], onDelete: Cascade)
+
+    @@id([fromId, toId])
+}
+
+model PushSubscription {
+    endpoint  String   @id
+    userId    BigInt?
+    keys      Json
+    createdAt DateTime @default(now())
+    User      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
