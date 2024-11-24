@@ -52,16 +52,16 @@ app.use('/api/*', authMiddleware);
 
 app.post('/api/login', async (c) => {
   try {
-    const { identifier, password } = await c.req.json();
+    const { email, password } = await c.req.json();
 
     const user = await prisma.user.findUnique({
       where: {
-        email: identifier,
+        email: email,
       },
     });
 
     if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
-      return c.json({ success: false, message: 'Invalid identifier or password', body: {} }, 401);
+      return c.json({ success: false, message: 'Invalid email or password', body: {} }, 401);
     }
 
     const token = jwt.sign(
@@ -78,6 +78,7 @@ app.post('/api/login', async (c) => {
     c.header('Set-Cookie', `token=${token}; HttpOnly; Max-Age=${TOKEN_EXPIRATION}`);
     return c.json({ success: true, message: 'Login successful', body: { token } });
   } catch (error) {
+    console.error('Login error:', error);
     return c.json({ success: false, message: 'Internal server error', body: {} }, 500);
   }
 });
