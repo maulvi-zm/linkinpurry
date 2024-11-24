@@ -13,7 +13,7 @@ interface JWTPayload {
 }
 
 const authMiddleware = async (c: any, next: any) => {
-  if (c.req.path === '/api/login' || '/api/register') {
+  if (c.req.path === '/api/login' || c.req.path === '/api/register') {
     return next();
   }
 
