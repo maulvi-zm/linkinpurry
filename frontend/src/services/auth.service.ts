@@ -68,11 +68,4 @@ export const authService = {
         }
     },
 
-    /**
-     * Checks if a user is currently authenticated
-     * @returns boolean indicating if user is authenticated
-     */
-    isAuthenticated: (): boolean => {
-        return !!localStorage.getItem(AUTH_TOKEN_KEY);
-    },
 };

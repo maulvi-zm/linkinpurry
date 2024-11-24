@@ -13,7 +13,6 @@
 import { Route as rootRoute } from './routes/__root'
 import { Route as BaseLayoutImport } from './routes/_base-layout'
 import { Route as AuthLayoutImport } from './routes/_auth-layout'
-import { Route as guardImport } from './routes/__guard'
 import { Route as BaseLayoutIndexImport } from './routes/_base-layout/index'
 import { Route as BaseLayoutMainLayoutImport } from './routes/_base-layout/_main-layout'
 import { Route as AuthLayoutRegisterIndexImport } from './routes/_auth-layout/register/index'
@@ -30,11 +29,6 @@ const BaseLayoutRoute = BaseLayoutImport.update({
 
 const AuthLayoutRoute = AuthLayoutImport.update({
   id: '/_auth-layout',
-  getParentRoute: () => rootRoute,
-} as any)
-
-const guardRoute = guardImport.update({
-  id: '/__guard',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -79,13 +73,6 @@ const BaseLayoutMainLayoutFeedIndexRoute =
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/__guard': {
-      id: '/__guard'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof guardImport
-      parentRoute: typeof rootRoute
-    }
     '/_auth-layout': {
       id: '/_auth-layout'
       path: ''
@@ -208,7 +195,6 @@ export interface FileRoutesByTo {
 
 export interface FileRoutesById {
   __root__: typeof rootRoute
-  '/__guard': typeof guardRoute
   '/_auth-layout': typeof AuthLayoutRouteWithChildren
   '/_base-layout': typeof BaseLayoutRouteWithChildren
   '/_base-layout/_main-layout': typeof BaseLayoutMainLayoutRouteWithChildren
@@ -226,7 +212,6 @@ export interface FileRouteTypes {
   to: '' | '/' | '/login' | '/register' | '/feed' | '/user'
   id:
     | '__root__'
-    | '/__guard'
     | '/_auth-layout'
     | '/_base-layout'
     | '/_base-layout/_main-layout'
@@ -239,13 +224,11 @@ export interface FileRouteTypes {
 }
 
 export interface RootRouteChildren {
-  guardRoute: typeof guardRoute
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   BaseLayoutRoute: typeof BaseLayoutRouteWithChildren
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  guardRoute: guardRoute,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   BaseLayoutRoute: BaseLayoutRouteWithChildren,
 }
@@ -260,13 +243,9 @@ export const routeTree = rootRoute
     "__root__": {
       "filePath": "__root.tsx",
       "children": [
-        "/__guard",
         "/_auth-layout",
         "/_base-layout"
       ]
-    },
-    "/__guard": {
-      "filePath": "__guard.tsx"
     },
     "/_auth-layout": {
       "filePath": "_auth-layout.tsx",
