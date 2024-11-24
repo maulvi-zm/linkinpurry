@@ -7,9 +7,12 @@ import {
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarRail,
 } from "@/components/ui/sidebar"
 import { Home, Shell, Users } from "lucide-react"
 import { NavMain } from "./nav-main"
+import { IconLink } from "../utils/link-icon"
 
 const data = {
     user: {
@@ -18,8 +21,8 @@ const data = {
         avatar: "/avatars/shadcn.jpg",
     },
     navMain: [
-        { title: 'Feed', icon: Home, href: '/', isActive: true },
-        { title: 'Users', icon: Users, href: '/users', isActive: false },
+        { title: 'Feed', icon: Home, href: '/feed', isActive: true },
+        { title: 'Users', icon: Users, href: '/user', isActive: false },
 
     ],
 }
@@ -27,14 +30,24 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return (
         <Sidebar collapsible="icon" {...props}>
-            <SidebarHeader>
+            <SidebarHeader className="">
                 <SidebarMenu>
-                    <SidebarMenuButton tooltip="LinkinPurry">
-                        <Shell />
-                        <p className="font-bold">
-                            LinkinPurry
-                        </p>
-                    </SidebarMenuButton>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            size="lg"
+                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                        >
+                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-[#fb6415] text-sidebar-primary-foreground">
+                                <IconLink icon={<Shell className="size-4" />} to="/" />
+                            </div>
+                            <div className="grid flex-1 text-left text-sm leading-tight">
+                                <span className="truncate font-semibold">
+                                    Linkinpurry
+                                </span>
+                                <span className="truncate text-xs">Your network expander</span>
+                            </div>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
@@ -43,6 +56,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarFooter>
                 <NavUser user={data.user} />
             </SidebarFooter>
+            <SidebarRail />
         </Sidebar>
     )
 }

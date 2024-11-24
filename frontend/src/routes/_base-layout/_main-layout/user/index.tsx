@@ -1,16 +1,11 @@
-import { getProfileData } from '@/services/profile.service'
-import { getCurrentUser } from '@/services/auth.service'
-import { ProfilePublic } from '../../../../components/profile/profile-public'
-import { ProfileUnconnected } from '../../../../components/profile/profile-unconnected'
-import { ProfileConnected } from '../../../../components/profile/profile-connected'
-import { ProfileOwner } from '../../../../components/profile/profile-owner'
+import { getCurrentUser, getProfileData } from '@/services/user.service'
+import { ProfilePublic } from '../../../../components/user/profile-public'
+import { ProfileUnconnected } from '../../../../components/user/profile-unconnected'
+import { ProfileConnected } from '../../../../components/user/profile-connected'
+import { ProfileOwner } from '../../../../components/user/profile-owner'
 import { createFileRoute } from '@tanstack/react-router'
 
-// type PageProps = {
-//     params: { id: string } | undefined;
-// }
-
-export const Route = createFileRoute('/_base-layout/_main-layout/profile/')({
+export const Route = createFileRoute('/_base-layout/_main-layout/user/')({
     component: ProfilePage,
 })
 export default function ProfilePage() {

@@ -1,27 +1,65 @@
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form"
+import { authService } from '@/services/auth.service'
+import { useToast } from '@/hooks/use-toast'
 
 export const Route = createFileRoute('/_auth-layout/login/')({
+    beforeLoad: ({ context }) => {
+        if (context.isAuthenticated()) {
+            throw redirect({ to: '/' });
+        }
+    },
     component: LoginForm,
 })
 
+const formSchema = z.object({
+    identifier: z.string().min(2).max(50),
+    password: z.string().min(8),
+})
+
 function LoginForm() {
+    const { toast } = useToast()
+    const form = useForm<z.infer<typeof formSchema>>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            identifier: "",
+        },
+    })
+
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
 
-    async function onSubmit(event: React.SyntheticEvent) {
-        event.preventDefault()
+    async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true)
 
-        setTimeout(() => {
+        try {
+            await authService.login(values);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Something went wrong.",
+                description: "There was a problem with your request.",
+            })
+        } finally {
             setIsLoading(false)
-        }, 3000)
+        }
+
     }
 
     return (
-        <>
+        <div className='lg:mt-20 p-4'>
             <div className="flex flex-col space-y-2 text-center">
                 <h1 className="text-2xl font-semibold tracking-tight">Login</h1>
                 <p className="text-sm text-muted-foreground">
@@ -29,32 +67,37 @@ function LoginForm() {
                 </p>
             </div>
             <div className="grid gap-6">
-                <form onSubmit={onSubmit}>
-                    <div className="grid gap-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="m@example.com"
-                                required
-                            />
-                        </div>
-                        <div className="grid gap-2">
-                            <div className="flex items-center">
-                                <Label htmlFor="password">Password</Label>
-                                <Link to="#" className="ml-auto inline-block text-sm underline">
-                                    Forgot your password?
-                                </Link>
-                            </div>
-                            <Input id="password" type="password" required />
-                        </div>
-                        <Button type="submit" className="w-full">
-                            Login
-                        </Button>
-                    </div>
-                </form>
-                <div className="relative">
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                        <FormField
+                            control={form.control}
+                            name="identifier"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Username</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="linkinpurry" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="password"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Password</FormLabel>
+                                    <FormControl>
+                                        <Input  {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Button type="submit" className='w-full'>Login</Button>
+                    </form>
+                </Form>            <div className="relative">
                     <div className="absolute inset-0 flex items-center">
                         <span className="w-full border-t" />
                     </div>
@@ -92,6 +135,6 @@ function LoginForm() {
                 </Link>
                 .
             </p>
-        </>
+        </div >
     )
 }

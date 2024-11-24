@@ -17,8 +17,8 @@ import { Route as BaseLayoutIndexImport } from './routes/_base-layout/index'
 import { Route as BaseLayoutMainLayoutImport } from './routes/_base-layout/_main-layout'
 import { Route as AuthLayoutRegisterIndexImport } from './routes/_auth-layout/register/index'
 import { Route as AuthLayoutLoginIndexImport } from './routes/_auth-layout/login/index'
-import { Route as BaseLayoutMainLayoutProfileIndexImport } from './routes/_base-layout/_main-layout/profile/index'
-import { Route as BaseLayoutMainLayoutFeedsIndexImport } from './routes/_base-layout/_main-layout/feeds/index'
+import { Route as BaseLayoutMainLayoutUserIndexImport } from './routes/_base-layout/_main-layout/user/index'
+import { Route as BaseLayoutMainLayoutFeedIndexImport } from './routes/_base-layout/_main-layout/feed/index'
 
 // Create/Update Routes
 
@@ -55,17 +55,17 @@ const AuthLayoutLoginIndexRoute = AuthLayoutLoginIndexImport.update({
   getParentRoute: () => AuthLayoutRoute,
 } as any)
 
-const BaseLayoutMainLayoutProfileIndexRoute =
-  BaseLayoutMainLayoutProfileIndexImport.update({
-    id: '/profile/',
-    path: '/profile/',
+const BaseLayoutMainLayoutUserIndexRoute =
+  BaseLayoutMainLayoutUserIndexImport.update({
+    id: '/user/',
+    path: '/user/',
     getParentRoute: () => BaseLayoutMainLayoutRoute,
   } as any)
 
-const BaseLayoutMainLayoutFeedsIndexRoute =
-  BaseLayoutMainLayoutFeedsIndexImport.update({
-    id: '/feeds/',
-    path: '/feeds/',
+const BaseLayoutMainLayoutFeedIndexRoute =
+  BaseLayoutMainLayoutFeedIndexImport.update({
+    id: '/feed/',
+    path: '/feed/',
     getParentRoute: () => BaseLayoutMainLayoutRoute,
   } as any)
 
@@ -115,18 +115,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLayoutRegisterIndexImport
       parentRoute: typeof AuthLayoutImport
     }
-    '/_base-layout/_main-layout/feeds/': {
-      id: '/_base-layout/_main-layout/feeds/'
-      path: '/feeds'
-      fullPath: '/feeds'
-      preLoaderRoute: typeof BaseLayoutMainLayoutFeedsIndexImport
+    '/_base-layout/_main-layout/feed/': {
+      id: '/_base-layout/_main-layout/feed/'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof BaseLayoutMainLayoutFeedIndexImport
       parentRoute: typeof BaseLayoutMainLayoutImport
     }
-    '/_base-layout/_main-layout/profile/': {
-      id: '/_base-layout/_main-layout/profile/'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof BaseLayoutMainLayoutProfileIndexImport
+    '/_base-layout/_main-layout/user/': {
+      id: '/_base-layout/_main-layout/user/'
+      path: '/user'
+      fullPath: '/user'
+      preLoaderRoute: typeof BaseLayoutMainLayoutUserIndexImport
       parentRoute: typeof BaseLayoutMainLayoutImport
     }
   }
@@ -149,13 +149,13 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
 )
 
 interface BaseLayoutMainLayoutRouteChildren {
-  BaseLayoutMainLayoutFeedsIndexRoute: typeof BaseLayoutMainLayoutFeedsIndexRoute
-  BaseLayoutMainLayoutProfileIndexRoute: typeof BaseLayoutMainLayoutProfileIndexRoute
+  BaseLayoutMainLayoutFeedIndexRoute: typeof BaseLayoutMainLayoutFeedIndexRoute
+  BaseLayoutMainLayoutUserIndexRoute: typeof BaseLayoutMainLayoutUserIndexRoute
 }
 
 const BaseLayoutMainLayoutRouteChildren: BaseLayoutMainLayoutRouteChildren = {
-  BaseLayoutMainLayoutFeedsIndexRoute: BaseLayoutMainLayoutFeedsIndexRoute,
-  BaseLayoutMainLayoutProfileIndexRoute: BaseLayoutMainLayoutProfileIndexRoute,
+  BaseLayoutMainLayoutFeedIndexRoute: BaseLayoutMainLayoutFeedIndexRoute,
+  BaseLayoutMainLayoutUserIndexRoute: BaseLayoutMainLayoutUserIndexRoute,
 }
 
 const BaseLayoutMainLayoutRouteWithChildren =
@@ -180,8 +180,8 @@ export interface FileRoutesByFullPath {
   '/': typeof BaseLayoutIndexRoute
   '/login': typeof AuthLayoutLoginIndexRoute
   '/register': typeof AuthLayoutRegisterIndexRoute
-  '/feeds': typeof BaseLayoutMainLayoutFeedsIndexRoute
-  '/profile': typeof BaseLayoutMainLayoutProfileIndexRoute
+  '/feed': typeof BaseLayoutMainLayoutFeedIndexRoute
+  '/user': typeof BaseLayoutMainLayoutUserIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -189,8 +189,8 @@ export interface FileRoutesByTo {
   '/': typeof BaseLayoutIndexRoute
   '/login': typeof AuthLayoutLoginIndexRoute
   '/register': typeof AuthLayoutRegisterIndexRoute
-  '/feeds': typeof BaseLayoutMainLayoutFeedsIndexRoute
-  '/profile': typeof BaseLayoutMainLayoutProfileIndexRoute
+  '/feed': typeof BaseLayoutMainLayoutFeedIndexRoute
+  '/user': typeof BaseLayoutMainLayoutUserIndexRoute
 }
 
 export interface FileRoutesById {
@@ -201,15 +201,15 @@ export interface FileRoutesById {
   '/_base-layout/': typeof BaseLayoutIndexRoute
   '/_auth-layout/login/': typeof AuthLayoutLoginIndexRoute
   '/_auth-layout/register/': typeof AuthLayoutRegisterIndexRoute
-  '/_base-layout/_main-layout/feeds/': typeof BaseLayoutMainLayoutFeedsIndexRoute
-  '/_base-layout/_main-layout/profile/': typeof BaseLayoutMainLayoutProfileIndexRoute
+  '/_base-layout/_main-layout/feed/': typeof BaseLayoutMainLayoutFeedIndexRoute
+  '/_base-layout/_main-layout/user/': typeof BaseLayoutMainLayoutUserIndexRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '' | '/' | '/login' | '/register' | '/feeds' | '/profile'
+  fullPaths: '' | '/' | '/login' | '/register' | '/feed' | '/user'
   fileRoutesByTo: FileRoutesByTo
-  to: '' | '/' | '/login' | '/register' | '/feeds' | '/profile'
+  to: '' | '/' | '/login' | '/register' | '/feed' | '/user'
   id:
     | '__root__'
     | '/_auth-layout'
@@ -218,8 +218,8 @@ export interface FileRouteTypes {
     | '/_base-layout/'
     | '/_auth-layout/login/'
     | '/_auth-layout/register/'
-    | '/_base-layout/_main-layout/feeds/'
-    | '/_base-layout/_main-layout/profile/'
+    | '/_base-layout/_main-layout/feed/'
+    | '/_base-layout/_main-layout/user/'
   fileRoutesById: FileRoutesById
 }
 
@@ -265,8 +265,8 @@ export const routeTree = rootRoute
       "filePath": "_base-layout/_main-layout.tsx",
       "parent": "/_base-layout",
       "children": [
-        "/_base-layout/_main-layout/feeds/",
-        "/_base-layout/_main-layout/profile/"
+        "/_base-layout/_main-layout/feed/",
+        "/_base-layout/_main-layout/user/"
       ]
     },
     "/_base-layout/": {
@@ -281,12 +281,12 @@ export const routeTree = rootRoute
       "filePath": "_auth-layout/register/index.tsx",
       "parent": "/_auth-layout"
     },
-    "/_base-layout/_main-layout/feeds/": {
-      "filePath": "_base-layout/_main-layout/feeds/index.tsx",
+    "/_base-layout/_main-layout/feed/": {
+      "filePath": "_base-layout/_main-layout/feed/index.tsx",
       "parent": "/_base-layout/_main-layout"
     },
-    "/_base-layout/_main-layout/profile/": {
-      "filePath": "_base-layout/_main-layout/profile/index.tsx",
+    "/_base-layout/_main-layout/user/": {
+      "filePath": "_base-layout/_main-layout/user/index.tsx",
       "parent": "/_base-layout/_main-layout"
     }
   }

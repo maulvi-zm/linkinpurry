@@ -10,8 +10,8 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
-# Copy the rest of the application code
-COPY . .
+# Copy the rest of the node_modules
+COPY node_modules ./node_modules
 
 # Expose the port Vite runs on
 EXPOSE 5173

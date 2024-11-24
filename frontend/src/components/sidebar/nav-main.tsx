@@ -5,6 +5,8 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { Link } from "@tanstack/react-router"
+import { IconLink } from "../utils/link-icon"
 
 export function NavMain({
     items,
@@ -21,12 +23,12 @@ export function NavMain({
         <SidebarGroup>
             <SidebarMenu>
                 {items.map((item) => (
-                    <SidebarMenuItem>
+                    <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton tooltip={item.title}>
-                            {item.icon && <item.icon />}
-                            <a href={item.href}>
+                            {item.icon && <IconLink icon={<item.icon size={18} />} to={item.href} />}
+                            <Link to={item.href}>
                                 <span>{item.title}</span>
-                            </a>
+                            </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}
