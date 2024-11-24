@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -14,8 +14,15 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import { authService } from '@/services/auth.service'
+import { useToast } from '@/hooks/use-toast'
 
 export const Route = createFileRoute('/_auth-layout/register/')({
+    beforeLoad: () => {
+        if (authService.isAuthenticated()) {
+            throw redirect({ to: '/' });
+        }
+    },
     component: RegisterForm,
 })
 
@@ -31,6 +38,7 @@ const formSchema = z.object({
 
 })
 function RegisterForm() {
+    const { toast } = useToast();
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
 
     const form = useForm<z.infer<typeof formSchema>>({
@@ -47,9 +55,18 @@ function RegisterForm() {
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true)
 
-        setTimeout(() => {
+        try {
+            await authService.register(values);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Something went wrong.",
+                description: "There was a problem with your request.",
+            })
+        } finally {
             setIsLoading(false)
-        }, 3000)
+        }
+
     }
 
     return (

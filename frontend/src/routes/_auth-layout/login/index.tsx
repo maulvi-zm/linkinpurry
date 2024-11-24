@@ -1,46 +1,61 @@
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import {
     Form,
     FormControl,
-    FormDescription,
     FormField,
     FormItem,
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import { authService } from '@/services/auth.service'
+import { useToast } from '@/hooks/use-toast'
 
 export const Route = createFileRoute('/_auth-layout/login/')({
+    beforeLoad: () => {
+        if (authService.isAuthenticated()) {
+            throw redirect({ to: '/' });
+        }
+    },
     component: LoginForm,
 })
 
 const formSchema = z.object({
-    username: z.string().min(2).max(50),
+    identifier: z.string().min(2).max(50),
     password: z.string().min(8),
 })
 
 function LoginForm() {
+    const { toast } = useToast()
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            username: "",
+            identifier: "",
         },
     })
 
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
 
-    async function onSubmit(values: z.infer<typeof formSchema>, event: any) {
+    async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsLoading(true)
 
-        setTimeout(() => {
+        try {
+            await authService.login(values);
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Something went wrong.",
+                description: "There was a problem with your request.",
+            })
+        } finally {
             setIsLoading(false)
-        }, 3000)
+        }
+
     }
 
     return (
@@ -56,7 +71,7 @@ function LoginForm() {
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                         <FormField
                             control={form.control}
-                            name="username"
+                            name="identifier"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Username</FormLabel>

@@ -1,3 +1,11 @@
+export function getCurrentUser() {
+    return {
+        id: "1",
+        connections: [
+            "q"
+        ]
+    }
+}
 export function getProfileData(id: string) {
     return {
         id,
