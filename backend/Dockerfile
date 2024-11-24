@@ -8,9 +8,8 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install all dependencies, including devDependencies
-RUN npm install --omit=optional
+RUN npm install 
 
-# Copy the rest of the application files
 COPY . .
 
 # Expose the port your application will run on

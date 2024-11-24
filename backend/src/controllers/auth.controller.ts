@@ -1,0 +1,95 @@
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { loginRoute, registerRoute } from '../routes/auth.route';
+import type { LoginRequest, RegisterRequest } from '../types/auth.type';
+import { createAuthRouter, createRouter } from '../utils/router';
+
+const prisma = new PrismaClient();
+const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
+const SALT_ROUNDS = 10;
+const TOKEN_EXPIRATION = 3600; // 1 hour
+
+export const loginRouter = createRouter();
+export const loginProtectedRouter = createAuthRouter();
+export const registerRouter = createRouter();
+
+loginRouter.openapi(loginRoute, async (c) => {
+    try {
+        const { email, password } = await c.req.json<LoginRequest>();
+
+        const user = await prisma.user.findUnique({
+            where: { email }
+        });
+
+        if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
+            return c.json({
+                success: false,
+                message: 'Invalid email or password',
+                body: {}
+            }, 401);
+        }
+
+        const token = jwt.sign(
+            {
+                userId: user.id.toString(),
+                email: user.email,
+                iat: Math.floor(Date.now() / 1000),
+                exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
+            },
+            SECRET_KEY
+        );
+
+        return c.json({
+            success: true,
+            message: 'Login successful',
+            body: { token }
+        }, 200);
+    } catch (error) {
+        console.error('Login error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: {}
+        }, 500);
+    }
+});
+
+registerRouter.openapi(registerRoute, async (c) => {
+    try {
+        const { username, email, password } = await c.req.json<RegisterRequest>();
+        const hashedPassword = bcrypt.hashSync(password, SALT_ROUNDS);
+
+        const user = await prisma.user.create({
+            data: {
+                username,
+                email,
+                passwordHash: hashedPassword,
+            },
+        });
+
+        const token = jwt.sign(
+            {
+                userId: user.id.toString(),
+                email: user.email,
+                iat: Math.floor(Date.now() / 1000),
+                exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
+            },
+            SECRET_KEY
+        );
+
+        return c.json({
+            success: true,
+            message: 'User registered successfully',
+            body: { token }
+        }, 200);
+    } catch (error) {
+        console.error('Registration error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: {}
+        }, 500);
+    }
+});
+
