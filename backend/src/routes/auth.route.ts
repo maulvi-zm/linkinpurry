@@ -3,7 +3,6 @@ import {
     LoginRequestSchema,
     RegisterRequestSchema,
     AuthResponseSchema,
-    UpdateProfileRequestSchema
 } from '../types/auth.type';
 import {
     errorResponse,
@@ -11,6 +10,7 @@ import {
     validationErrorResponse,
 } from '../types/response.type';
 import { z } from 'zod';
+import { UpdateProfileRequestSchema } from '../types/user.type';
 
 export const loginRoute = createRoute({
     operationId: 'login',

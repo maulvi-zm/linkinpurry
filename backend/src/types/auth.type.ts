@@ -5,13 +5,6 @@ export const LoginRequestSchema = z.object({
     password: z.string().min(6),
 });
 
-export const UpdateProfileRequestSchema = z.object({
-    name: z.string(),
-    profile_photo: z.string().optional(),
-    work_history: z.string(),
-    skills: z.string(),
-});
-
 export const RegisterRequestSchema = z.object({
     username: z.string().min(3),
     email: z.string().email(),
@@ -36,17 +29,7 @@ export const AuthResponseSchema = z.object({
     }),
 });
 
-export const UserSchema = z.object({
-    id: z.string(),
-    username: z.string(),
-    name: z.string(),
-    email: z.string().email(),
-    role: z.enum(['user', 'admin']).default('user'),
-    passwordHash: z.string(),
-});
-
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 export type JWTPayload = z.infer<typeof JWTPayloadSchema>;
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
-export type User = z.infer<typeof UserSchema>;
