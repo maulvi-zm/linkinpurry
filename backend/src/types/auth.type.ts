@@ -5,6 +5,13 @@ export const LoginRequestSchema = z.object({
     password: z.string().min(6),
 });
 
+export const UpdateProfileRequestSchema = z.object({
+    name: z.string(),
+    profile_photo: z.string().optional(),
+    work_history: z.string(),
+    skills: z.string(),
+});
+
 export const RegisterRequestSchema = z.object({
     username: z.string().min(3),
     email: z.string().email(),

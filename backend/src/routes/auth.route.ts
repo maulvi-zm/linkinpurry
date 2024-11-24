@@ -2,13 +2,15 @@ import { createRoute } from '@hono/zod-openapi';
 import {
     LoginRequestSchema,
     RegisterRequestSchema,
-    AuthResponseSchema
+    AuthResponseSchema,
+    UpdateProfileRequestSchema
 } from '../types/auth.type';
 import {
     errorResponse,
     authorizationErrorResponse,
     validationErrorResponse,
 } from '../types/response.type';
+import { z } from 'zod';
 
 export const loginRoute = createRoute({
     operationId: 'login',
@@ -77,6 +79,43 @@ export const registerRoute = createRoute({
             description: 'Registration successful',
         },
         400: validationErrorResponse,
+        500: errorResponse,
+    },
+});
+
+export const updateProfileRoute = createRoute({
+    operationId: 'updateProfile',
+    tags: ['profile'],
+    method: 'put',
+    path: '/profile/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+        body: {
+            content: {
+                'multipart/form-data': {
+                    schema: UpdateProfileRequestSchema,
+                },
+            },
+        },
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: AuthResponseSchema,
+                    example: {
+                        success: true,
+                        message: 'Profile updated successfully',
+                        body: {},
+                    },
+                },
+            },
+            description: 'Profile updated successfully',
+        },
+        400: validationErrorResponse,
+        401: authorizationErrorResponse,
         500: errorResponse,
     },
 });

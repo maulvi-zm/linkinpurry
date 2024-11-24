@@ -1,8 +1,8 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { loginRoute, registerRoute } from '../routes/auth.route';
-import type { LoginRequest, RegisterRequest } from '../types/auth.type';
+import { loginRoute, registerRoute, updateProfileRoute } from '../routes/auth.route';
+import type { LoginRequest, RegisterRequest, UpdateProfileRequest } from '../types/auth.type';
 import { createAuthRouter, createRouter } from '../utils/router';
 
 const prisma = new PrismaClient();
@@ -13,6 +13,7 @@ const TOKEN_EXPIRATION = 3600; // 1 hour
 export const loginRouter = createRouter();
 export const loginProtectedRouter = createAuthRouter();
 export const registerRouter = createRouter();
+export const profileRouter = createRouter();
 
 loginRouter.openapi(loginRoute, async (c) => {
     try {
@@ -66,6 +67,8 @@ registerRouter.openapi(registerRoute, async (c) => {
                 email,
                 name,
                 passwordHash: hashedPassword,
+                workHistory: '',
+                skills: '',
             },
         });
 
@@ -95,3 +98,32 @@ registerRouter.openapi(registerRoute, async (c) => {
     }
 });
 
+profileRouter.openapi(updateProfileRoute, async (c) => {
+    try {
+        const { user_id } = c.req.param();
+        const { name, work_history, skills, profile_photo } = await c.req.parseBody<UpdateProfileRequest>();
+
+        const user = await prisma.user.update({
+            where: { id: BigInt(user_id) },
+            data: {
+                name,
+                profilePhoto: profile_photo || 'default-profile-photo.png',
+                workHistory: work_history || '',
+                skills: skills || '',
+            },
+        });
+
+        return c.json({
+            success: true,
+            message: 'Profile updated successfully',
+            body: {},
+        }, 200);
+    } catch (error) {
+        console.error('Profile update error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: {},
+        }, 500);
+    }
+});
