@@ -20,6 +20,12 @@ const app = new OpenAPIHono<{
     },
 });
 
+app.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT',
+});
+
 // Middleware
 app.use('*', requestId());
 app.use(async (c, next) => {
@@ -43,7 +49,7 @@ app.use(
     '/api/*',
     cors({
         credentials: true,
-        origin: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000'],
+        origin: "*"
     }),
 );
 
