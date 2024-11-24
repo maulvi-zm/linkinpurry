@@ -82,7 +82,7 @@ app.post('/api/register', async (c) => {
       {
         userId: user.id.toString(),
         email: user.email,
-        role: 'user', // Assuming role is 'user' for now
+        role: 'user', // asumsi
         iat: Math.floor(Date.now() / 1000),
         exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
       },
