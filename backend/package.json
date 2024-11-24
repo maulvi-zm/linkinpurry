@@ -7,7 +7,7 @@
         "build": "tsc",
         "start": "node dist/index.js",
         "dev": "ts-node-dev src/index.ts",
-        "seed": "ts-node prisma/seed.ts"
+        "seed": "ts-node src/prisma/seed/seed.ts"
     },
     "author": "WBD",
     "license": "ISC",
@@ -130,5 +130,8 @@
     },
     "optionalDependencies": {
         "fsevents": "^2.3.3"
+    },
+    "prisma": {
+        "schema": "src/prisma/schema.prisma"
     }
 }

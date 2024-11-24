@@ -3,31 +3,23 @@ import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+const users = [
+  { username: 'user1', email: 'user1@example.com', password: 'password1' },
+  { username: 'user2', email: 'user2@example.com', password: 'password2' },
+];
+
 async function main() {
-  const users = [
-    {
-      email: 'user1@example.com',
-      username: 'exampleuser1',
-      password: 'password1',
-    },
-    {
-      email: 'user2@example.com',
-      username: 'exampleuser2',
-      password: 'password2',
-    },
-    {
-      email: 'user3@example.com',
-      username: 'exampleuser3',
-      password: 'password3',
-    },
-  ];
+  // clear existing data
+  await prisma.user.deleteMany();
+
+  await prisma.$executeRaw`ALTER SEQUENCE "User_id_seq" RESTART WITH 1`;
 
   for (const user of users) {
     const hashedPassword = bcrypt.hashSync(user.password, 10);
     await prisma.user.create({
       data: {
-        email: user.email,
         username: user.username,
+        email: user.email,
         passwordHash: hashedPassword,
       },
     });
@@ -37,10 +29,11 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
+  .then(async () => {
     await prisma.$disconnect();
+  })
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
   });
