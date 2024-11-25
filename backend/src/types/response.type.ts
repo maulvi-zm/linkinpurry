@@ -1,5 +1,17 @@
 import { z } from 'zod';
 
+export const notFoundResponse = {
+    description: 'Not found',
+    content: {
+        'application/json': {
+            schema: z.object({
+                success: z.boolean(),
+                message: z.string(),
+                body: z.object({}).optional(),
+            }),
+        },
+    },
+}
 export const errorResponse = {
     description: 'Internal server error',
     content: {
