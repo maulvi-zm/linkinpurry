@@ -32,11 +32,10 @@ export function createAuthRouter() {
         } & RequestIdVariables;
     }>({ defaultHook });
 
-    // JWT Hono Middleware
+    // JWT Hono Middleware with header-based authorization
     authRouter.use(
         jwt({
             secret: process.env.SECRET_KEY!,
-            cookie: 'auth.access-cookie',
         }),
     );
 
@@ -45,13 +44,12 @@ export function createAuthRouter() {
         try {
             const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
             c.set('user', payload);
-
             await next();
         } catch (error) {
             return c.json({
                 success: false,
                 message: 'Invalid token payload',
-                body: {}
+                body: {},
             }, 401);
         }
     });

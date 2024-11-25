@@ -1,4 +1,4 @@
-import { createRouter } from '../utils/router';
+import { createAuthRouter, createRouter } from '../utils/router';
 import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
 import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
@@ -13,13 +13,20 @@ const customJSONStringify = (obj: any): string => {
 };
 
 const prisma = new PrismaClient();
-export const profileRouter = createRouter();
-profileRouter.openapi(updateProfileRoute, async (c) => {
+export const updateProfileRouter = createAuthRouter();
+export const profileRouter = createRouter()
+
+updateProfileRouter.openapi(updateProfileRoute, async (c) => {
     try {
-        const data = await c.req.formData();
+
 
         const { user_id } = c.req.param();
 
+        if (c.get('user').userId !== user_id) {
+            throw new Error("Forbidden access")
+        }
+
+        const data = await c.req.formData();
         const name = data.get("name");
         const work_history = data.get("work_history");
         const skills = data.get("skill");
