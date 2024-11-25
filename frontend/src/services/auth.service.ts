@@ -2,7 +2,6 @@ import { api } from "@/lib/axios";
 import { ApiResponse, LoginRequest, LoginResponse, RegisterRequest } from "@/types/type";
 import { handleApiError } from "./api.error";
 import Cookies from 'js-cookie';
-import { createRouter, redirect } from "@tanstack/react-router";
 import { jwtDecode } from "jwt-decode";
 
 const AUTH_TOKEN_KEY = 'auth_token';
@@ -33,6 +32,7 @@ export const authService = {
                     sameSite: 'strict'
                 });
             }
+
 
             return data.body;
         } catch (error) {

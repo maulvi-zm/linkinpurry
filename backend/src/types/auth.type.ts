@@ -9,7 +9,8 @@ export const RegisterRequestSchema = z.object({
     username: z.string().min(3),
     email: z.string().email(),
     name: z.string(),
-    password: z.string().min(6),
+    password: z.string().min(8),
+    password_confirmation: z.string().min(8),
 });
 
 export const JWTPayloadSchema = z.object({

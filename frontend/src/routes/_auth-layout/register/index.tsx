@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -16,10 +16,11 @@ import {
 } from "@/components/ui/form"
 import { authService } from '@/services/auth.service'
 import { useToast } from '@/hooks/use-toast'
+import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth-layout/register/')({
     beforeLoad: ({ context }) => {
-        if (context.isAuthenticated()) {
+        if (context.auth.isAuthenticated()) {
             throw redirect({ to: '/' });
         }
     },
@@ -31,15 +32,17 @@ const formSchema = z.object({
     name: z.string().min(2).max(50),
     email: z.string().email(),
     password: z.string().min(8),
-    passwordConfirmation: z.string().min(8),
-}).refine(data => data.password === data.passwordConfirmation, {
+    password_confirmation: z.string().min(8),
+}).refine(data => data.password === data.password_confirmation, {
     message: "Passwords don't match",
-    path: ["passwordConfirmation"],
+    path: ["password_confirmation"],
 
 })
 function RegisterForm() {
     const { toast } = useToast();
+    const navigate = useNavigate();
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
+    const { updateAuthState } = useAuth()
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -48,7 +51,7 @@ function RegisterForm() {
             name: "",
             email: "",
             password: "",
-            passwordConfirmation: "",
+            password_confirmation: "",
         },
     })
 
@@ -56,7 +59,16 @@ function RegisterForm() {
         setIsLoading(true)
 
         try {
-            await authService.register(values);
+            const data = authService.register(values);
+
+            toast({
+                title: "Account created!",
+                description: "Your account has been created successfully.",
+            })
+
+            updateAuthState()
+
+            navigate({ to: '/' })
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -139,7 +151,7 @@ function RegisterForm() {
                         />
                         <FormField
                             control={form.control}
-                            name="passwordConfirmation"
+                            name="password_confirmation"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Password Confirmation</FormLabel>

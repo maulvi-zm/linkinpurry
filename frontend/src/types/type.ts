@@ -20,6 +20,7 @@ export interface RegisterRequest {
     email: string;
     name: string;
     password: string;
+    password_confirmation: string;
 }
 
 export interface RegisterResponse {

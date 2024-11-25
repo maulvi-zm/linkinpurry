@@ -25,9 +25,11 @@ import {
 } from "@/components/ui/sidebar"
 import { authService } from "@/services/auth.service"
 import { useNavigate } from "@tanstack/react-router"
+import { useAuth } from "@/hooks/use-auth"
 
 export function NavUser() {
     const navigate = useNavigate()
+    const { updateAuthState } = useAuth()
     const { isMobile } = useSidebar()
     const user = authService.getSelf()
 
@@ -36,6 +38,8 @@ export function NavUser() {
     const handleLogout = () => {
         try {
             if (authService.logout()) {
+
+                updateAuthState();
                 navigate({ to: '/login' })
             };
         } catch (error) {

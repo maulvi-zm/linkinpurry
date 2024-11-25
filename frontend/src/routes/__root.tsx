@@ -3,7 +3,7 @@ import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { AuthContext } from '@/hooks/use-auth'
 
 type RouterContext = {
-    isAuthenticated: AuthContext
+    auth: AuthContext
 }
 export const Route = createRootRouteWithContext<RouterContext>()({
     component: RootComponent,

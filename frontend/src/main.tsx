@@ -8,13 +8,18 @@ import { Toaster } from './components/ui/toaster'
 import { useAuth } from './hooks/use-auth'
 
 const router = createRouter({ routeTree, context: undefined! })
-const isAuthenticated = useAuth()
 
-createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-        <ThemeProvider>
-            <RouterProvider router={router} context={{ isAuthenticated }} />
-            <Toaster />
-        </ThemeProvider>
-    </StrictMode>,
-)
+const App = () => {
+    const auth = useAuth()
+
+    return (
+        <StrictMode>
+            <ThemeProvider>
+                <RouterProvider router={router} context={{ auth }} />
+                <Toaster />
+            </ThemeProvider>
+        </StrictMode>
+    )
+}
+
+createRoot(document.getElementById('root')!).render(<App />)
