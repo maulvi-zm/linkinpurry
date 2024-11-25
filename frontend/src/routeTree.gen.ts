@@ -19,6 +19,7 @@ import { Route as AuthLayoutRegisterIndexImport } from './routes/_auth-layout/re
 import { Route as AuthLayoutLoginIndexImport } from './routes/_auth-layout/login/index'
 import { Route as BaseLayoutMainLayoutUserIndexImport } from './routes/_base-layout/_main-layout/user/index'
 import { Route as BaseLayoutMainLayoutFeedIndexImport } from './routes/_base-layout/_main-layout/feed/index'
+import { Route as BaseLayoutMainLayoutChatIndexImport } from './routes/_base-layout/_main-layout/chat/index'
 
 // Create/Update Routes
 
@@ -69,6 +70,13 @@ const BaseLayoutMainLayoutFeedIndexRoute =
     getParentRoute: () => BaseLayoutMainLayoutRoute,
   } as any)
 
+const BaseLayoutMainLayoutChatIndexRoute =
+  BaseLayoutMainLayoutChatIndexImport.update({
+    id: '/chat/',
+    path: '/chat/',
+    getParentRoute: () => BaseLayoutMainLayoutRoute,
+  } as any)
+
 // Populate the FileRoutesByPath interface
 
 declare module '@tanstack/react-router' {
@@ -115,6 +123,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLayoutRegisterIndexImport
       parentRoute: typeof AuthLayoutImport
     }
+    '/_base-layout/_main-layout/chat/': {
+      id: '/_base-layout/_main-layout/chat/'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof BaseLayoutMainLayoutChatIndexImport
+      parentRoute: typeof BaseLayoutMainLayoutImport
+    }
     '/_base-layout/_main-layout/feed/': {
       id: '/_base-layout/_main-layout/feed/'
       path: '/feed'
@@ -149,11 +164,13 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
 )
 
 interface BaseLayoutMainLayoutRouteChildren {
+  BaseLayoutMainLayoutChatIndexRoute: typeof BaseLayoutMainLayoutChatIndexRoute
   BaseLayoutMainLayoutFeedIndexRoute: typeof BaseLayoutMainLayoutFeedIndexRoute
   BaseLayoutMainLayoutUserIndexRoute: typeof BaseLayoutMainLayoutUserIndexRoute
 }
 
 const BaseLayoutMainLayoutRouteChildren: BaseLayoutMainLayoutRouteChildren = {
+  BaseLayoutMainLayoutChatIndexRoute: BaseLayoutMainLayoutChatIndexRoute,
   BaseLayoutMainLayoutFeedIndexRoute: BaseLayoutMainLayoutFeedIndexRoute,
   BaseLayoutMainLayoutUserIndexRoute: BaseLayoutMainLayoutUserIndexRoute,
 }
@@ -180,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/': typeof BaseLayoutIndexRoute
   '/login': typeof AuthLayoutLoginIndexRoute
   '/register': typeof AuthLayoutRegisterIndexRoute
+  '/chat': typeof BaseLayoutMainLayoutChatIndexRoute
   '/feed': typeof BaseLayoutMainLayoutFeedIndexRoute
   '/user': typeof BaseLayoutMainLayoutUserIndexRoute
 }
@@ -189,6 +207,7 @@ export interface FileRoutesByTo {
   '/': typeof BaseLayoutIndexRoute
   '/login': typeof AuthLayoutLoginIndexRoute
   '/register': typeof AuthLayoutRegisterIndexRoute
+  '/chat': typeof BaseLayoutMainLayoutChatIndexRoute
   '/feed': typeof BaseLayoutMainLayoutFeedIndexRoute
   '/user': typeof BaseLayoutMainLayoutUserIndexRoute
 }
@@ -201,15 +220,16 @@ export interface FileRoutesById {
   '/_base-layout/': typeof BaseLayoutIndexRoute
   '/_auth-layout/login/': typeof AuthLayoutLoginIndexRoute
   '/_auth-layout/register/': typeof AuthLayoutRegisterIndexRoute
+  '/_base-layout/_main-layout/chat/': typeof BaseLayoutMainLayoutChatIndexRoute
   '/_base-layout/_main-layout/feed/': typeof BaseLayoutMainLayoutFeedIndexRoute
   '/_base-layout/_main-layout/user/': typeof BaseLayoutMainLayoutUserIndexRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '' | '/' | '/login' | '/register' | '/feed' | '/user'
+  fullPaths: '' | '/' | '/login' | '/register' | '/chat' | '/feed' | '/user'
   fileRoutesByTo: FileRoutesByTo
-  to: '' | '/' | '/login' | '/register' | '/feed' | '/user'
+  to: '' | '/' | '/login' | '/register' | '/chat' | '/feed' | '/user'
   id:
     | '__root__'
     | '/_auth-layout'
@@ -218,6 +238,7 @@ export interface FileRouteTypes {
     | '/_base-layout/'
     | '/_auth-layout/login/'
     | '/_auth-layout/register/'
+    | '/_base-layout/_main-layout/chat/'
     | '/_base-layout/_main-layout/feed/'
     | '/_base-layout/_main-layout/user/'
   fileRoutesById: FileRoutesById
@@ -265,6 +286,7 @@ export const routeTree = rootRoute
       "filePath": "_base-layout/_main-layout.tsx",
       "parent": "/_base-layout",
       "children": [
+        "/_base-layout/_main-layout/chat/",
         "/_base-layout/_main-layout/feed/",
         "/_base-layout/_main-layout/user/"
       ]
@@ -280,6 +302,10 @@ export const routeTree = rootRoute
     "/_auth-layout/register/": {
       "filePath": "_auth-layout/register/index.tsx",
       "parent": "/_auth-layout"
+    },
+    "/_base-layout/_main-layout/chat/": {
+      "filePath": "_base-layout/_main-layout/chat/index.tsx",
+      "parent": "/_base-layout/_main-layout"
     },
     "/_base-layout/_main-layout/feed/": {
       "filePath": "_base-layout/_main-layout/feed/index.tsx",

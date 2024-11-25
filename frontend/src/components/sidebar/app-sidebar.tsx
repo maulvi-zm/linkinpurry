@@ -10,7 +10,7 @@ import {
     SidebarMenuItem,
     SidebarRail,
 } from "@/components/ui/sidebar"
-import { Home, LogIn, Shell, Users } from "lucide-react"
+import { Home, LogIn, Shell, Users, Mail } from "lucide-react"
 import { NavMain } from "./nav-main"
 import { IconLink } from "../utils/link-icon"
 import { useAuth } from "@/hooks/use-auth"
@@ -18,9 +18,9 @@ import { Link } from "@tanstack/react-router"
 
 const data = {
     navMain: [
-        { title: 'Feed', icon: Home, href: '/feed', isActive: true },
+        { title: 'Feeds', icon: Home, href: '/feed', isActive: true },
         { title: 'Users', icon: Users, href: '/user', isActive: false },
-
+        { title: 'Chats', icon: Mail, href: '/chat', isActive: false },
     ],
 }
 
