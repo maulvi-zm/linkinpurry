@@ -1,49 +1,79 @@
 import { createRouter } from '../utils/router';
 import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
-import { UpdateProfileRequest } from '../types/user.type';
-import { updateUser } from '../repositories/user.repo';
+import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
-import multer from 'multer';
 import path from 'path';
+import * as fs from 'fs';
+
+// Custom JSON serializer to handle BigInt
+const customJSONStringify = (obj: any): string => {
+    return JSON.stringify(obj, (_key, value) =>
+        typeof value === 'bigint' ? value.toString() : value
+    );
+};
 
 const prisma = new PrismaClient();
-const upload = multer({ dest: 'uploads/' });
-
 export const profileRouter = createRouter();
-
-profileRouter.openapi(updateProfileRoute, upload.single('profile_photo'), async (c) => {
+profileRouter.openapi(updateProfileRoute, async (c) => {
     try {
+        const data = await c.req.formData();
+
         const { user_id } = c.req.param();
-        const { username, name, work_history, skills } = c.req.body;
-        const profile_photo = c.req.file;
 
-        console.log('Parsed body:', { username, name, work_history, skills });
-        console.log('Profile photo:', profile_photo);
+        const name = data.get("name");
+        const work_history = data.get("work_history");
+        const skills = data.get("skill");
+        const profile_photo = data.get("profile_photo") as File;
 
-        const profilePhotoPath = profile_photo ? path.join('uploads', profile_photo.filename) : undefined;
+        let profilePhotoPath: string | undefined;
+        if (profile_photo) {
+            const buffer = await profile_photo.arrayBuffer();
+            profilePhotoPath = path.join(__dirname, '../..', 'uploads', profile_photo.name);
 
-        const user = await updateUser(BigInt(user_id), username, name, profilePhotoPath, work_history, skills);
+            const lastProfilePath = await getUserProfilePhotoPath(BigInt(user_id));
+
+            if (lastProfilePath !== null) {
+                const lastProfileFileName = path.basename(lastProfilePath);
+                const lastProfileFilePath = path.join(__dirname, '../..', 'uploads', lastProfileFileName);
+
+                if (fs.existsSync(lastProfileFilePath)) {
+                    fs.unlinkSync(lastProfileFilePath);
+                }
+            }
+
+            fs.writeFileSync(profilePhotoPath, Buffer.from(buffer));
+            profilePhotoPath = 'http://localhost:3000/uploads/' + profile_photo.name;
+        }
+
+        const user = await updateUser(
+            BigInt(user_id),
+            name as string | undefined,
+            profilePhotoPath,
+            work_history as string | undefined,
+            skills as string | undefined
+        );
+
         return c.json({
             success: true,
             message: 'Profile updated successfully',
-            body: user,
+            body: JSON.parse(customJSONStringify(user)), // Handle BigInt serialization
         }, 200);
     } catch (error) {
         console.error('Profile update error:', error);
         return c.json({
             success: false,
-            message: 'Internal server error',
+            message: error instanceof Error ? error.message : 'Internal server error',
             body: {},
         }, 500);
     }
 });
 
+// Get profile route with BigInt handling
 profileRouter.openapi(getProfileRoute, async (c) => {
     try {
         const { user_id } = c.req.param();
-
         const user = await prisma.user.findUnique({
-            where: { id: BigInt(user_id) },
+            where: { id: parseInt(user_id) },
             include: {
                 Feed: true,
                 ConnectionFrom: true,
@@ -57,7 +87,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
         const connectionCount = user.ConnectionFrom.length + user.ConnectionTo.length;
         const relevantPosts = user.Feed.map(feed => ({
-            id: feed.id,
+            id: parseInt(feed.id.toString()), // Convert BigInt to string
             content: feed.content,
             author: user.username,
             avatar: user.profilePhotoPath,
@@ -103,6 +133,7 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
             skills: user.skills,
             connection_count: user.ConnectionFrom.length + user.ConnectionTo.length,
             profile_photo: user.profilePhotoPath,
+            id: user.id.toString(), // Convert BigInt to string
         }));
 
         return c.json({
