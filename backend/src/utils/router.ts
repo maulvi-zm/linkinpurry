@@ -28,6 +28,7 @@ export function createAuthRouter() {
     const authRouter = new OpenAPIHono<{
         Variables: {
             user: z.infer<typeof JWTPayloadSchema>;
+            jwtPayload: any;
         } & RequestIdVariables;
     }>({ defaultHook });
 
@@ -41,9 +42,17 @@ export function createAuthRouter() {
 
     // Set user middleware
     authRouter.use(async (c, next) => {
-        const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
-        c.set('user', payload);
-        await next();
+        try {
+            const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
+            c.set('user', payload);
+            await next();
+        } catch (error) {
+            return c.json({
+                success: false,
+                message: 'Invalid token payload',
+                body: {}
+            }, 401);
+        }
     });
 
     return authRouter;

@@ -13,10 +13,9 @@ export const RegisterRequestSchema = z.object({
 });
 
 export const JWTPayloadSchema = z.object({
-    id: z.string(),
+    userId: z.string(),
     email: z.string().email(),
-    name: z.string(),
-    role: z.enum(['user', 'admin']),
+    name: z.string().optional(),
     iat: z.number(),
     exp: z.number(),
 });

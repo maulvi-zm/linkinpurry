@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { loginRoute, logoutRoute, registerRoute } from '../routes/auth.route';
 import type { LoginRequest, RegisterRequest } from '../types/auth.type';
 import { createAuthRouter, createRouter } from '../utils/router';
-import { deleteCookie } from 'hono/cookie';
+import { deleteCookie, setCookie } from 'hono/cookie';
 
 const prisma = new PrismaClient();
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
@@ -35,11 +35,19 @@ loginRouter.openapi(loginRoute, async (c) => {
             {
                 userId: user.id.toString(),
                 email: user.email,
+                name: user.fullName,
                 iat: Math.floor(Date.now() / 1000),
                 exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
             },
             SECRET_KEY
         );
+
+        setCookie(c, 'auth.access-cookie', token, {
+            path: '/',
+            secure: true,
+            httpOnly: true,
+            maxAge: TOKEN_EXPIRATION,
+        });
 
         return c.json({
             success: true,
@@ -100,6 +108,24 @@ registerRouter.openapi(registerRoute, async (c) => {
 });
 
 loginProtectedRouter.openapi(logoutRoute, async (c) => {
-    deleteCookie(c, 'hmif-app.access-cookie');
-    return c.json({}, 200);
+    try {
+        deleteCookie(c, 'auth.access-cookie', {
+            path: '/',  // Match the path used in login
+            secure: true,
+            httpOnly: true
+        });
+
+        return c.json({
+            success: true,
+            message: 'Logged out successfully',
+            body: {}
+        }, 200);
+    } catch (error) {
+        console.error('Logout error:', error);
+        return c.json({
+            success: false,
+            message: 'Error during logout',
+            body: {}
+        }, 500);
+    }
 });
