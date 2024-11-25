@@ -17,10 +17,10 @@ export const registerRouter = createRouter();
 
 loginRouter.openapi(loginRoute, async (c) => {
     try {
-        const { email, password } = await c.req.json<LoginRequest>();
+        const { identifier, password } = await c.req.json<LoginRequest>();
 
         const user = await prisma.user.findUnique({
-            where: { email }
+            where: { email: identifier }
         });
 
         if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
