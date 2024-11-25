@@ -10,16 +10,13 @@ import {
     SidebarMenuItem,
     SidebarRail,
 } from "@/components/ui/sidebar"
-import { Home, Shell, Users } from "lucide-react"
+import { Home, LogIn, Shell, Users } from "lucide-react"
 import { NavMain } from "./nav-main"
 import { IconLink } from "../utils/link-icon"
+import { useAuth } from "@/hooks/use-auth"
+import { Link } from "@tanstack/react-router"
 
 const data = {
-    user: {
-        name: "shadcn",
-        email: "m@example.com",
-        avatar: "/avatars/shadcn.jpg",
-    },
     navMain: [
         { title: 'Feed', icon: Home, href: '/feed', isActive: true },
         { title: 'Users', icon: Users, href: '/user', isActive: false },
@@ -28,6 +25,8 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+    const isAuthenticated = useAuth()
+
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader className="">
@@ -54,7 +53,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <NavMain items={data.navMain} />
             </SidebarContent>
             <SidebarFooter>
-                <NavUser user={data.user} />
+                {isAuthenticated() ? (
+                    <NavUser />
+                ) : (
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <Link to={'/login'} className="truncate font-semibold">
+                                <SidebarMenuButton>
+                                    <IconLink icon={<LogIn className="size-4" />} to="/login" />
+                                    Login
+                                </SidebarMenuButton>
+                            </Link>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                )}
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>

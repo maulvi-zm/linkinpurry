@@ -1,10 +1,7 @@
 import {
     BadgeCheck,
-    Bell,
     ChevronsUpDown,
-    CreditCard,
     LogOut,
-    Sparkles,
 } from "lucide-react"
 import {
     Avatar,
@@ -26,18 +23,25 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar"
+import { authService } from "@/services/auth.service"
+import { useNavigate } from "@tanstack/react-router"
 
-export function NavUser({
-    user,
-}: {
-    user: {
-        name: string
-        email: string
-        avatar: string
-    }
-}) {
+export function NavUser() {
+    const navigate = useNavigate()
     const { isMobile } = useSidebar()
+    const user = authService.getSelf()
 
+    console.log('user', user);
+
+    const handleLogout = () => {
+        try {
+            if (authService.logout()) {
+                navigate({ to: '/login' })
+            };
+        } catch (error) {
+            console.error('Logout failed', error);
+        }
+    };
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -49,7 +53,7 @@ export function NavUser({
                             tooltip="Account"
                         >
                             <Avatar className="h-8 w-8 rounded-lg">
-                                <AvatarImage src={user.avatar} alt={user.name} />
+                                {/* <AvatarImage src={user.avatar} alt={user.name} /> */}
                                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                             </Avatar>
                             <div className="grid flex-1 text-left text-sm leading-tight">
@@ -85,7 +89,7 @@ export function NavUser({
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleLogout}>
                             <LogOut />
                             Log out
                         </DropdownMenuItem>

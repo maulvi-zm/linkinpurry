@@ -2,7 +2,8 @@ import { api } from "@/lib/axios";
 import { ApiResponse, LoginRequest, LoginResponse, RegisterRequest } from "@/types/type";
 import { handleApiError } from "./api.error";
 import Cookies from 'js-cookie';
-import { redirect } from "@tanstack/react-router";
+import { createRouter, redirect } from "@tanstack/react-router";
+import { jwtDecode } from "jwt-decode";
 
 const AUTH_TOKEN_KEY = 'auth_token';
 
@@ -68,14 +69,32 @@ export const authService = {
         }
     },
 
+    getSelf: () => {
+        try {
+            const token = Cookies.get(AUTH_TOKEN_KEY);
+            if (!token) {
+                throw new Error('User not found');
+            }
+
+            const decoded: any = jwtDecode(token);
+            if (!decoded) {
+                throw new Error('User not found');
+            }
+
+            return decoded;
+        } catch (error) {
+            throw new Error('Invalid token');
+        }
+    },
     /**
      * Logs out the current user
      * @returns Promise<void>
      */
-    logout: async (): Promise<void> => {
+    logout: () => {
         try {
             Cookies.remove(AUTH_TOKEN_KEY);
-            redirect({ to: 'login' })
+
+            return true
         } catch (error) {
             console.error('Logout error:', error);
         }
