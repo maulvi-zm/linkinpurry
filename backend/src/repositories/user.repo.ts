@@ -1,18 +1,13 @@
 import { PrismaClient, User } from '@prisma/client';
-import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
-const SALT_ROUNDS = 10;
-
 export async function createUser(username: string, email: string, fullName: string, password: string): Promise<User> {
-    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
-
     const user: User = await prisma.user.create({
         data: {
             username,
             email,
             fullName,
-            passwordHash: hashedPassword,
+            passwordHash: password,
             profilePhotoPath: 'default-profile-photo.png',
             workHistory: '',
             skills: '',

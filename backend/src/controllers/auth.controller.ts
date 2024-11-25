@@ -5,6 +5,7 @@ import { loginRoute, logoutRoute, registerRoute } from '../routes/auth.route';
 import type { LoginRequest, RegisterRequest } from '../types/auth.type';
 import { createAuthRouter, createRouter } from '../utils/router';
 import { deleteCookie, setCookie } from 'hono/cookie';
+import { createUser } from '../repositories/user.repo';
 
 const prisma = new PrismaClient();
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
@@ -66,20 +67,14 @@ loginRouter.openapi(loginRoute, async (c) => {
 
 registerRouter.openapi(registerRoute, async (c) => {
     try {
-        const { username, email, name, password } = await c.req.json<RegisterRequest>();
+        const { username, email, name, password, password_confirmation } = await c.req.json<RegisterRequest>();
+
+        if (password !== password_confirmation) {
+            throw new Error('Password and password confirmation do not match');
+        }
         const hashedPassword = bcrypt.hashSync(password, SALT_ROUNDS);
 
-        const user: User = await prisma.user.create({
-            data: {
-                username,
-                email,
-                fullName: name,
-                passwordHash: hashedPassword,
-                profilePhotoPath: 'default-profile-photo.png',
-                workHistory: '',
-                skills: '',
-            },
-        });
+        const user: User = await createUser(username, email, name, hashedPassword);
 
         const token = jwt.sign(
             {

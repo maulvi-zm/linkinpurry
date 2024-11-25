@@ -15,10 +15,11 @@ import {
 } from "@/components/ui/form"
 import { authService } from '@/services/auth.service'
 import { useToast } from '@/hooks/use-toast'
+import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth-layout/login/')({
     beforeLoad: ({ context }) => {
-        if (context.isAuthenticated()) {
+        if (context.auth.isAuthenticated()) {
             throw redirect({ to: '/' });
         }
     },
@@ -32,6 +33,7 @@ const formSchema = z.object({
 
 function LoginForm() {
     const navigate = useNavigate({ from: 'login' })
+    const { updateAuthState } = useAuth()
     const { toast } = useToast()
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -53,6 +55,8 @@ function LoginForm() {
                 title: "Success!",
                 description: "You have been logged in successfully.",
             })
+
+            updateAuthState()
 
             // Correct way to redirect
             navigate({ to: '/' });
