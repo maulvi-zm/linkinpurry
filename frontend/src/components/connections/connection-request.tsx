@@ -5,8 +5,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
-import UserConnectionRequest from "./user-connection-request"
-import { ScrollArea } from "../ui/scroll-area"
+import EmptyBox from "./empty-box"
 
 export default function ConnectionRequest() {
     return (
@@ -16,19 +15,20 @@ export default function ConnectionRequest() {
                 <CardDescription>Accept to create new connection!</CardDescription>
             </CardHeader>
             <CardContent className="h-full">
-                <ScrollArea className="flex flex-col max-h-40 overflow-y-auto">
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                    <UserConnectionRequest />
-                </ScrollArea>
+                <EmptyBox text="No connection requests" />
+                {/* <ScrollArea className="flex flex-col max-h-40 overflow-y-auto"> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/*     <UserConnectionRequest /> */}
+                {/* </ScrollArea> */}
             </CardContent>
         </Card>
     )

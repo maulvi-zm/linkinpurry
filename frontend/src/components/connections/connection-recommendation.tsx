@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/card"
 import UserConnectionRecommendation from "./user-connection-recommendation"
 import { ScrollArea } from "../ui/scroll-area"
+import EmptyBox from "./empty-box"
 
 export default function ConnectionRecommendation() {
     return (
@@ -16,19 +17,9 @@ export default function ConnectionRecommendation() {
                 <CardDescription>Create new connection to expand your network!</CardDescription>
             </CardHeader>
             <CardContent>
-                <ScrollArea className="flex flex-col max-h-40 overflow-y-auto">
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                    <UserConnectionRecommendation />
-                </ScrollArea>
+                <EmptyBox text="No connection recommendation" />
+                {/* <ScrollArea className="flex flex-col max-h-40 overflow-y-auto"> */}
+                {/* </ScrollArea> */}
             </CardContent>
         </Card>
     )

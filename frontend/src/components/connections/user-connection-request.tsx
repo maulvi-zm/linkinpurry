@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback } from "../ui/avatar"
-import { Button } from "../ui/button"
+import { AcceptConnectionButtons } from "./accept-connection-button"
 
 function UserConnectionRequest() {
     return (
@@ -17,7 +17,7 @@ function UserConnectionRequest() {
                     </div>
                 </div>
             </div>
-            <Button variant="outline">Accept</Button>
+            <AcceptConnectionButtons userId={1} />
         </div>
     )
 }

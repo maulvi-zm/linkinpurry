@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback } from "../ui/avatar"
-import { Button } from "../ui/button"
+import { ConnectionButton } from "./connection-button"
 
 function UserConnectionRecommendation() {
     return (
@@ -17,7 +17,7 @@ function UserConnectionRecommendation() {
                     </div>
                 </div>
             </div>
-            <Button variant="outline">Connect</Button>
+            <ConnectionButton userId={1} />
         </div>
     )
 }
