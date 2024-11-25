@@ -37,3 +37,46 @@ export const updateProfileRoute = createRoute({
         500: errorResponse,
     },
 });
+
+export const getProfileRoute = createRoute({
+    operationId: 'getProfile',
+    tags: ['profile'],
+    method: 'get',
+    path: '/profile/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: z.object({
+                        success: z.boolean(),
+                        message: z.string(),
+                        body: z.object({
+                            username: z.string(),
+                            name: z.string(),
+                            work_history: z.string(),
+                            skills: z.string(),
+                            connection_count: z.number(),
+                            profile_photo: z.string(),
+                            relevant_posts: z.array(z.object({
+                                id: z.number(),
+                                content: z.string(),
+                                author: z.string(),
+                                avatar: z.string(),
+                                timestamp: z.string(),
+                            })),
+                        }),
+                    }),
+                },
+            },
+            description: 'Profile fetched successfully',
+        },
+        400: errorResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
