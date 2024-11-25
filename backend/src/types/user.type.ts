@@ -7,6 +7,11 @@ export const UpdateProfileRequestSchema = z.object({
     skills: z.string(),
 });
 
+export const UpdateProfileResponseSchema = z.object({
+    success: z.boolean(),
+    message: z.string(),
+    body: z.object({}),
+});
 export const UserSchema = z.object({
     id: z.string(),
     username: z.string(),
@@ -15,3 +20,7 @@ export const UserSchema = z.object({
     role: z.enum(['user', 'admin']).default('user'),
     passwordHash: z.string(),
 });
+
+export type UpdateProfileRequest = z.infer<typeof UpdateProfileRequestSchema>;
+export type UpdateProfileResponse = z.infer<typeof UpdateProfileResponseSchema>;
+export type User = z.infer<typeof UserSchema>;

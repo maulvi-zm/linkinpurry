@@ -1,10 +1,11 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { loginProtectedRouter, loginRouter, registerRouter, profileRouter } from './auth.controller';
+import { loginProtectedRouter, loginRouter, registerRouter } from './auth.controller';
+import { profileRouter } from './user.controller';
 
 const unprotectedApiRouter = new OpenAPIHono();
 unprotectedApiRouter.route('/', loginRouter);
 unprotectedApiRouter.route('/', registerRouter);
-unprotectedApiRouter.route('/', profileRouter); 
+unprotectedApiRouter.route('/', profileRouter);
 
 const protectedApiRouter = new OpenAPIHono();
 protectedApiRouter.route('/', loginProtectedRouter);

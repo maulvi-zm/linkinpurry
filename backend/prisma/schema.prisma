@@ -26,6 +26,8 @@ model User {
     ConnectionRequestTo   ConnectionRequest[] @relation("ConnectionRequestTo")
     ConnectionFrom        Connection[]        @relation("ConnectionFrom")
     ConnectionTo          Connection[]        @relation("ConnectionTo")
+
+    @@map("users")
 }
 
 model Feed {
@@ -35,6 +37,8 @@ model Feed {
     content   String
     userId    BigInt
     User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("feed")
 }
 
 model Chat {
@@ -45,6 +49,8 @@ model Chat {
     message   String
     From      User     @relation("ChatFrom", fields: [fromId], references: [id], onDelete: Cascade)
     To        User     @relation("ChatTo", fields: [toId], references: [id], onDelete: Cascade)
+
+    @@map("chat")
 }
 
 model ConnectionRequest {
@@ -55,6 +61,7 @@ model ConnectionRequest {
     To        User     @relation("ConnectionRequestTo", fields: [toId], references: [id], onDelete: Cascade)
 
     @@id([fromId, toId])
+    @@map("connection_request")
 }
 
 model Connection {
@@ -65,6 +72,7 @@ model Connection {
     To        User     @relation("ConnectionTo", fields: [toId], references: [id], onDelete: Cascade)
 
     @@id([fromId, toId])
+    @@map("connection")
 }
 
 model PushSubscription {
@@ -73,4 +81,6 @@ model PushSubscription {
     keys      Json
     createdAt DateTime @default(now()) @map("created_at")
     User      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+    @@map("push_subscriptions")
 }

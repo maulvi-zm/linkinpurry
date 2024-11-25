@@ -1,9 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { loginRoute, registerRoute, updateProfileRoute } from '../routes/auth.route';
-import type { LoginRequest, RegisterRequest, UpdateProfileRequest } from '../types/auth.type';
+import { loginRoute, logoutRoute, registerRoute } from '../routes/auth.route';
+import type { LoginRequest, RegisterRequest } from '../types/auth.type';
 import { createAuthRouter, createRouter } from '../utils/router';
+import { deleteCookie } from 'hono/cookie';
 
 const prisma = new PrismaClient();
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
@@ -13,7 +14,6 @@ const TOKEN_EXPIRATION = 3600; // 1 hour
 export const loginRouter = createRouter();
 export const loginProtectedRouter = createAuthRouter();
 export const registerRouter = createRouter();
-export const profileRouter = createRouter();
 
 loginRouter.openapi(loginRoute, async (c) => {
     try {
@@ -61,7 +61,7 @@ registerRouter.openapi(registerRoute, async (c) => {
         const { username, email, name, password } = await c.req.json<RegisterRequest>();
         const hashedPassword = bcrypt.hashSync(password, SALT_ROUNDS);
 
-        const user = await prisma.user.create({
+        const user: User = await prisma.user.create({
             data: {
                 username,
                 email,
@@ -99,3 +99,7 @@ registerRouter.openapi(registerRoute, async (c) => {
     }
 });
 
+loginProtectedRouter.openapi(logoutRoute, async (c) => {
+    deleteCookie(c, 'hmif-app.access-cookie');
+    return c.json({}, 200);
+});

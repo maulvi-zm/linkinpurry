@@ -9,8 +9,6 @@ import {
     authorizationErrorResponse,
     validationErrorResponse,
 } from '../types/response.type';
-import { z } from 'zod';
-import { UpdateProfileRequestSchema } from '../types/user.type';
 
 export const loginRoute = createRoute({
     operationId: 'login',
@@ -83,38 +81,15 @@ export const registerRoute = createRoute({
     },
 });
 
-export const updateProfileRoute = createRoute({
-    operationId: 'updateProfile',
-    tags: ['profile'],
-    method: 'put',
-    path: '/profile/{user_id}',
-    request: {
-        params: z.object({
-            user_id: z.string(),
-        }),
-        body: {
-            content: {
-                'multipart/form-data': {
-                    schema: UpdateProfileRequestSchema,
-                },
-            },
-        },
-    },
+export const logoutRoute = createRoute({
+    operationId: 'logout',
+    tags: ['auth'],
+    method: 'post',
+    path: '/auth/logout',
     responses: {
         200: {
-            content: {
-                'application/json': {
-                    schema: AuthResponseSchema,
-                    example: {
-                        success: true,
-                        message: 'Profile updated successfully',
-                        body: {},
-                    },
-                },
-            },
-            description: 'Profile updated successfully',
+            description: 'Logout successful',
         },
-        400: validationErrorResponse,
         401: authorizationErrorResponse,
         500: errorResponse,
     },

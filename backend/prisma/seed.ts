@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -14,9 +14,9 @@ async function main() {
     await prisma.user.deleteMany();
 
     // Reset auto-increment index
-    await prisma.$executeRaw`ALTER SEQUENCE "User_id_seq" RESTART WITH 1`;
-    await prisma.$executeRaw`ALTER SEQUENCE "Feed_id_seq" RESTART WITH 1`;
-    await prisma.$executeRaw`ALTER SEQUENCE "Chat_id_seq" RESTART WITH 1`;
+    await prisma.$executeRaw`ALTER SEQUENCE "users_id_seq" RESTART WITH 1`;
+    await prisma.$executeRaw`ALTER SEQUENCE "feed_id_seq" RESTART WITH 1`;
+    await prisma.$executeRaw`ALTER SEQUENCE "chat_id_seq" RESTART WITH 1`;
 
     // Seed users
     const users = [
@@ -40,13 +40,14 @@ async function main() {
         },
     ];
 
-    const createdUsers = [];
+    const createdUsers: User[] = [];
     for (const user of users) {
-        const createdUser = await prisma.user.create({
+        const createdUser: User = await prisma.user.create({
             data: user,
         });
         createdUsers.push(createdUser);
     }
+
     // Seed feeds
     const feeds = [
         { content: 'Feed content 1', userId: createdUsers[0].id },

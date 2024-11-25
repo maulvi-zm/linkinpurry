@@ -1,25 +1,17 @@
-import { PrismaClient } from '@prisma/client';
 import { createRouter } from '../utils/router';
-import { updateProfileRoute } from '../routes/auth.route';
+import { updateProfileRoute } from '../routes/user.route';
+import { UpdateProfileRequest } from '../types/user.type';
+import { updateUser } from '../repositories/user.repo';
 
-const prisma = new PrismaClient();
 export const profileRouter = createRouter();
 
 profileRouter.openapi(updateProfileRoute, async (c) => {
     try {
         const { user_id } = c.req.param();
-        const { name, work_history, skills, profile_photo } = await c.req.parseBody<UpdateProfileRequest>();
+        const { name, work_history, skills, profile_photo } = await c.req.json<UpdateProfileRequest>();
 
-        const user = await prisma.user.update({
-            where: { id: BigInt(user_id) },
-            data: {
-                fullName: name,
-                profilePhotoPath: profile_photo || 'default-profile-photo.png',
-                workHistory: work_history || '',
-                skills: skills || '',
-            },
-        });
 
+        const user = await updateUser(BigInt(user_id), name, profile_photo, work_history, skills);
         return c.json({
             success: true,
             message: 'Profile updated successfully',
