@@ -146,3 +146,42 @@ export const getConnectionRequestsRoute = createRoute({
         500: errorResponse,
     },
 });
+
+export const handleConnectionRequestRoute = createRoute({
+    operationId: 'handleConnectionRequest',
+    tags: ['connection'],
+    method: 'post',
+    path: '/connection/{user_id}/{action}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+            action: z.enum(['accept', 'reject']),
+        }),
+        body: {
+            content: {
+                'application/json': {
+                    schema: z.object({
+                        fromId: z.string(),
+                    }),
+                },
+            },
+        },
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: z.object({
+                        success: z.boolean(),
+                        message: z.string(),
+                    }),
+                },
+            },
+            description: 'Connection request handled successfully',
+        },
+        400: errorResponse,
+        404: notFoundResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});

@@ -1,5 +1,5 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import {  getConnectionRequestsRoute, getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
+import { handleConnectionRequestRoute, getConnectionRequestsRoute, getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
 import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
 import path from 'path';
@@ -185,3 +185,56 @@ profileRouter.openapi(getConnectionRequestsRoute, async (c) => {
     }
 });
 
+profileRouter.openapi(handleConnectionRequestRoute, async (c) => {
+    try {
+        const { user_id, action } = c.req.param();
+        const { fromId } = await c.req.json<{ fromId: string }>();
+
+        if (action === 'accept') {
+            await prisma.connection.create({
+                data: {
+                    fromId: BigInt(fromId),
+                    toId: BigInt(user_id),
+                    createdAt: new Date(),
+                },
+            });
+            await prisma.connectionRequest.delete({
+                where: {
+                    fromId_toId: {
+                        fromId: BigInt(fromId),
+                        toId: BigInt(user_id),
+                    },
+                },
+            });
+            return c.json({
+                success: true,
+                message: 'Connection request accepted',
+            }, 200);
+        } else if (action === 'reject') {
+            await prisma.connectionRequest.delete({
+                where: {
+                    fromId_toId: {
+                        fromId: BigInt(fromId),
+                        toId: BigInt(user_id),
+                    },
+                },
+            });
+            return c.json({
+                success: true,
+                message: 'Connection request rejected',
+            }, 200);
+        } else {
+            return c.json({
+                success: false,
+                message: 'Invalid action',
+            }, 400);
+        }
+    } catch (error) {
+        console.error('Handle connection request error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: {},
+        }, 500);
+    }
+});
