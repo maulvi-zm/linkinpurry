@@ -1,29 +1,39 @@
 import { api } from "@/lib/axios";
 import { ApiResponse, LoginRequest, LoginResponse, RegisterRequest } from "@/types/type";
 import { handleApiError } from "./api.error";
+import Cookies from 'js-cookie';
+import { redirect } from "@tanstack/react-router";
 
 const AUTH_TOKEN_KEY = 'auth_token';
 
 export const authService = {
-    /**
+    getToken: (): string | null => {
+        return Cookies.get(AUTH_TOKEN_KEY) || null;
+    },   /**
      * Authenticates a user with their credentials
      * @param credentials User login credentials
      * @returns LoginResponse if successful
      * @throws Error if login fails
      */
     login: async (credentials: LoginRequest): Promise<LoginResponse> => {
+        console.log('process.env.VITE_API_URL', import.meta.env.VITE_API_URL);
         try {
-            const response: ApiResponse<LoginResponse> = await api.post("/api/auth/login", credentials);
+            const response: ApiResponse<LoginResponse> = await api.post("/auth/login", credentials);
 
-            if (!response.success || !response.body) {
-                throw new Error(response.message || 'Login failed');
+            const data = response.data;
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Login failed');
             }
 
-            if (response.body.token) {
-                localStorage.setItem(AUTH_TOKEN_KEY, response.body.token);
+            if (data.body.token) {
+                Cookies.set(AUTH_TOKEN_KEY, data.body.token, {
+                    expires: 1, // 1 day
+                    secure: true,
+                    sameSite: 'strict'
+                });
             }
 
-            return response.body;
+            return data.body;
         } catch (error) {
             throw handleApiError(error, 'Login failed');
         }
@@ -37,17 +47,22 @@ export const authService = {
      */
     register: async (userInfo: RegisterRequest): Promise<LoginResponse> => {
         try {
-            const response: ApiResponse<LoginResponse> = await api.post("/api/auth/register", userInfo);
+            const response: ApiResponse<LoginResponse> = await api.post("/auth/register", userInfo);
 
-            if (!response.success || !response.body) {
-                throw new Error(response.message || 'Registration failed');
+            const data = response.data;
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Registration failed');
             }
 
-            if (response.body.token) {
-                localStorage.setItem(AUTH_TOKEN_KEY, response.body.token);
+            if (data.body.token) {
+                Cookies.set(AUTH_TOKEN_KEY, data.body.token, {
+                    expires: 1,
+                    secure: true,
+                    sameSite: 'strict'
+                });
             }
 
-            return response.body;
+            return data.body;
         } catch (error) {
             throw handleApiError(error, 'Registration failed');
         }
@@ -59,12 +74,10 @@ export const authService = {
      */
     logout: async (): Promise<void> => {
         try {
-            await api.post('/api/auth/logout');
+            Cookies.remove(AUTH_TOKEN_KEY);
+            redirect({ to: 'login' })
         } catch (error) {
             console.error('Logout error:', error);
-            // Continue with logout even if API call fails
-        } finally {
-            localStorage.removeItem(AUTH_TOKEN_KEY);
         }
     },
 

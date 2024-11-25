@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate, redirect } from '@tanstack/react-router'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -31,6 +31,7 @@ const formSchema = z.object({
 })
 
 function LoginForm() {
+    const navigate = useNavigate({ from: 'login' })
     const { toast } = useToast()
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -42,15 +43,31 @@ function LoginForm() {
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
+        console.log('Form submitted with values:', values); // Debug log
         setIsLoading(true)
 
         try {
-            await authService.login(values);
+            const _result = await authService.login(values);
+
+            toast({
+                title: "Success!",
+                description: "You have been logged in successfully.",
+            })
+
+            // Correct way to redirect
+            navigate({ to: '/' });
         } catch (error) {
+            console.error('Login error:', error); // Debug log
+
+            // More specific error message based on the error
+            const errorMessage = error instanceof Error
+                ? error.message
+                : "There was a problem with your request.";
+
             toast({
                 variant: "destructive",
-                title: "Uh oh! Something went wrong.",
-                description: "There was a problem with your request.",
+                title: "Login Failed",
+                description: errorMessage,
             })
         } finally {
             setIsLoading(false)

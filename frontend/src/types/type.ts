@@ -1,7 +1,9 @@
 export interface ApiResponse<T> {
-    success: boolean;
-    message: string;
-    body: T;
+    data: {
+        success: boolean;
+        message: string;
+        body: T;
+    }
 }
 
 export interface LoginRequest {
