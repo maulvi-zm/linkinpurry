@@ -1,28 +1,134 @@
-export function getCurrentUser() {
-    return {
-        id: "1",
-        connections: [
-            "q"
-        ]
-    }
-}
-export function getProfileData(id: string) {
-    return {
-        id,
-        name: "John Doe",
-        avatarUrl: "https://github.com/shadcn.png",
-        shortDescription: "Software Developer | Open Source Enthusiast",
-        connectionCount: 500,
-        email: "john.doe@example.com",
-        workHistory: [
-            { title: "Senior Developer", company: "Tech Corp" },
-            { title: "Junior Developer", company: "Startup Inc" },
-        ],
-        skills: ["JavaScript", "React", "Node.js", "TypeScript"],
-        recentPosts: [
-            { title: "The Future of Web Development", excerpt: "In this post, we explore..." },
-            { title: "Best Practices for React Hooks", excerpt: "Learn how to effectively use..." },
-        ],
-    }
-}
+import { api } from "@/lib/axios";
+import { ApiResponse } from "@/types/general.type";
+import { handleApiError } from "./api.error";
+import { GetProfileResponse } from "@/types/user.type";
+
+export const userService = {
+    /**
+     * Retrieves a user by their ID
+     * @param id User ID
+     * @returns User if successful
+     * @throws Error if retrieval fails
+     */
+    getUserById: async (id: string): Promise<GetProfileResponse> => {
+        return {
+            email: 'John@email.com',
+            name: 'John Doe',
+            connection_count: 100,
+            profile_photo: 'https://randomuser.me/api',
+            work_history: 'Software Engineer at Google',
+            skills: "React, Node.js, TypeScript"
+        }
+        try {
+            const response: ApiResponse<GetProfileResponse> = await api.get(`/profile/${id}`);
+            const data = response.data;
+
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Failed to fetch user');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Failed to fetch user');
+        }
+    },
+
+    /**
+     * Retrieves all users
+     * @returns Array of Users if successful
+     * @throws Error if retrieval fails
+     */
+    getUsers: async (): Promise<GetProfileResponse[]> => {
+        try {
+            const response: ApiResponse<GetProfileResponse[]> = await api.get('/profile');
+            const data = response.data;
+
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Failed to fetch users');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Failed to fetch users');
+        }
+    },
+
+    /**
+     * Updates a user's work history
+     * @param id User ID
+     * @param workHistory Updated work history data
+     * @returns Updated User if successful
+     * @throws Error if update fails
+     */
+    updateWorkHistory: async (id: string, workHistory: string) => {
+        try {
+            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/work-history`, workHistory);
+            const data = response.data;
+
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Failed to update work history');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Failed to update work history');
+        }
+    },
+
+    /**
+     * Updates a user's skills
+     * @param id User ID
+     * @param skills Updated skills data
+     * @returns Updated User if successful
+     * @throws Error if update fails
+     */
+    updateSkills: async (id: string, skills: string) => {
+        try {
+            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/skills`, skills);
+            const data = response.data;
+
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Failed to update skills');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Failed to update skills');
+        }
+    },
+
+    /**
+     * Updates a user's profile photo
+     * @param id User ID
+     * @param photoFile Photo file to upload
+     * @returns Updated User if successful
+     * @throws Error if update fails
+     */
+    updateProfilePhoto: async (id: string, photoFile: File) => {
+        try {
+            const formData = new FormData();
+            formData.append('photo', photoFile);
+
+            const response: ApiResponse<GetProfileResponse> = await api.put(
+                `/user/${id}/photo`,
+                formData,
+                {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                }
+            );
+
+            const data = response.data;
+
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Failed to update profile photo');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Failed to update profile photo');
+        }
+    },
+};
 

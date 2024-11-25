@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import DotPattern from '@/components/ui/dot-pattern'
 import { cn } from '@/lib/utils'
 import Globe, { GLOBE_CONFIG } from '@/components/ui/globe'
@@ -23,7 +23,9 @@ function RouteComponent() {
                         Linkinpurry is your go-to platform to meet new people, foster meaningful connections, share your thoughts, and stay inspired. Whether you're building your professional network, catching up with friends, or simply exploring fresh ideas, Linkinpurry is designed to bring people closer together in ways that matter.
                     </p>
                     <Button>
-                        Explore Now
+                        <Link to='/feed'>
+                            Explore Now
+                        </Link>
                     </Button>
                 </div>
                 <Globe className="z-20 m-0 relative h-[40%] lg:h-full" config={
@@ -38,6 +40,6 @@ function RouteComponent() {
                     "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]",
                 )}
             />
-        </div>
+        </div >
     )
 }

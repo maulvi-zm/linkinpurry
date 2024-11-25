@@ -1,6 +1,6 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
-import purryImage from '@/assets/purry.png'
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import Globe, { GLOBE_CONFIG } from '@/components/ui/globe'
 
 export const Route = createFileRoute('/_auth-layout')({
     component: AuthLayout,
@@ -43,6 +43,12 @@ function AuthLayout() {
                         </svg>
                         Acme Inc
                     </div>
+                    <Globe className="z-20 -translate-y-12 relative h-[40%] lg:h-full" config={
+                        {
+                            ...GLOBE_CONFIG,
+                            dark: 1,
+                        }
+                    } />
                     {/* <div className=" z-30 w-full h-1/2"> */}
                     {/*     <img src={purryImage} alt="Purry" className="w-full h-full z-30" /> */}
                     {/* </div> */}
@@ -58,6 +64,9 @@ function AuthLayout() {
                     </div>
                 </div>
                 <div className="lg:p-8 relative h-full w-full flex justify-center items-center">
+                    <Link to="/" className="absolute top-8 right-16 dark:text-white text-black underline z-20">
+                        Skip
+                    </Link>
                     {/* <div className="flex w-full px-4 h-[calc(100vh-64px)] flex-col justify-center space-y-6 sm:w-[350px]"> */}
                     <ScrollArea className='h-[calc(100vh-64px)] w-full p-8 flex flex-col'>
                         <Outlet />
