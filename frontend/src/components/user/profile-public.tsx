@@ -22,9 +22,9 @@ export function ProfilePublic({ profileData }: { profileData: any }) {
                     </Avatar>
                     <div className="space-y-1 text-center">
                         <h2 className="text-2xl font-bold">Anshan Haso</h2>
-                        <p className="text-muted-foreground">Project Manager</p>
+                        <p className="text-muted-foreground">maulvizm@gmail.com</p>
                     </div>
-                    <div className="flex items-center justify-center gap-12 text-center">
+                    <div className="flex lg:flex-col items-center justify-center gap-12 text-center">
                         <div>
                             <div className="text-2xl font-bold">184</div>
                             <div className="text-xs text-muted-foreground">Posts</div>
@@ -36,27 +36,13 @@ export function ProfilePublic({ profileData }: { profileData: any }) {
                         <TooltipProvider delayDuration={0}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <UserPlus className="h-full cursor-pointer" />
+                                    <UserPlus className="w-full cursor-pointer" size={16} />
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     Connect
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
-                    </div>
-                    <div className="space-y-2 text-sm flex flex-col w-full justify-start">
-                        <div className="flex items-center gap-2">
-                            <Mail className="h-4 w-4 text-muted-foreground" />
-                            anshan@gmail.com
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Phone className="h-4 w-4 text-muted-foreground" />
-                            (+1-878) 8654 239 581
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-muted-foreground" />
-                            New York
-                        </div>
                     </div>
                 </CardContent>
             </Card>
