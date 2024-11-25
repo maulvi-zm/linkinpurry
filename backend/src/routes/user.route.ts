@@ -57,9 +57,9 @@ export const getProfileRoute = createRoute({
                         message: z.string(),
                         body: z.object({
                             username: z.string(),
-                            name: z.string(),
-                            work_history: z.string(),
-                            skills: z.string(),
+                            name: z.string().nullable(),
+                            work_history: z.string().nullable(),
+                            skills: z.string().nullable(),
                             connection_count: z.number(),
                             profile_photo: z.string(),
                             relevant_posts: z.array(z.object({
