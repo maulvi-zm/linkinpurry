@@ -18,7 +18,7 @@ export const authService = {
     login: async (credentials: LoginRequest): Promise<LoginResponse> => {
         console.log('process.env.VITE_API_URL', import.meta.env.VITE_API_URL);
         try {
-            const response: ApiResponse<LoginResponse> = await api.post("/auth/login", credentials);
+            const response: ApiResponse<LoginResponse> = await api.post("/login", credentials);
 
             const data = response.data;
             if (!data.success || !data.body) {
@@ -48,7 +48,7 @@ export const authService = {
      */
     register: async (userInfo: RegisterRequest): Promise<LoginResponse> => {
         try {
-            const response: ApiResponse<LoginResponse> = await api.post("/auth/register", userInfo);
+            const response: ApiResponse<LoginResponse> = await api.post("/register", userInfo);
 
             const data = response.data;
             if (!data.success || !data.body) {
