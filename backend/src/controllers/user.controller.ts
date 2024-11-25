@@ -1,5 +1,5 @@
 import { createRouter } from '../utils/router';
-import { getProfileRoute, updateProfileRoute } from '../routes/user.route';
+import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
 import { UpdateProfileRequest } from '../types/user.type';
 import { updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
@@ -83,6 +83,39 @@ profileRouter.openapi(getProfileRoute, async (c) => {
             success: false,
             message: 'Internal server error',
             body: {},
+        }, 500);
+    }
+});
+
+profileRouter.openapi(getAllProfileRoute, async (c) => {
+    try {
+        const users = await prisma.user.findMany({
+            include: {
+                ConnectionFrom: true,
+                ConnectionTo: true,
+            },
+        });
+
+        const profiles = users.map(user => ({
+            username: user.username,
+            name: user.fullName,
+            work_history: user.workHistory,
+            skills: user.skills,
+            connection_count: user.ConnectionFrom.length + user.ConnectionTo.length,
+            profile_photo: user.profilePhotoPath,
+        }));
+
+        return c.json({
+            success: true,
+            message: 'Profiles fetched successfully',
+            body: profiles,
+        }, 200);
+    } catch (error) {
+        console.error('Profiles fetch error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: [],
         }, 500);
     }
 });
