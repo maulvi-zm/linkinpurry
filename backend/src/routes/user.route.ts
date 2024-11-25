@@ -112,3 +112,37 @@ export const getAllProfileRoute = createRoute({
         500: errorResponse,
     },
 });
+
+export const getConnectionRequestsRoute = createRoute({
+    operationId: 'getConnectionRequests',
+    tags: ['connection'],
+    method: 'get',
+    path: '/connection/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: z.object({
+                        success: z.boolean(),
+                        message: z.string(),
+                        body: z.array(z.object({
+                            fromId: z.string(),
+                            toId: z.string(),
+                            createdAt: z.string(),
+                        })),
+                    }),
+                },
+            },
+            description: 'Connection requests fetched successfully',
+        },
+        400: errorResponse,
+        404: notFoundResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});

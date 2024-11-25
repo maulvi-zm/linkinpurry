@@ -1,5 +1,5 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
+import {  getConnectionRequestsRoute, getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
 import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
 import path from 'path';
@@ -157,3 +157,31 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
         }, 500);
     }
 });
+
+profileRouter.openapi(getConnectionRequestsRoute, async (c) => {
+    try {
+        const { user_id } = c.req.param();
+
+        const connectionRequests = await prisma.connectionRequest.findMany({
+            where: { toId: BigInt(user_id) },
+        });
+
+        return c.json({
+            success: true,
+            message: 'Connection requests fetched successfully',
+            body: connectionRequests.map(request => ({
+                fromId: request.fromId.toString(),
+                toId: request.toId.toString(),
+                createdAt: request.createdAt.toISOString(),
+            })),
+        }, 200);
+    } catch (error) {
+        console.error('Connection requests fetch error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: {},
+        }, 500);
+    }
+});
+
