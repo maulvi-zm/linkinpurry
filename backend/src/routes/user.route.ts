@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { UpdateProfileRequestSchema, UpdateProfileResponseSchema } from "../types/user.type";
-import { authorizationErrorResponse, errorResponse } from "../types/response.type";
+import { authorizationErrorResponse, errorResponse, notFoundResponse } from "../types/response.type";
 
 export const updateProfileRoute = createRoute({
     operationId: 'updateProfile',
@@ -76,6 +76,7 @@ export const getProfileRoute = createRoute({
             description: 'Profile fetched successfully',
         },
         400: errorResponse,
+        404: notFoundResponse,
         401: authorizationErrorResponse,
         500: errorResponse,
     },

@@ -14,7 +14,7 @@ export const loginRoute = createRoute({
     operationId: 'login',
     tags: ['auth'],
     method: 'post',
-    path: '/login',
+    path: 'auth/login',
     request: {
         body: {
             content: {
@@ -50,7 +50,7 @@ export const registerRoute = createRoute({
     operationId: 'register',
     tags: ['auth'],
     method: 'post',
-    path: '/register',
+    path: 'auth/register',
     request: {
         body: {
             content: {
@@ -85,7 +85,7 @@ export const logoutRoute = createRoute({
     operationId: 'logout',
     tags: ['auth'],
     method: 'post',
-    path: '/logout',
+    path: 'auth/logout',
     responses: {
         200: {
             description: 'Logout successful',

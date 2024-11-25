@@ -45,6 +45,7 @@ export function createAuthRouter() {
         try {
             const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
             c.set('user', payload);
+
             await next();
         } catch (error) {
             return c.json({
