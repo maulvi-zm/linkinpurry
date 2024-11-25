@@ -18,11 +18,12 @@ export async function createUser(username: string, email: string, fullName: stri
 }
 
 
-export async function updateUser(user_id: bigint, name: string, profile_photo?: string, work_history?: string, skills?: string): Promise<User> {
+export async function updateUser(user_id: bigint, username: string, name: string, profile_photo?: string, work_history?: string, skills?: string): Promise<User> {
     try {
         const user = await prisma.user.update({
             where: { id: user_id },
             data: {
+                username: username,
                 fullName: name,
                 profilePhotoPath: profile_photo || 'default-profile-photo.png',
                 workHistory: work_history || '',

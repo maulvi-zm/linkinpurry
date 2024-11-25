@@ -1,8 +1,8 @@
 import { z } from "@hono/zod-openapi";
 
 export const UpdateProfileRequestSchema = z.object({
-    name: z.string(),
-    profile_photo: z.string().optional(),
+    name: z.string().optional(),
+    profile_photo: z.any().optional(),
     work_history: z.string().optional(),
     skills: z.string().optional(),
 });

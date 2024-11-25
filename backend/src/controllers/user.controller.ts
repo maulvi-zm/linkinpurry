@@ -3,32 +3,30 @@ import { getProfileRoute, updateProfileRoute } from '../routes/user.route';
 import { UpdateProfileRequest } from '../types/user.type';
 import { updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
+import multer from 'multer';
+import path from 'path';
 
 const prisma = new PrismaClient();
+const upload = multer({ dest: 'uploads/' });
 
 export const profileRouter = createRouter();
 
-profileRouter.openapi(updateProfileRoute, async (c) => {
+profileRouter.openapi(updateProfileRoute, upload.single('profile_photo'), async (c) => {
     try {
         const { user_id } = c.req.param();
-        const { name, profile_photo, work_history, skills } = await c.req.json<UpdateProfileRequest>();
+        const { username, name, work_history, skills } = c.req.body;
+        const profile_photo = c.req.file;
 
-        console.log('Parsed body:', { name, profile_photo, work_history, skills });
-        console.log('User ID:', user_id);
+        console.log('Parsed body:', { username, name, work_history, skills });
+        console.log('Profile photo:', profile_photo);
 
-        const user = await updateUser(BigInt(user_id), name, profile_photo, work_history, skills);
+        const profilePhotoPath = profile_photo ? path.join('uploads', profile_photo.filename) : undefined;
+
+        const user = await updateUser(BigInt(user_id), username, name, profilePhotoPath, work_history, skills);
         return c.json({
             success: true,
             message: 'Profile updated successfully',
-            body: {
-                id: user.id.toString(), // Convert BigInt to string
-                fullName: user.fullName,
-                workHistory: user.workHistory,
-                skills: user.skills,
-                profilePhotoPath: user.profilePhotoPath,
-                createdAt: user.createdAt,
-                updatedAt: user.updatedAt,
-            },
+            body: user,
         }, 200);
     } catch (error) {
         console.error('Profile update error:', error);

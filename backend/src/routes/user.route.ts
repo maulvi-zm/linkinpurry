@@ -13,7 +13,7 @@ export const updateProfileRoute = createRoute({
         }),
         body: {
             content: {
-                'application/json': {
+                'multipart/form-data': {
                     schema: UpdateProfileRequestSchema,
                 },
             },
