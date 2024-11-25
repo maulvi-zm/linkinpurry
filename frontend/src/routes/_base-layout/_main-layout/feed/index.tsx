@@ -13,7 +13,7 @@ interface Post {
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
     beforeLoad: ({ context }) => {
-        const isAuthenticated = context.isAuthenticated;
+        const isAuthenticated = context.auth.isAuthenticated();
         if (!isAuthenticated) {
             throw redirect({
                 to: '/login',
