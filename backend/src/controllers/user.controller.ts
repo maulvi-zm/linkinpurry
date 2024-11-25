@@ -190,19 +190,38 @@ profileRouter.openapi(handleConnectionRequestRoute, async (c) => {
         const { user_id, action } = c.req.param();
         const { fromId } = await c.req.json<{ fromId: string }>();
 
+        const fromIdBigInt = BigInt(fromId);
+        const userIdBigInt = BigInt(user_id);
+
+        const connectionRequest = await prisma.connectionRequest.findUnique({
+            where: {
+                fromId_toId: {
+                    fromId: fromIdBigInt,
+                    toId: userIdBigInt,
+                },
+            },
+        });
+
+        if (!connectionRequest) {
+            return c.json({
+                success: false,
+                message: 'Connection request not found',
+            }, 404);
+        }
+
         if (action === 'accept') {
             await prisma.connection.create({
                 data: {
-                    fromId: BigInt(fromId),
-                    toId: BigInt(user_id),
+                    fromId: fromIdBigInt,
+                    toId: userIdBigInt,
                     createdAt: new Date(),
                 },
             });
             await prisma.connectionRequest.delete({
                 where: {
                     fromId_toId: {
-                        fromId: BigInt(fromId),
-                        toId: BigInt(user_id),
+                        fromId: fromIdBigInt,
+                        toId: userIdBigInt,
                     },
                 },
             });
@@ -214,8 +233,8 @@ profileRouter.openapi(handleConnectionRequestRoute, async (c) => {
             await prisma.connectionRequest.delete({
                 where: {
                     fromId_toId: {
-                        fromId: BigInt(fromId),
-                        toId: BigInt(user_id),
+                        fromId: fromIdBigInt,
+                        toId: userIdBigInt,
                     },
                 },
             });
