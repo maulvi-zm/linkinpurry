@@ -7,6 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { performance } from 'perf_hooks';
 import { apiRouter } from './controllers/api.controller';
+import { serveStatic } from '@hono/node-server/serve-static'
 
 dotenv.config();
 
@@ -76,8 +77,11 @@ app.doc('/doc', {
         { name: 'auth', description: 'Authentication endpoints' },
     ],
 });
-
+// Serve static files from 'public' directory
 app.get('/swagger', swaggerUI({ url: '/doc' }));
+app.use('/uploads/*', serveStatic({
+    root: './',
+}))
 
 // Start server
 const port = parseInt(process.env.PORT || '3000', 10);
