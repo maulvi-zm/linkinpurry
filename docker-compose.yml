@@ -8,6 +8,9 @@ services:
     depends_on:
       - db
       - redis
+    volumes:
+      - ./backend/:/app/
+      - /app/node_modules/
 
   frontend:
     build:
@@ -24,9 +27,12 @@ services:
   db:
     image: postgres:latest
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: mydatabase
+      POSTGRES_USER: linkinpurry
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: linkinpurry
+    ports:
+      - "5432:5432"
+    command: ["postgres", "-c", "password_encryption=md5"]
 
   redis:
     image: redis:latest

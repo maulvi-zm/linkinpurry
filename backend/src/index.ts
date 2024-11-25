@@ -1,110 +1,90 @@
-import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
+import { swaggerUI } from '@hono/swagger-ui';
+import { OpenAPIHono } from '@hono/zod-openapi';
 import * as dotenv from 'dotenv';
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
+import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
+import { requestId, type RequestIdVariables } from 'hono/request-id';
+import { performance } from 'perf_hooks';
+import { apiRouter } from './controllers/api.controller';
 
 dotenv.config();
 
-interface User {
-  userId: string;
-  email: string;
-  password: string;
-  role: string;
-}
+const app = new OpenAPIHono<{
+    Variables: RequestIdVariables;
+}>({
+    defaultHook: (result, c) => {
+        if (!result.success) {
+            return c.json({ errors: result.error.flatten() }, 400);
+        }
+    },
+});
 
-interface JWTPayload {
-  userId: string;
-  email: string;
-  role: string;
-  iat: number;
-  exp: number;
-}
+app.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'JWT',
+});
 
-type Variables = {
-  user: JWTPayload;
-};
-
-const app = new Hono<{ Variables: Variables }>();
-const port = parseInt(process.env.PORT || '3000', 10);
-
-const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
-const SALT_ROUNDS = 10;
-const TOKEN_EXPIRATION = 3600; // 1 hour
-
-const users: User[] = [
-  {
-    userId: '1',
-    email: 'user@example.com',
-    password: bcrypt.hashSync('password', SALT_ROUNDS),
-    role: 'job_seeker',
-  },
-];
-
-const authMiddleware = async (c: any, next: any) => {
-  if (c.req.path === '/api/login') {
-    return next();
-  }
-
-  const authHeader = c.req.header('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return c.json({ message: 'Unauthorized' }, 401);
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, SECRET_KEY) as JWTPayload;
-    c.set('user', decoded);
+// Middleware
+app.use('*', requestId());
+app.use(async (c, next) => {
+    const { method } = c.req;
+    const path = c.req.url;
+    const params = new URLSearchParams(c.req.url.split('?')[1]);
+    const start = performance.now();
     await next();
-  } catch (err) {
-    return c.json({ message: 'Unauthorized' }, 401);
-  }
-};
+    const end = performance.now();
+    console.log({
+        requestId: c.var.requestId,
+        path,
+        params: Object.fromEntries(params),
+        method,
+        duration: end - start,
+    });
+});
 
-app.use('/api/*', authMiddleware);
+// CORS
+app.use(
+    '/api/*',
+    cors({
+        credentials: true,
+        origin: "*"
+    }),
+);
 
-app.post('/api/login', async (c) => {
-  try {
-    const { identifier, password } = await c.req.json();
-
-    const user = users.find((u) => u.email === identifier);
-    if (!user || !bcrypt.compareSync(password, user.password)) {
-      return c.json({ success: false, message: 'Invalid identifier or password', body: {} }, 401);
+// Error handling
+app.onError((err, c) => {
+    if (err instanceof HTTPException) {
+        return err.getResponse();
     }
-
-    const token = jwt.sign(
-      {
-        userId: user.userId,
-        email: user.email,
-        role: user.role,
-        iat: Math.floor(Date.now() / 1000),
-        exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
-      },
-      SECRET_KEY
-    );
-
-    c.header('Set-Cookie', `token=${token}; HttpOnly; Max-Age=${TOKEN_EXPIRATION}`);
-    return c.json({ success: true, message: 'Login successful', body: { token } });
-  } catch (error) {
-    return c.json({ success: false, message: 'Internal server error', body: {} }, 500);
-  }
+    return c.json({ error: 'Something went wrong' }, 500);
 });
 
-app.get('/', (c) => c.text('Hono + TypeScript Server'));
+// Routes
+app.get('/', (c) => c.json({ message: 'Server runs successfully' }));
+app.route('/api', apiRouter);
 
-app.get('/api/dummy', (c) => {
-  const user = c.get('user');
-  return c.json({ 
-    message: 'Protected endpoint accessed successfully',
-    user: user
-  });
+// Swagger documentation
+app.doc('/doc', {
+    openapi: '3.1.0',
+    info: {
+        version: '1.0.0',
+        title: 'Authentication API',
+    },
+    tags: [
+        { name: 'auth', description: 'Authentication endpoints' },
+    ],
 });
+
+app.get('/swagger', swaggerUI({ url: '/doc' }));
+
+// Start server
+const port = parseInt(process.env.PORT || '3000', 10);
+console.log(`Server is running on port ${port}`);
 
 serve({
-  fetch: app.fetch,
-  port: port,
-}, (info) => {
-  console.log(`[server]: Server is running at http://localhost:${port}`);
+    fetch: app.fetch,
+    port,
 });
 
-export default app;

@@ -9,7 +9,9 @@
         "rootDir": "./src"
     },
     "include": [
-        "src/**/*"
+        "src/**/*",
+        "prismas",
+        "db"
     ],
     "exclude": [
         "node_modules"
