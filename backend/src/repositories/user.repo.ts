@@ -24,15 +24,20 @@ export async function createUser(username: string, email: string, fullName: stri
 
 
 export async function updateUser(user_id: bigint, name: string, profile_photo?: string, work_history?: string, skills?: string): Promise<User> {
-    const user = await prisma.user.update({
-        where: { id: BigInt(user_id) },
-        data: {
-            fullName: name,
-            profilePhotoPath: profile_photo || 'default-profile-photo.png',
-            workHistory: work_history || '',
-            skills: skills || '',
-        },
-    });
+    try {
+        const user = await prisma.user.update({
+            where: { id: user_id },
+            data: {
+                fullName: name,
+                profilePhotoPath: profile_photo || 'default-profile-photo.png',
+                workHistory: work_history || '',
+                skills: skills || '',
+            },
+        });
 
-    return user;
+        return user;
+    } catch (error) {
+        console.error('Error updating user:', error);
+        throw new Error('Error updating user');
+    }
 }

@@ -1,7 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { UpdateProfileRequestSchema, UpdateProfileResponseSchema } from "../types/user.type";
-import { AuthResponseSchema } from "../types/auth.type";
-import { authorizationErrorResponse, errorResponse, validationErrorResponse } from "../types/response.type";
+import { authorizationErrorResponse, errorResponse } from "../types/response.type";
 
 export const updateProfileRoute = createRoute({
     operationId: 'updateProfile',
@@ -14,7 +13,7 @@ export const updateProfileRoute = createRoute({
         }),
         body: {
             content: {
-                'multipart/form-data': {
+                'application/json': {
                     schema: UpdateProfileRequestSchema,
                 },
             },
