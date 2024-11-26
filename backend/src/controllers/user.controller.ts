@@ -99,7 +99,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
         const connectionCount = userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length;
         const relevantPosts = userProfile.Feed.map(feed => ({
-            id: feed.id,
+            id: JSON.parse(customJSONStringify(feed.id)), 
             content: feed.content,
             author: userProfile.username,
             avatar: userProfile.profilePhotoPath,
