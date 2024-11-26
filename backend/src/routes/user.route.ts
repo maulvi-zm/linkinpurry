@@ -96,11 +96,12 @@ export const getAllProfileRoute = createRoute({
                         message: z.string(),
                         body: z.array(z.object({
                             username: z.string(),
-                            name: z.string().nullable(),
-                            work_history: z.string().nullable(),
-                            skills: z.string().nullable(),
+                            name: z.string().nullable().optional(),
+                            work_history: z.string().optional().nullable(),
+                            skills: z.string().optional().nullable(),
                             connection_count: z.number(),
                             profile_photo: z.string(),
+                            is_connected: z.boolean().optional(),
                         })),
                     }),
                 },
@@ -113,75 +114,3 @@ export const getAllProfileRoute = createRoute({
     },
 });
 
-export const getConnectionRequestsRoute = createRoute({
-    operationId: 'getConnectionRequests',
-    tags: ['connection'],
-    method: 'get',
-    path: '/connection/{user_id}',
-    request: {
-        params: z.object({
-            user_id: z.string(),
-        }),
-    },
-    responses: {
-        200: {
-            content: {
-                'application/json': {
-                    schema: z.object({
-                        success: z.boolean(),
-                        message: z.string(),
-                        body: z.array(z.object({
-                            fromId: z.string(),
-                            toId: z.string(),
-                            createdAt: z.string(),
-                        })),
-                    }),
-                },
-            },
-            description: 'Connection requests fetched successfully',
-        },
-        400: errorResponse,
-        404: notFoundResponse,
-        401: authorizationErrorResponse,
-        500: errorResponse,
-    },
-});
-
-export const handleConnectionRequestRoute = createRoute({
-    operationId: 'handleConnectionRequest',
-    tags: ['connection'],
-    method: 'post',
-    path: '/connection/{user_id}/{action}',
-    request: {
-        params: z.object({
-            user_id: z.string(),
-            action: z.enum(['accept', 'reject']),
-        }),
-        body: {
-            content: {
-                'application/json': {
-                    schema: z.object({
-                        fromId: z.string(),
-                    }),
-                },
-            },
-        },
-    },
-    responses: {
-        200: {
-            content: {
-                'application/json': {
-                    schema: z.object({
-                        success: z.boolean(),
-                        message: z.string(),
-                    }),
-                },
-            },
-            description: 'Connection request handled successfully',
-        },
-        400: errorResponse,
-        404: notFoundResponse,
-        401: authorizationErrorResponse,
-        500: errorResponse,
-    },
-});

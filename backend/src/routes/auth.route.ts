@@ -85,10 +85,23 @@ export const logoutRoute = createRoute({
     operationId: 'logout',
     tags: ['auth'],
     method: 'post',
-    path: 'auth/logout',
+    path: '/logout',
     responses: {
         200: {
             description: 'Logout successful',
+        },
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
+
+export const selfRoute = createRoute({
+    operationId: 'me', tags: ['auth'],
+    method: 'get',
+    path: '/me',
+    responses: {
+        200: {
+            description: 'Request successful',
         },
         401: authorizationErrorResponse,
         500: errorResponse,
