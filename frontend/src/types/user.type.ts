@@ -4,6 +4,7 @@ export interface GetProfileResponse {
     id: number;
     name: string;
     email: string;
+    username: string;
     work_history: string;
     skills: string;
     profile_photo: string;
