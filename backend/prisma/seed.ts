@@ -1,5 +1,6 @@
-import { PrismaClient, User } from '@prisma/client';
+import { PrismaClient, User, Connection, ConnectionRequest } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { faker } from '@faker-js/faker';
 
 const prisma = new PrismaClient();
 const SALT_ROUNDS = 10;
@@ -13,154 +14,115 @@ async function main() {
     await prisma.pushSubscription.deleteMany();
     await prisma.user.deleteMany();
 
-    // Reset auto-increment index
-    await prisma.$executeRaw`ALTER SEQUENCE "users_id_seq" RESTART WITH 1`;
-    await prisma.$executeRaw`ALTER SEQUENCE "feed_id_seq" RESTART WITH 1`;
-    await prisma.$executeRaw`ALTER SEQUENCE "chat_id_seq" RESTART WITH 1`;
+    // Generate 100 users
+    const existingEmails = new Set<string>();
+    const existingUsernames = new Set<string>();
+    const users: Array<Omit<User, 'id'>> = [];
 
-    // Seed users
-    const users = [
-        {
-            username: 'user1',
-            email: 'user1@example.com',
-            passwordHash: bcrypt.hashSync('password1', SALT_ROUNDS),
-            fullName: 'User One',
+    for (let i = 0; i < 100; i++) {
+        users.push({
+            username: `user${i}`,
+            email: `user${i}@example.com`,
+            passwordHash: bcrypt.hashSync(`password${i}`, SALT_ROUNDS),
+            fullName: faker.person.fullName(),
             profilePhotoPath: 'default-profile-photo.png',
-            workHistory: 'Worked at Company A',
-            skills: 'JavaScript, TypeScript',
-        },
-        {
-            username: 'user2',
-            email: 'user2@example.com',
-            passwordHash: bcrypt.hashSync('password2', SALT_ROUNDS),
-            fullName: 'User Two',
-            profilePhotoPath: 'default-profile-photo.png',
-            workHistory: 'Worked at Company B',
-            skills: 'Python, Django',
-        },
-        {
-            username: 'user3',
-            email: 'user3@example.com',
-            passwordHash: bcrypt.hashSync('password3', SALT_ROUNDS),
-            fullName: 'User Three',
-            profilePhotoPath: 'default-profile-photo.png',
-            workHistory: 'Worked at Company C',
-            skills: 'Python, Django, Gombal Cewek',
-        },
-    ];
-
-    const createdUsers: User[] = [];
-    for (const user of users) {
-        const createdUser: User = await prisma.user.create({
-            data: user,
-        });
-        createdUsers.push(createdUser);
-    }
-
-    // Seed feeds
-    const feeds = [
-        { content: 'Feed content 1', userId: createdUsers[0].id },
-        { content: 'Feed content 2', userId: createdUsers[1].id },
-        { content: 'Feed content 3', userId: createdUsers[2].id },
-    ];
-
-    for (const feed of feeds) {
-        await prisma.feed.create({
-            data: feed,
-        });
-    }
-
-    // Seed chats
-    const chats = [
-        {
-            fromId: createdUsers[0].id,
-            toId: createdUsers[1].id,
-            message: 'Hello from user1 to user2',
-        },
-        {
-            fromId: createdUsers[1].id,
-            toId: createdUsers[0].id,
-            message: 'Hello from user2 to user1',
-        },
-        {
-            fromId: createdUsers[2].id,
-            toId: createdUsers[0].id,
-            message: 'Hello from user2 to user1',
-        },
-        {
-            fromId: createdUsers[0].id,
-            toId: createdUsers[2].id,
-            message: 'Hello from user2 to user1',
-        },
-    ];
-
-    for (const chat of chats) {
-        await prisma.chat.create({
-            data: chat,
-        });
-    }
-
-    // Seed connection requests
-    const connectionRequests = [
-        {
-            fromId: createdUsers[0].id,
-            toId: createdUsers[1].id,
+            workHistory: faker.company.name(),
+            skills: faker.helpers.multiple(() => faker.person.jobArea(), { count: { min: 1, max: 3 } }).join(', '),
             createdAt: new Date(),
-        },
-        {
-            fromId: createdUsers[2].id,
-            toId: createdUsers[0].id,
+            updatedAt: new Date()
+        });
+    }
+
+    // Create users
+    const createdUsers = await Promise.all(
+        users.map(user => prisma.user.create({ data: user }))
+    );
+
+    // Generate 1000 feeds
+    const feeds = createdUsers.flatMap(user =>
+        Array.from({ length: 10 }, () => ({
+            content: faker.lorem.paragraph(),
+            userId: user.id,
             createdAt: new Date(),
-        },
-    ];
+            updatedAt: new Date()
+        }))
+    );
 
-    for (const connectionRequest of connectionRequests) {
-        await prisma.connectionRequest.create({
-            data: connectionRequest,
-        });
+    await prisma.feed.createMany({ data: feeds });
+
+    // Generate connections and connection requests with constraints
+    const connections: Array<{ fromId: bigint, toId: bigint }> = [];
+    const connectionRequests: Array<{ fromId: bigint, toId: bigint }> = [];
+
+    // Ensure bidirectional connections
+    const userIds = createdUsers.map(user => user.id);
+    for (let i = 0; i < 100; i++) {
+        const fromUser = userIds[Math.floor(Math.random() * userIds.length)];
+        let toUser = userIds[Math.floor(Math.random() * userIds.length)];
+
+        // Ensure different users and no duplicate connections
+        while (fromUser === toUser ||
+            connections.some(c =>
+                (c.fromId === fromUser && c.toId === toUser) ||
+                (c.fromId === toUser && c.toId === fromUser)
+            )
+        ) {
+            toUser = userIds[Math.floor(Math.random() * userIds.length)];
+        }
+
+        // Add bidirectional connection
+        connections.push(
+            { fromId: fromUser, toId: toUser },
+            { fromId: toUser, toId: fromUser }
+        );
     }
 
-    // Seed connections
-    const connections = [
-        {
-            fromId: createdUsers[2].id,
-            toId: createdUsers[1].id,
-            createdAt: new Date(),
-        },
-    ];
+    // Generate connection requests that do not exist in connections
+    for (let i = 0; i < 100; i++) {
+        const fromUser = userIds[Math.floor(Math.random() * userIds.length)];
+        let toUser = userIds[Math.floor(Math.random() * userIds.length)];
 
-    for (const connection of connections) {
-        await prisma.connection.create({
-            data: connection,
-        });
+        // Ensure different users, no existing connection, and no duplicate requests
+        while (
+            fromUser === toUser ||
+            connections.some(c =>
+                (c.fromId === fromUser && c.toId === toUser) ||
+                (c.fromId === toUser && c.toId === fromUser)
+            ) ||
+            connectionRequests.some(cr =>
+                (cr.fromId === fromUser && cr.toId === toUser) ||
+                (cr.fromId === toUser && cr.toId === fromUser)
+            )
+        ) {
+            toUser = userIds[Math.floor(Math.random() * userIds.length)];
+        }
+
+        connectionRequests.push({ fromId: fromUser, toId: toUser });
     }
 
-    // Seed push subscriptions
-    const pushSubscriptions = [
-        {
-            endpoint: 'https://example.com/push1',
-            userId: createdUsers[0].id,
-            keys: { p256dh: 'key1', auth: 'auth1' },
-        },
-        {
-            endpoint: 'https://example.com/push2',
-            userId: createdUsers[1].id,
-            keys: { p256dh: 'key2', auth: 'auth2' },
-        },
-        {
-            endpoint: 'https://example.com/push3',
-            userId: createdUsers[2].id,
-            keys: { p256dh: 'key3', auth: 'auth3' },
-        },
-    ];
+    // Create connections
+    await prisma.connection.createMany({
+        data: connections.map(conn => ({
+            fromId: conn.fromId,
+            toId: conn.toId,
+            createdAt: new Date()
+        }))
+    });
 
-    for (const pushSubscription of pushSubscriptions) {
-        await prisma.pushSubscription.create({
-            data: pushSubscription,
-        });
-    }
+    // Create connection requests
+    await prisma.connectionRequest.createMany({
+        data: connectionRequests.map(req => ({
+            fromId: req.fromId,
+            toId: req.toId,
+            createdAt: new Date()
+        }))
+    });
 
-    console.log("Seeding completed successfully");
+    console.log("Advanced seeding completed successfully");
+    console.log(`Created ${createdUsers.length} users`);
+    console.log(`Created ${feeds.length} feeds`);
+    console.log(`Created ${connections.length} connections`);
+    console.log(`Created ${connectionRequests.length} connection requests`);
 }
 
 main()
