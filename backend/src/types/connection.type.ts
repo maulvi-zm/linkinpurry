@@ -18,14 +18,6 @@ export const ConnectionActionRequestSchema = z.object({
     fromId: z.string(),
 })
 
-export const RequestConnectionSchema = z.object({
-    success: z.boolean(),
-    message: z.string(),
-    body: z.array(z.object({
-        createdAt: z.string(),
-    })),
-})
-
 export const RequestConnectionResponseSchema = z.object({
     success: z.boolean(),
     message: z.string(),
