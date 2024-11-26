@@ -4,6 +4,10 @@ export const FeedRequestSchema = z.object({
     content: z.string(),
 });
 
+export const CreateFeedResponseSchema = z.object({
+    success: z.boolean(),
+    message: z.string(),
+});
 export const EditFeedSchema = z.object({
     content: z.string(),
 })
@@ -15,7 +19,7 @@ export const FeedResponseSchema = z.object({
         content: z.string(),
         updatedAt: z.string(),
         creatorId: z.string(),
-        creatorName: z.string(),
+        creatorName: z.string().nullable(),
         creatorPhoto: z.string(),
     }),
 });

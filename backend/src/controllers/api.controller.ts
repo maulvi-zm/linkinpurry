@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { loginProtectedRouter, loginRouter } from './auth.controller';
 import { profileRouter, updateProfileRouter } from './user.controller';
 import { connectionRouter, publicConnectionRouter } from './connection.controller';
+import { protectedFeedRouter } from './feed.controller';
 
 const unprotectedApiRouter = new OpenAPIHono();
 unprotectedApiRouter.route('/', loginRouter);
@@ -12,6 +13,7 @@ const protectedApiRouter = new OpenAPIHono();
 protectedApiRouter.route('/', loginProtectedRouter);
 protectedApiRouter.route('/', updateProfileRouter)
 protectedApiRouter.route('/', connectionRouter)
+protectedApiRouter.route('/', protectedFeedRouter)
 
 export const apiRouter = new OpenAPIHono();
 apiRouter.route('/', unprotectedApiRouter);
