@@ -9,7 +9,10 @@ export const GetConnectionRequestsResponseSchema = z.object({
     success: z.boolean(),
     message: z.string(),
     body: z.array(z.object({
-        fromId: z.string(),
+        id: z.string().nullable(),
+        name: z.string().nullable(),
+        username: z.string().nullable(),
+        email: z.string().nullable(),
         createdAt: z.string(),
     })),
 })
@@ -36,7 +39,7 @@ export const getAllConnectionsSchema = z.object({
             avatar: z.string(),
             timestamp: z.string(),
         })),
-        isConnected: z.boolean()
+        is_connected: z.boolean()
     })),
 })
 
