@@ -56,7 +56,7 @@ export const userService = {
         try {
             const formData = new FormData();
             formData.append('work_history', workHistory);
-            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/`,
+            const response: ApiResponse<GetProfileResponse> = await api.put(`/profile/${id}`,
                 formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
@@ -85,7 +85,7 @@ export const userService = {
         try {
             const formData = new FormData();
             formData.append('skills', skills);
-            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/`,
+            const response: ApiResponse<GetProfileResponse> = await api.put(`/profile/${id}`,
                 formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
@@ -123,7 +123,7 @@ export const userService = {
             }
 
             const response: ApiResponse<GetProfileResponse> = await api.put(
-                `/user/${id}`,
+                `/profile/${id}`,
                 formData,
                 {
                     headers: {
