@@ -6,16 +6,14 @@ import { Label } from "@/components/ui/label"
 
 interface SkillAddProps {
     onAdd: (skill: string) => void
+    value: string
 }
 
-export function SkillAdd({ onAdd }: SkillAddProps) {
-    const [skill, setSkill] = useState('')
+export function SkillAdd({ onAdd, value }: SkillAddProps) {
+    const [skill, setSkill] = useState(value)
 
     const handleAdd = () => {
-        if (skill.trim()) {
-            onAdd(skill.trim())
-            setSkill('')
-        }
+        onAdd(skill.trim())
     }
 
     return (

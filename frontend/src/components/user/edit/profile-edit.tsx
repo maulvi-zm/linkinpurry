@@ -27,11 +27,7 @@ export function ProfileEditNamePhoto({ currentName, currentPhotoUrl, onSave }: P
 
     const handleSave = () => {
         if (selectedFile) {
-            // Here you would typically upload the file to your server or cloud storage
-            // For now, we'll just pass the local object URL
-            onSave(name, URL.createObjectURL(selectedFile))
-        } else {
-            onSave(name, photoUrl)
+            onSave(name, selectedFile)
         }
     }
 

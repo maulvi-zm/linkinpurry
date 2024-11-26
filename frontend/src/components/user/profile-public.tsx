@@ -18,23 +18,23 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                         <AvatarFallback>{profileData.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="space-y-1 text-center">
-                        <h2 className="text-2xl font-bold">{profileData.name}</h2>
-                        <p className="text-muted-foreground">{profileData.email}</p>
+                        <h2 className="text-xl font-bold">{profileData.name}</h2>
+                        <p className="text-muted-foreground">@{profileData.username}</p>
                     </div>
-                    <div className="flex lg:flex-col items-center justify-center gap-12 text-center">
+                    <div className="flex items-center justify-between w-full text-center">
                         <div>
-                            <div className="text-2xl font-bold">184</div>
+                            <div className="text-lg font-bold">184</div>
                             <div className="text-xs text-muted-foreground">Posts</div>
                         </div>
                         <div>
-                            <div className="text-2xl font-bold">{profileData.connection_count}</div>
+                            <div className="text-lg font-bold">{profileData.connection_count}</div>
                             <div className="text-xs text-muted-foreground">Connections</div>
                         </div>
                         {isAuthenticated() && (
                             <TooltipProvider delayDuration={0}>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <UserPlus className="w-full cursor-pointer" size={32} />
+                                        <UserPlus className="h-full cursor-pointer" size={32} />
                                     </TooltipTrigger>
                                     <TooltipContent>
                                         Connect
