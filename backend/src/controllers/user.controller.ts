@@ -4,8 +4,6 @@ import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
 import path from 'path';
 import * as fs from 'fs';
-import { JWTPayloadSchema } from '../types/auth.type';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute } from '../routes/connection.route';
 import { getCookie } from 'hono/cookie';
 
 // Custom JSON serializer to handle BigInt
@@ -153,7 +151,7 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
                 name: userProfile.fullName,
                 work_history: userProfile.workHistory,
                 skills: userProfile.skills,
-                connection_count: userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length,
+                connection_count: userProfile.ConnectionTo.length,
                 profile_photo: userProfile.profilePhotoPath,
                 is_connected: true,
                 id: userProfile.id.toString(),
@@ -178,110 +176,6 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
             success: false,
             message: 'Internal server error',
             body: [],
-        }, 500);
-    }
-});
-
-profileRouter.openapi(getConnectionRequestsRoute, async (c) => {
-    try {
-        const { user_id } = c.req.param();
-
-        const connectionRequests = await prisma.connectionRequest.findMany({
-            where: { toId: BigInt(user_id) },
-            include: {
-                From: true,
-            },
-        });
-
-        return c.json({
-            success: true,
-            message: 'Connection requests fetched successfully',
-            body: connectionRequests.map(request => ({
-                fromId: request.fromId.toString(),
-                fromName: request.From.fullName,
-                fromUsername: request.From.username,
-                createdAt: request.createdAt.toISOString(),
-            })),
-        }, 200);
-    } catch (error) {
-        console.error('Connection requests fetch error:', error);
-        return c.json({
-            success: false,
-            message: 'Internal server error',
-            body: {},
-        }, 500);
-    }
-});
-
-profileRouter.openapi(handleConnectionRequestRoute, async (c) => {
-    try {
-        const { user_id, action } = c.req.param();
-        const { fromId } = await c.req.json<{ fromId: string }>();
-
-        const fromIdBigInt = BigInt(fromId);
-        const userIdBigInt = BigInt(user_id);
-
-        const connectionRequest = await prisma.connectionRequest.findUnique({
-            where: {
-                fromId_toId: {
-                    fromId: fromIdBigInt,
-                    toId: userIdBigInt,
-                },
-            },
-        });
-
-        if (!connectionRequest) {
-            return c.json({
-                success: false,
-                message: 'Connection request not found',
-            }, 404);
-        }
-
-        if (action === 'accept') {
-            await prisma.connection.create({
-                data: {
-                    fromId: fromIdBigInt,
-                    toId: userIdBigInt,
-                    createdAt: new Date(),
-                },
-            });
-            await prisma.connectionRequest.delete({
-                where: {
-                    fromId_toId: {
-                        fromId: fromIdBigInt,
-                        toId: userIdBigInt,
-                    },
-                },
-            });
-            return c.json({
-                success: true,
-                message: 'Connection request accepted',
-            }, 200);
-        } else if (action === 'reject') {
-            await prisma.connectionRequest.delete({
-                where: {
-                    fromId_toId: {
-                        fromId: fromIdBigInt,
-                        toId: userIdBigInt,
-                    },
-                },
-            });
-            return c.json({
-                success: true,
-                message: 'Connection request rejected',
-            }, 200);
-        } else {
-            return c.json({
-                success: false,
-                message: 'Invalid action',
-            }, 400);
-        }
-    } catch (error) {
-        console.error('Handle connection request error:', error);
-        return c.json({
-            success: false,
-            message: 'Internal server error',
-            body: {},
         }, 500);
     }
 });
