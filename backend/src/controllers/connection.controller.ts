@@ -116,7 +116,7 @@ connectionRouter.openapi(requestConnectionRoute, async(c) => {
       const fromId = BigInt(requester.userId);
       const toId = BigInt(user_id);
 
-      const existingRequest = await prisma.connectionRequest.findUnique({
+      const existingRequestFromIdToId = await prisma.connectionRequest.findUnique({
           where: {
               fromId_toId: {
                   fromId,
@@ -124,16 +124,51 @@ connectionRouter.openapi(requestConnectionRoute, async(c) => {
               },
           },
       });
+      
+      const existingRequestToIdFromId = await prisma.connectionRequest.findUnique({
+          where: {
+              fromId_toId: {
+                  fromId: toId,
+                  toId: fromId,
+              },
+          },
+      });
 
-      if (existingRequest) {
-          return c.json({
-              success: false,
-              message: 'Connection request already exists',
-              body: {},
-          }, 400);
+      if (existingRequestFromIdToId) {
+        return c.json({
+            success: false,
+            message: 'Connection request already exists',
+            body: {},
+        }, 400);
+      }
+      
+      if (existingRequestToIdFromId) {
+        await prisma.connection.create({
+          data: {
+              fromId: toId,
+              toId: fromId,
+              createdAt: new Date(),
+          },
+      });
+
+        await prisma.connectionRequest.delete({
+            where: {
+                fromId_toId: {
+                    fromId: toId,
+                    toId: fromId,
+                },
+            },
+        });
+
+        return c.json({
+            success: true,
+            message: 'Connection request accepted',
+            body: {},
+        }, 200);
       }
 
-      await prisma.connectionRequest.create({
+        // Create a new connection request
+        await prisma.connectionRequest.create({
           data: {
               fromId,
               toId,
