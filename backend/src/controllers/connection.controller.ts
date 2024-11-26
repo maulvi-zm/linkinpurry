@@ -1,5 +1,5 @@
 import { createAuthRouter } from '../utils/router';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute } from '../routes/connection.route';
+import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute } from '../routes/connection.route';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -39,16 +39,15 @@ connectionRouter.openapi(getConnectionRequestsRoute, async (c) => {
 connectionRouter.openapi(handleConnectionRequestRoute, async (c) => {
   try {
       const { user_id, action } = c.req.param();
-      const { fromId } = await c.req.json<{ fromId: string }>();
-
-      const fromIdBigInt = BigInt(fromId);
-      const userIdBigInt = BigInt(user_id);
+      const requester = c.get('user');
+      const toId = BigInt(requester.userId);
+      const fromId = BigInt(user_id);
 
       const connectionRequest = await prisma.connectionRequest.findUnique({
           where: {
               fromId_toId: {
-                  fromId: fromIdBigInt,
-                  toId: userIdBigInt,
+                  toId,
+                  fromId,
               },
           },
       });
@@ -63,16 +62,16 @@ connectionRouter.openapi(handleConnectionRequestRoute, async (c) => {
       if (action === 'accept') {
           await prisma.connection.create({
               data: {
-                  fromId: fromIdBigInt,
-                  toId: userIdBigInt,
+                toId,
+                fromId,
                   createdAt: new Date(),
               },
           });
           await prisma.connectionRequest.delete({
               where: {
                   fromId_toId: {
-                      fromId: fromIdBigInt,
-                      toId: userIdBigInt,
+                    toId,
+                    fromId,
                   },
               },
           });
@@ -84,8 +83,8 @@ connectionRouter.openapi(handleConnectionRequestRoute, async (c) => {
           await prisma.connectionRequest.delete({
               where: {
                   fromId_toId: {
-                      fromId: fromIdBigInt,
-                      toId: userIdBigInt,
+                    toId,
+                    fromId,
                   },
               },
           });
@@ -148,6 +147,50 @@ connectionRouter.openapi(requestConnectionRoute, async(c) => {
       }, 200);
   } catch (error) {
       console.error('Request connection error:', error);
+      return c.json({
+          success: false,
+          message: 'Internal server error',
+          body: {},
+      }, 500);
+  }
+});
+
+connectionRouter.openapi(getAllConnectionsRoute, async (c) => {
+  try {
+      const user = c.get('user');
+      const userId = BigInt(user.userId);
+
+      const connections = await prisma.connection.findMany({
+          where: {
+              OR: [
+                  { fromId: userId },
+                  { toId: userId },
+              ],
+          },
+      });
+
+      const connectionIds = connections.map(conn => conn.fromId === userId ? conn.toId : conn.fromId);
+
+      const users = await prisma.user.findMany({
+          where: {
+              id: {
+                  in: connectionIds,
+              },
+          },
+      });
+
+      return c.json({
+          success: true,
+          message: 'Connections fetched successfully',
+          body: users.map(user => ({
+              id: user.id.toString(),
+              username: user.username,
+              fullName: user.fullName,
+              profilePhotoPath: user.profilePhotoPath,
+          })),
+      }, 200);
+  } catch (error) {
+      console.error('Get all connections error:', error);
       return c.json({
           success: false,
           message: 'Internal server error',

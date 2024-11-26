@@ -1,12 +1,12 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { authorizationErrorResponse, errorResponse, notFoundResponse } from "../types/response.type";
-import { ConnectionActionRequestSchema, ConnectionActionResponseSchema, GetConnectionRequestsResponseSchema,  RequestConnectionResponseSchema } from "../types/connection.type";
+import { ConnectionActionResponseSchema, GetConnectionRequestsResponseSchema,  RequestConnectionResponseSchema, getAllConnectionsSchema } from "../types/connection.type";
 
 export const getConnectionRequestsRoute = createRoute({
     operationId: 'getConnectionRequests',
     tags: ['connection'],
     method: 'get',
-    path: '/connection/{user_id}',
+    path: '/connection/request/{user_id}',
     request: {
         params: z.object({
             user_id: z.string(),
@@ -38,13 +38,6 @@ export const handleConnectionRequestRoute = createRoute({
             user_id: z.string(),
             action: z.enum(['accept', 'reject']),
         }),
-        body: {
-            content: {
-                'application/json': {
-                    schema: ConnectionActionRequestSchema
-                },
-            },
-        },
     },
     responses: {
         200: {
@@ -66,7 +59,7 @@ export const requestConnectionRoute = createRoute({
     operationId: 'requestConnection',
     tags: ['connection'],
     method: 'post',
-    path: '/connection/{user_id}',
+    path: '/connect/{user_id}',
     request: {
         params: z.object({
             user_id: z.string(),
@@ -77,6 +70,26 @@ export const requestConnectionRoute = createRoute({
             content: {
                 'application/json': {
                     schema: RequestConnectionResponseSchema,
+                },
+            },
+            description: 'Connection request sent successfully',
+        },
+        400: errorResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
+
+export const getAllConnectionsRoute = createRoute({
+    operationId: 'getAllConnections',
+    tags: ['connection'],
+    method: 'get',
+    path: '/connection',
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: getAllConnectionsSchema,
                 },
             },
             description: 'Connection request sent successfully',
