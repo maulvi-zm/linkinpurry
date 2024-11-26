@@ -87,6 +87,11 @@ export const getAllProfileRoute = createRoute({
     tags: ['profile'],
     method: 'get',
     path: '/profile',
+    request: {
+        query: z.object({
+            search: z.string().optional(),
+        }),
+    },
     responses: {
         200: {
             content: {
@@ -113,4 +118,3 @@ export const getAllProfileRoute = createRoute({
         500: errorResponse,
     },
 });
-
