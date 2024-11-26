@@ -60,7 +60,87 @@ async function main() {
         });
     }
 
-    console.log("berhasil");
+    // Seed chats
+    const chats = [
+        {
+            fromId: createdUsers[0].id,
+            toId: createdUsers[1].id,
+            message: 'Hello from user1 to user2',
+        },
+        {
+            fromId: createdUsers[1].id,
+            toId: createdUsers[0].id,
+            message: 'Hello from user2 to user1',
+        },
+    ];
+
+    for (const chat of chats) {
+        await prisma.chat.create({
+            data: chat,
+        });
+    }
+
+    // Seed connection requests
+    const connectionRequests = [
+        {
+            fromId: createdUsers[0].id,
+            toId: createdUsers[1].id,
+            createdAt: new Date(),
+        },
+        {
+            fromId: createdUsers[1].id,
+            toId: createdUsers[0].id,
+            createdAt: new Date(),
+        },
+    ];
+
+    for (const connectionRequest of connectionRequests) {
+        await prisma.connectionRequest.create({
+            data: connectionRequest,
+        });
+    }
+
+    // Seed connections
+    const connections = [
+        {
+            fromId: createdUsers[0].id,
+            toId: createdUsers[1].id,
+            createdAt: new Date(),
+        },
+        {
+            fromId: createdUsers[1].id,
+            toId: createdUsers[0].id,
+            createdAt: new Date(),
+        },
+    ];
+
+    for (const connection of connections) {
+        await prisma.connection.create({
+            data: connection,
+        });
+    }
+
+    // Seed push subscriptions
+    const pushSubscriptions = [
+        {
+            endpoint: 'https://example.com/push1',
+            userId: createdUsers[0].id,
+            keys: { p256dh: 'key1', auth: 'auth1' },
+        },
+        {
+            endpoint: 'https://example.com/push2',
+            userId: createdUsers[1].id,
+            keys: { p256dh: 'key2', auth: 'auth2' },
+        },
+    ];
+
+    for (const pushSubscription of pushSubscriptions) {
+        await prisma.pushSubscription.create({
+            data: pushSubscription,
+        });
+    }
+
+    console.log("Seeding completed successfully");
 }
 
 main()
