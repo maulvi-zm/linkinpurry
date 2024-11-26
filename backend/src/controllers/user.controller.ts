@@ -4,6 +4,7 @@ import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
 import path from 'path';
 import * as fs from 'fs';
+import { JWTPayloadSchema } from '../types/auth.type';
 
 // Custom JSON serializer to handle BigInt
 const customJSONStringify = (obj: any): string => {
@@ -14,16 +15,14 @@ const customJSONStringify = (obj: any): string => {
 
 const prisma = new PrismaClient();
 export const updateProfileRouter = createAuthRouter();
-export const profileRouter = createRouter()
+export const profileRouter = createRouter();
 
 updateProfileRouter.openapi(updateProfileRoute, async (c) => {
     try {
-
-
         const { user_id } = c.req.param();
 
         if (c.get('user').userId !== user_id) {
-            throw new Error("Forbidden access")
+            throw new Error("Forbidden access");
         }
 
         const data = await c.req.formData();
@@ -79,8 +78,12 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
 profileRouter.openapi(getProfileRoute, async (c) => {
     try {
         const { user_id } = c.req.param();
-        const user = await prisma.user.findUnique({
-            where: { id: parseInt(user_id) },
+        const user = JWTPayloadSchema.parse(c.var.jwtPayload);
+
+        const requester_id = BigInt(user.userId);
+
+        const userProfile = await prisma.user.findUnique({
+            where: { id: BigInt(user_id) },
             include: {
                 Feed: true,
                 ConnectionFrom: true,
@@ -88,30 +91,34 @@ profileRouter.openapi(getProfileRoute, async (c) => {
             },
         });
 
-        if (!user) {
+        if (!userProfile) {
             return c.json({ success: false, message: 'User not found', body: {} }, 404);
         }
 
-        const connectionCount = user.ConnectionFrom.length + user.ConnectionTo.length;
-        const relevantPosts = user.Feed.map(feed => ({
-            id: parseInt(feed.id.toString()), // Convert BigInt to string
+        const connectionCount = userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length;
+        const relevantPosts = userProfile.Feed.map(feed => ({
+            id: feed.id,
             content: feed.content,
-            author: user.username,
-            avatar: user.profilePhotoPath,
+            author: userProfile.username,
+            avatar: userProfile.profilePhotoPath,
             timestamp: feed.createdAt.toISOString(),
         }));
+
+        const isConnected = userProfile.ConnectionFrom.some(conn => conn.fromId === requester_id) ||
+            userProfile.ConnectionTo.some(conn => conn.toId === requester_id);
 
         return c.json({
             success: true,
             message: 'Profile fetched successfully',
             body: {
-                username: user.username,
-                name: user.fullName,
-                work_history: user.workHistory,
-                skills: user.skills,
+                username: userProfile.username,
+                name: userProfile.fullName,
+                work_history: userProfile.workHistory,
+                skills: userProfile.skills,
                 connection_count: connectionCount,
-                profile_photo: user.profilePhotoPath,
+                profile_photo: userProfile.profilePhotoPath,
                 relevant_posts: relevantPosts,
+                isConnected,
             },
         }, 200);
     } catch (error) {
@@ -126,6 +133,10 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
 profileRouter.openapi(getAllProfileRoute, async (c) => {
     try {
+        const user = JWTPayloadSchema.parse(c.var.jwtPayload); 
+
+        const requester_id = BigInt(user.userId);
+
         const users = await prisma.user.findMany({
             include: {
                 ConnectionFrom: true,
@@ -133,15 +144,21 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
             },
         });
 
-        const profiles = users.map(user => ({
-            username: user.username,
-            name: user.fullName,
-            work_history: user.workHistory,
-            skills: user.skills,
-            connection_count: user.ConnectionFrom.length + user.ConnectionTo.length,
-            profile_photo: user.profilePhotoPath,
-            id: user.id.toString(), // Convert BigInt to string
-        }));
+        const profiles = users.map(userProfile => {
+            const isConnected = userProfile.ConnectionFrom.some(conn => conn.fromId === requester_id) ||
+                userProfile.ConnectionTo.some(conn => conn.toId === requester_id);
+
+            return {
+                username: userProfile.username,
+                name: userProfile.fullName,
+                work_history: userProfile.workHistory,
+                skills: userProfile.skills,
+                connection_count: userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length,
+                profile_photo: userProfile.profilePhotoPath,
+                isConnected,
+                id: userProfile.id.toString(),
+            };
+        });
 
         return c.json({
             success: true,
@@ -164,6 +181,9 @@ profileRouter.openapi(getConnectionRequestsRoute, async (c) => {
 
         const connectionRequests = await prisma.connectionRequest.findMany({
             where: { toId: BigInt(user_id) },
+            include: {
+                From: true,
+            },
         });
 
         return c.json({
@@ -171,7 +191,8 @@ profileRouter.openapi(getConnectionRequestsRoute, async (c) => {
             message: 'Connection requests fetched successfully',
             body: connectionRequests.map(request => ({
                 fromId: request.fromId.toString(),
-                toId: request.toId.toString(),
+                fromName: request.From.fullName,
+                fromUsername: request.From.username,
                 createdAt: request.createdAt.toISOString(),
             })),
         }, 200);
