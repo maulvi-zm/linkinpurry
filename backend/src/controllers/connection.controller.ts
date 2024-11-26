@@ -1,6 +1,7 @@
 import { createAuthRouter, createRouter } from '../utils/router';
 import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute } from '../routes/connection.route';
 import { PrismaClient } from '@prisma/client';
+import { isConnected } from '../repositories/connection.repo';
 
 const prisma = new PrismaClient();
 export const connectionRouter = createAuthRouter();
@@ -193,46 +194,71 @@ connectionRouter.openapi(requestConnectionRoute, async(c) => {
 
 
 publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
-    try {
-        const { userId } = c.req.param();
+  try {
+      const { user_id } = c.req.param();
 
-        const connections = await prisma.connection.findMany({
-            where: {
-                OR: [
-                    { fromId: BigInt(userId) },
-                    { toId: BigInt(userId) },
-                ],
-            },
-        });
+      const requester = c.get('user');  
+      
+      // Get all connections for the authenticated user
+      const connections = await prisma.connection.findMany({
+          where: {
+              OR: [
+                  { fromId: BigInt(user_id) },
+                  { toId: BigInt(user_id) },
+              ],
+          },
+      });
 
-        const connectionIds = connections.map(conn => 
-            conn.fromId === BigInt(userId) ? conn.toId : conn.fromId
-        );
+      // Get IDs of users connected to the authenticated user
+      const connectionIds = connections.map(conn => 
+          conn.fromId === BigInt(user_id) ? conn.toId : conn.fromId
+      );
 
-        const users = await prisma.user.findMany({
-            where: {
-                id: {
-                    in: connectionIds,
-                },
-            },
-        });
+      // Only fetch users who are connected to the authenticated user
+      const connectedUsers = await prisma.user.findMany({
+          where: {
+              id: {
+                  in: connectionIds,
+              },
+          },
+          include: {
+              Feed: true,
+              ConnectionFrom: true,
+              ConnectionTo: true,
+          },
+      });
 
-        return c.json({
-            success: true,
-            message: 'Connections fetched successfully',
-            body: users.map(user => ({
-                id: user.id.toString(),
-                username: user.username,
-                fullName: user.fullName,
-                profilePhotoPath: user.profilePhotoPath,
-            })),
-        }, 200);
-    } catch (error) {
-        console.error('Get all connections error:', error);
-        return c.json({
-            success: false,
-            message: 'Internal server error',
-            body: {},
-        }, 500);
-    }
+        const formattedConnections = await Promise.all(connectedUsers.map(async (user) => {
+          const is_connected : any= requester ? (await isConnected(user.id, requester.userId)) : false;
+          return {
+              username: user.username,
+              name: user.fullName,
+              work_history: user.workHistory,
+              skills: user.skills,
+              connection_count: user.ConnectionTo.length + user.ConnectionFrom.length,
+              profile_photo: user.profilePhotoPath,
+              relevant_posts: user.Feed.map(feed => ({
+                  id: Number(feed.id.toString()),
+                  content: feed.content,
+                  author: user.username,
+                  avatar: user.profilePhotoPath,
+                  timestamp: feed.createdAt.toISOString(),
+              })),
+              isConnected: is_connected,
+          };
+      }));
+
+      return c.json({
+          success: true,
+          message: 'Connections fetched successfully',
+          body: formattedConnections,
+      }, 200);
+  } catch (error) {
+      console.error('Get all connections error:', error);
+      return c.json({
+          success: false,
+          message: 'Internal server error',
+          body: [],
+      }, 500);
+  }
 });

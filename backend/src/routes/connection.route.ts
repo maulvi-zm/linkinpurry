@@ -84,10 +84,10 @@ export const getAllConnectionsRoute = createRoute({
     operationId: 'getAllConnections',
     tags: ['connection'],
     method: 'get',
-    path: '/connection/{userId}',
+    path: '/connection/{user_id}',
     request: {
         params: z.object({
-            userId: z.string(),
+            user_id: z.string(),
         }),
     },
     responses: {

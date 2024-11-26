@@ -95,7 +95,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
             return c.json({ success: false, message: 'User not found', body: {} }, 404);
         }
 
-        const connectionCount = userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length;
+        const connectionCount = userProfile.ConnectionTo.length;
         const relevantPosts = userProfile.Feed.map(feed => ({
             id: JSON.parse(customJSONStringify(feed.id)), 
             content: feed.content,
