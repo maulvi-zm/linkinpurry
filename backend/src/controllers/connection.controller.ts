@@ -1,5 +1,5 @@
 import { createAuthRouter } from '../utils/router';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute } from '../routes/connection.route';
+import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute } from '../routes/connection.route';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -101,6 +101,53 @@ connectionRouter.openapi(handleConnectionRequestRoute, async (c) => {
       }
   } catch (error) {
       console.error('Handle connection request error:', error);
+      return c.json({
+          success: false,
+          message: 'Internal server error',
+          body: {},
+      }, 500);
+  }
+});
+
+connectionRouter.openapi(requestConnectionRoute, async(c) => {
+  try {
+      const { user_id } = c.req.param();
+      const requester = c.get('user');
+      const fromId = BigInt(requester.userId);
+      const toId = BigInt(user_id);
+
+      const existingRequest = await prisma.connectionRequest.findUnique({
+          where: {
+              fromId_toId: {
+                  fromId,
+                  toId,
+              },
+          },
+      });
+
+      if (existingRequest) {
+          return c.json({
+              success: false,
+              message: 'Connection request already exists',
+              body: {},
+          }, 400);
+      }
+
+      await prisma.connectionRequest.create({
+          data: {
+              fromId,
+              toId,
+              createdAt: new Date(),
+          },
+      });
+
+      return c.json({
+          success: true,
+          message: 'Connection request sent',
+          body: {},
+      }, 200);
+  } catch (error) {
+      console.error('Request connection error:', error);
       return c.json({
           success: false,
           message: 'Internal server error',
