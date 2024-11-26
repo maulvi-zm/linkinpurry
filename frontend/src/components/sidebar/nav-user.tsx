@@ -35,7 +35,8 @@ export function NavUser() {
 
     const handleLogout = async () => {
         try {
-            if (await authService.logout()) {
+            const result = await authService.logout()
+            if (result) {
 
                 updateAuthStatus();
                 navigate({ to: '/login' })
@@ -85,7 +86,7 @@ export function NavUser() {
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem onClick={async () => navigate({ to: 'user/$id', params: { id: user?.userId } })}>
+                            <DropdownMenuItem onClick={async () => navigate({ to: '/user/$id', params: { id: user?.userId } })}>
                                 <BadgeCheck />
                                 Account
                             </DropdownMenuItem>

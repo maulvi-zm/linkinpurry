@@ -1,7 +1,9 @@
+import { GetConnectionRequestResponse } from "@/types/connection.type"
 import { Avatar, AvatarFallback } from "../ui/avatar"
-import { AcceptConnectionButtons } from "./accept-connection-button"
+import { ConnectionActionButtons } from "./connection-action-button"
 
-function UserConnectionRequest() {
+
+function UserConnectionRequest({ user, handleDelete }: { user: GetConnectionRequestResponse, handleDelete: (id: string) => void }) {
     return (
         <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-4">
@@ -10,14 +12,14 @@ function UserConnectionRequest() {
                 </Avatar>
                 <div>
                     <div className="font-medium">
-                        John Doe
+                        {user.username}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                        johndoe@example.com
+                        {user.email}
                     </div>
                 </div>
             </div>
-            <AcceptConnectionButtons userId={1} />
+            <ConnectionActionButtons userId={user.id} handleDelete={handleDelete} />
         </div>
     )
 }

@@ -1,13 +1,13 @@
 import { api } from "@/lib/axios";
 import { handleApiError } from "./api.error";
 import { ApiResponse } from "@/types/general.type";
-import { ConnectionResponse } from "@/types/connection.type";
+import { GetConnectionRequestResponse, GetConnectionResponse } from "@/types/connection.type";
 
 
 export const connectionService = {
-    getConnectionRequest: async (id: string): Promise<ConnectionResponse[]> => {
+    getConnectionRequest: async (id: string): Promise<GetConnectionRequestResponse[]> => {
         try {
-            const response: ApiResponse<ConnectionResponse[]> = await api.get(`/connection/${id}`);
+            const response: ApiResponse<GetConnectionRequestResponse[]> = await api.get(`/connection/request/${id}`);
 
             const data = response.data;
             if (!data.success || !data.body) {
@@ -20,4 +20,48 @@ export const connectionService = {
         }
     },
 
+    createConnectionRequest: async (userId: number): Promise<boolean> => {
+        try {
+            const response: ApiResponse<{}> = await api.post(`/connect/${userId}`);
+
+            const data = response.data;
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Create connection request failed');
+            }
+
+            return true;
+        } catch (error) {
+            throw handleApiError(error, 'Create connection request failed');
+        }
+    },
+
+    getAllConnections: async (id: string): Promise<GetConnectionResponse[]> => {
+        try {
+            const response: ApiResponse<GetConnectionResponse[]> = await api.get(`/connection/${id}`);
+
+            const data = response.data;
+            if (!data.success || !data.body) {
+                throw new Error(data.message || 'Fetch connections failed');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Fetch connections failed');
+        }
+    },
+
+    connectionAction: async (id: string, action: 'accept' | 'reject'): Promise<boolean> => {
+        try {
+            const response: ApiResponse<{}> = await api.post(`/connection/${id}/${action}`);
+
+            const data = response.data;
+            if (!data.success) {
+                throw new Error(data.message || 'Connection action failed');
+            }
+
+            return true;
+        } catch (error) {
+            throw handleApiError(error, 'Connection action failed');
+        }
+    }
 };

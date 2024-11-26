@@ -10,11 +10,12 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import EmptyBox from "./empty-box"
 import { connectionService } from '@/services/connection.service'
 import { useAuth } from '@/hooks/use-auth'
-import { ConnectionResponse } from '@/types/connection.type'
+import { GetConnectionRequestResponse } from '@/types/connection.type'
+import UserConnectionRequest from './user-connection-request'
 
 export default function ConnectionRequest() {
     const { isAuthenticated, user } = useAuth()
-    const [requests, setRequests] = useState<ConnectionResponse[]>([])
+    const [requests, setRequests] = useState<GetConnectionRequestResponse[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<Error | null>(null)
 
@@ -28,12 +29,17 @@ export default function ConnectionRequest() {
     }, [isAuthenticated()])
 
 
+    const handleDelete = (requestId: string) => {
+        setRequests((prevRequests) => prevRequests.filter(request => request.id !== requestId))
+    }
+
+
     const fetchConnectionRequests = async () => {
         if (!userId) return;
 
         try {
             setIsLoading(true)
-            const data = await connectionService.getConnectionRequest(userId)
+            const data = await connectionService.getConnectionRequest(userId.userId)
             setRequests(data)
         } catch (err) {
             setError(err as Error)
@@ -52,6 +58,7 @@ export default function ConnectionRequest() {
             return () => clearInterval(pollInterval)
         }
     }, [userId])
+
 
     // Render unauthenticated state
     if (!isAuthenticated()) {
@@ -110,12 +117,13 @@ export default function ConnectionRequest() {
                     <EmptyBox text="No connection requests" />
                 ) : (
                     <ScrollArea className="flex flex-col max-h-40 overflow-y-auto">
-                        {/* {requests.map((request) => ( */}
-                        {/*     <UserConnectionRequest */}
-                        {/*         key={request.id} */}
-                        {/*         request={request} */}
-                        {/*     /> */}
-                        {/* ))} */}
+                        {requests.map((request) => (
+                            <UserConnectionRequest
+                                key={request.id}
+                                user={request}
+                                handleDelete={handleDelete}
+                            />
+                        ))}
                     </ScrollArea>
                 )}
             </CardContent>
