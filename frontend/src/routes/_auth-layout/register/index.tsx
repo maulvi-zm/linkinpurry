@@ -42,7 +42,7 @@ function RegisterForm() {
     const { toast } = useToast();
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
-    const { updateAuthState } = useAuth()
+    const { updateAuthStatus } = useAuth()
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -59,14 +59,14 @@ function RegisterForm() {
         setIsLoading(true)
 
         try {
-            const data = authService.register(values);
+            await authService.register(values);
 
             toast({
                 title: "Account created!",
                 description: "Your account has been created successfully.",
             })
 
-            updateAuthState()
+            updateAuthStatus()
 
             navigate({ to: '/' })
         } catch (error) {

@@ -33,7 +33,7 @@ const formSchema = z.object({
 
 function LoginForm() {
     const navigate = useNavigate({ from: 'login' })
-    const { updateAuthState } = useAuth()
+    const { updateAuthStatus } = useAuth()
     const { toast } = useToast()
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -45,18 +45,17 @@ function LoginForm() {
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log('Form submitted with values:', values); // Debug log
         setIsLoading(true)
 
         try {
-            const _result = await authService.login(values);
+            await authService.login(values);
 
             toast({
                 title: "Success!",
                 description: "You have been logged in successfully.",
             })
 
-            updateAuthState()
+            updateAuthStatus()
 
             // Correct way to redirect
             navigate({ to: '/' });
