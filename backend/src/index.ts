@@ -2,8 +2,7 @@ import { serve } from '@hono/node-server';
 import { swaggerUI } from '@hono/swagger-ui';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import * as dotenv from 'dotenv';
-import { cors } from 'hono/cors';
-import { HTTPException } from 'hono/http-exception';
+import { cors } from 'hono/cors'; import { HTTPException } from 'hono/http-exception';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { performance } from 'perf_hooks';
 import { apiRouter } from './controllers/api.controller';
@@ -19,12 +18,6 @@ const app = new OpenAPIHono<{
             return c.json({ errors: result.error.flatten() }, 400);
         }
     },
-});
-
-app.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
-    type: 'http',
-    scheme: 'bearer',
-    bearerFormat: 'JWT',
 });
 
 // Middleware
@@ -46,15 +39,12 @@ app.use(async (c, next) => {
 });
 
 // CORS
-app.use(
-    '/api/*',
-    cors({
-        credentials: true,
-        origin: "*"
-    }),
-);
+app.use(cors({
+    origin: ['http://localhost:3000', "http://localhost:5173"],// Exact match to your frontend
+    credentials: true,
+}));
 
-// Error handling
+//  handling
 app.onError((err, c) => {
     if (err instanceof HTTPException) {
         return err.getResponse();

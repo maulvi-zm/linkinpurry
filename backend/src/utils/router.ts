@@ -1,7 +1,8 @@
 import { Hook, OpenAPIHono, z } from '@hono/zod-openapi';
-import { jwt } from 'hono/jwt';
+import { jwt, verify } from 'hono/jwt';
 import type { RequestIdVariables } from 'hono/request-id';
 import { JWTPayloadSchema } from '../types/auth.type';
+import { getCookie } from 'hono/cookie';
 
 const defaultHook: Hook<any, any, any, any> = (result, c) => {
     if (!result.success) {
@@ -14,9 +15,32 @@ const defaultHook: Hook<any, any, any, any> = (result, c) => {
  * @returns OpenAPIHono instance
  */
 export function createRouter() {
-    return new OpenAPIHono<{
-        Variables: RequestIdVariables;
+    const router = new OpenAPIHono<{
+        Variables: {
+            user?: z.infer<typeof JWTPayloadSchema>;
+        } & RequestIdVariables;
     }>({ defaultHook });
+
+    // Optional JWT middleware
+    router.use(async (c, next) => {
+        try {
+            // Check if JWT cookie exists
+            const token = getCookie(c, 'auth.access-cookie');
+
+            if (token) {
+                const payload = await verify(token, process.env.SECRET_KEY!);
+                const user = JWTPayloadSchema.parse(payload);
+                c.set('user', user);
+            }
+
+            await next();
+        } catch {
+            // If JWT verification fails, continue without setting user
+            await next();
+        }
+    });
+
+    return router;
 }
 
 /**
@@ -28,30 +52,22 @@ export function createAuthRouter() {
     const authRouter = new OpenAPIHono<{
         Variables: {
             user: z.infer<typeof JWTPayloadSchema>;
-            jwtPayload: any;
         } & RequestIdVariables;
     }>({ defaultHook });
 
-    // JWT Hono Middleware with header-based authorization
+    // JWT Hono Middleware
     authRouter.use(
         jwt({
             secret: process.env.SECRET_KEY!,
+            cookie: 'auth.access-cookie',
         }),
     );
 
     // Set user middleware
     authRouter.use(async (c, next) => {
-        try {
-            const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
-            c.set('user', payload);
-            await next();
-        } catch (error) {
-            return c.json({
-                success: false,
-                message: 'Invalid token payload',
-                body: {},
-            }, 401);
-        }
+        const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
+        c.set('user', payload);
+        await next();
     });
 
     return authRouter;
