@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client';
 import path from 'path';
 import * as fs from 'fs';
 import { getCookie } from 'hono/cookie';
+import { isConnected } from '../repositories/connection.repo';
 
 // Custom JSON serializer to handle BigInt
 const customJSONStringify = (obj: any): string => {
@@ -135,35 +136,36 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
     try {
         console.log('Fetching all profiles', getCookie(c, 'auth.access-cookie'));
         const user = c.get('user');
-
         const requester_id = user ? BigInt(user.userId) : null;
 
+        const searchQuery = c.req.query('search') || '';
+
         const users = await prisma.user.findMany({
+            where: {
+                username: {
+                    contains: searchQuery,
+                    mode: 'insensitive',
+                },
+            },
             include: {
                 ConnectionFrom: true,
                 ConnectionTo: true,
             },
         });
 
-        const profiles = users.map(userProfile => {
-            const profile = {
+        const profiles = await Promise.all(users.map(async (userProfile) => {
+            const is_connected = requester_id ? (await isConnected(userProfile.id, requester_id)) : false;
+            return {
                 username: userProfile.username,
                 name: userProfile.fullName,
                 work_history: userProfile.workHistory,
                 skills: userProfile.skills,
-                connection_count: userProfile.ConnectionTo.length,
+                connection_count: userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length,
                 profile_photo: userProfile.profilePhotoPath,
-                is_connected: true,
+                is_connected: is_connected,
                 id: userProfile.id.toString(),
             };
-
-            if (requester_id) {
-                profile.is_connected = userProfile.ConnectionFrom.some(conn => conn.fromId === requester_id) ||
-                    userProfile.ConnectionTo.some(conn => conn.toId === requester_id);
-            }
-
-            return profile;
-        });
+        }));
 
         return c.json({
             success: true,

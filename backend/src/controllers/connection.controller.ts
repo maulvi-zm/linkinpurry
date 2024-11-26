@@ -237,7 +237,7 @@ publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
                 name: user.fullName,
                 work_history: user.workHistory,
                 skills: user.skills,
-                connection_count: user.ConnectionTo.length + user.ConnectionFrom.length,
+                connection_count: user.ConnectionTo.length,
                 profile_photo: user.profilePhotoPath,
                 relevant_posts: user.Feed.map(feed => ({
                     id: Number(feed.id.toString()),
