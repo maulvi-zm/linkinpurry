@@ -1,6 +1,7 @@
 import { GetConnectionRequestResponse } from "@/types/connection.type"
 import { Avatar, AvatarFallback } from "../ui/avatar"
 import { ConnectionActionButtons } from "./connection-action-button"
+import { Link } from "@tanstack/react-router"
 
 
 function UserConnectionRequest({ user, handleDelete }: { user: GetConnectionRequestResponse, handleDelete: (id: string) => void }) {
@@ -12,7 +13,9 @@ function UserConnectionRequest({ user, handleDelete }: { user: GetConnectionRequ
                 </Avatar>
                 <div>
                     <div className="font-medium">
-                        {user.username}
+                        <Link to={`/user/$id`} params={{ id: user.id }} className="hover:underline cursor-pointer">
+                            {user.name}
+                        </Link>
                     </div>
                     <div className="text-xs text-muted-foreground">
                         {user.email}

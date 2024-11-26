@@ -6,6 +6,7 @@ export interface GetConnectionResponse {
 
 export interface GetConnectionRequestResponse {
     id: string;
+    name: string;
     email: string;
     username: string;
     profilePhotoPath: string;

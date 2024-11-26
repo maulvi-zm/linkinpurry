@@ -37,7 +37,7 @@ function RouteComponent() {
             </div>
             <DotPattern
                 className={cn(
-                    "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]",
+                    "[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]", "translate-x-80"
                 )}
             />
         </div >

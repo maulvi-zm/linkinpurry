@@ -37,7 +37,6 @@ export function NavUser() {
         try {
             const result = await authService.logout()
             if (result) {
-
                 updateAuthStatus();
                 navigate({ to: '/login' })
             };
@@ -56,8 +55,11 @@ export function NavUser() {
                             tooltip="Account"
                         >
                             <Avatar className="h-8 w-8 rounded-lg">
-                                {/* <AvatarImage src={user.avatar} alt={user.name} /> */}
-                                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                                {/*TODO: get avatar image*/}
+                                {/* <AvatarImage src={user?.profile_photo} alt={user?.name} /> */}
+                                <AvatarFallback className="rounded-lg">
+                                    {user?.name?.split(' ').slice(0, 2).map(word => word.charAt(0)).join('') || 'CN'}
+                                </AvatarFallback>
                             </Avatar>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-semibold">{user?.name}</span>

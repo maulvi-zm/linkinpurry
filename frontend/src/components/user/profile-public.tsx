@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { GetProfileResponse } from '@/types/user.type'
 import { useAuth } from '@/hooks/use-auth'
 import { getRouteApi, Link } from "@tanstack/react-router"
+import { ConnectionButton } from "../connections/connection-button"
 
 export function ProfilePublic({ profileData }: { profileData: GetProfileResponse }) {
     const { isAuthenticated } = useAuth()
@@ -38,16 +39,7 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                             </div>
                         </div>
                         {isAuthenticated() && (
-                            <TooltipProvider delayDuration={0}>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <UserPlus className="h-full cursor-pointer" size={32} />
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        Connect
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
+                            <ConnectionButton userId={id} />
                         )}
                     </div>
                 </CardContent>

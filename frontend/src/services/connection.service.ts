@@ -20,12 +20,12 @@ export const connectionService = {
         }
     },
 
-    createConnectionRequest: async (userId: number): Promise<boolean> => {
+    createConnectionRequest: async (userId: string): Promise<boolean> => {
         try {
             const response: ApiResponse<{}> = await api.post(`/connect/${userId}`);
 
             const data = response.data;
-            if (!data.success || !data.body) {
+            if (!data.success) {
                 throw new Error(data.message || 'Create connection request failed');
             }
 
