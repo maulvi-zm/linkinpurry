@@ -53,7 +53,6 @@ export const authService = {
      */
     logout: async () => {
         try {
-
             const response = await api.post('/logout');
 
             const data = response.data;

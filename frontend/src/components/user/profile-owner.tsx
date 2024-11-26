@@ -9,15 +9,15 @@ import { WorkHistoryEdit } from "./edit/work-history"
 import { SkillAdd } from "./edit/skill-add"
 import { GetProfileResponse } from '@/types/user.type'
 import { useAuth } from '@/hooks/use-auth'
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import { userService } from '@/services/user.service'
 import { useToast } from '@/hooks/use-toast'
 
 export function ProfileOwner({ profileData }: { profileData: GetProfileResponse }) {
     const routeApi = getRouteApi('/_base-layout/_main-layout/user/$id')
-    const { toast } = useToast()
     const { id } = routeApi.useParams()
 
+    const { toast } = useToast()
     const { user, isAuthenticated } = useAuth()
     const activeId = user?.userId
     const [profile, setProfile] = useState(profileData)
@@ -86,25 +86,32 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                         <h2 className="text-xl font-bold">{profile.name}</h2>
                         <p className="text-muted-foreground">@{profile.username}</p>
                     </div>
-                    <div className="flex items-center justify-between w-full text-center">
+                    <div className="flex items-center justify-evenly w-full text-center">
                         <div>
                             <div className="text-lg font-bold">184</div>
                             <div className="text-xs text-muted-foreground">Posts</div>
                         </div>
                         <div>
                             <div className="text-lg font-bold">{profile.connection_count}</div>
-                            <div className="text-xs text-muted-foreground">Connections</div>
+                            <div className="text-xs text-muted-foreground">
+                                <Link to={'/connection/$id'} className='hover:underline' params={{ id: id }}>
+                                    Connections
+                                </Link>
+                            </div>
+
                         </div>
-                        <TooltipProvider delayDuration={0}>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <UserPlus className="h-full cursor-pointer" size={32} />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Connect
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                        {(isAuthenticated() && id !== activeId) && (
+                            <TooltipProvider delayDuration={0}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <UserPlus className="h-full cursor-pointer" size={32} />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        Connect
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        )}
                     </div>
                     {(isAuthenticated() && id === activeId) && (
                         <ProfileEditNamePhoto
@@ -153,6 +160,6 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                     </CardContent>
                 </Card>
             </div>
-        </div>
+        </div >
     )
 }

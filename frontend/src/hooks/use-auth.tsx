@@ -14,15 +14,16 @@ export const useAuth = () => {
                 throw new Error('Not authenticated');
             }
 
-            // Successful response means authenticated
-            setIsAuthenticated(true);
-            setUser(response.data);
-
+            if (!isAuthenticated) {
+                setIsAuthenticated(true);
+                setUser(response.data);
+            }
             return true;
         } catch {
-            // Any error means not authenticated
-            setIsAuthenticated(false);
-            setUser(null);
+            if (!isAuthenticated) {
+                setIsAuthenticated(false);
+                setUser(null);
+            }
             return false;
         }
     };

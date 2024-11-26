@@ -5,9 +5,12 @@ import { UserPlus } from 'lucide-react'
 import { Badge } from "@/components/ui/badge"
 import { GetProfileResponse } from '@/types/user.type'
 import { useAuth } from '@/hooks/use-auth'
+import { getRouteApi, Link } from "@tanstack/react-router"
 
 export function ProfilePublic({ profileData }: { profileData: GetProfileResponse }) {
     const { isAuthenticated } = useAuth()
+    const routeApi = getRouteApi('/_base-layout/_main-layout/user/$id')
+    const { id } = routeApi.useParams()
 
     return (
         <div className="gap-8 flex flex-col w-full lg:flex-row">
@@ -28,7 +31,11 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                         </div>
                         <div>
                             <div className="text-lg font-bold">{profileData.connection_count}</div>
-                            <div className="text-xs text-muted-foreground">Connections</div>
+                            <div className="text-xs text-muted-foreground">
+                                <Link className="hover:underline" to={'/connection/$id'} params={{ id: id }}>
+                                    Connections
+                                </Link>
+                            </div>
                         </div>
                         {isAuthenticated() && (
                             <TooltipProvider delayDuration={0}>
