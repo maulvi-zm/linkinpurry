@@ -1,10 +1,12 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import { handleConnectionRequestRoute, getConnectionRequestsRoute, getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
+import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
 import { getUserProfilePhotoPath, updateUser } from '../repositories/user.repo';
 import { PrismaClient } from '@prisma/client';
 import path from 'path';
 import * as fs from 'fs';
 import { JWTPayloadSchema } from '../types/auth.type';
+import { getConnectionRequestsRoute, handleConnectionRequestRoute } from '../routes/connection.route';
+import { getCookie } from 'hono/cookie';
 
 // Custom JSON serializer to handle BigInt
 const customJSONStringify = (obj: any): string => {
@@ -28,7 +30,7 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
         const data = await c.req.formData();
         const name = data.get("name");
         const work_history = data.get("work_history");
-        const skills = data.get("skill");
+        const skills = data.get("skills");
         const profile_photo = data.get("profile_photo") as File;
 
         let profilePhotoPath: string | undefined;
@@ -78,9 +80,9 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
 profileRouter.openapi(getProfileRoute, async (c) => {
     try {
         const { user_id } = c.req.param();
-        const user = JWTPayloadSchema.parse(c.var.jwtPayload);
+        const user = c.get('user');
 
-        const requester_id = BigInt(user.userId);
+        const requester_id = user ? BigInt(user.userId) : null;
 
         const userProfile = await prisma.user.findUnique({
             where: { id: BigInt(user_id) },
@@ -133,9 +135,10 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
 profileRouter.openapi(getAllProfileRoute, async (c) => {
     try {
-        const user = JWTPayloadSchema.parse(c.var.jwtPayload); 
+        console.log('Fetching all profiles', getCookie(c, 'auth.access-cookie'));
+        const user = c.get('user');
 
-        const requester_id = BigInt(user.userId);
+        const requester_id = user ? BigInt(user.userId) : null;
 
         const users = await prisma.user.findMany({
             include: {
@@ -145,19 +148,23 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
         });
 
         const profiles = users.map(userProfile => {
-            const isConnected = userProfile.ConnectionFrom.some(conn => conn.fromId === requester_id) ||
-                userProfile.ConnectionTo.some(conn => conn.toId === requester_id);
-
-            return {
+            const profile = {
                 username: userProfile.username,
                 name: userProfile.fullName,
                 work_history: userProfile.workHistory,
                 skills: userProfile.skills,
                 connection_count: userProfile.ConnectionFrom.length + userProfile.ConnectionTo.length,
                 profile_photo: userProfile.profilePhotoPath,
-                isConnected,
+                is_connected: true,
                 id: userProfile.id.toString(),
             };
+
+            if (requester_id) {
+                profile.is_connected = userProfile.ConnectionFrom.some(conn => conn.fromId === requester_id) ||
+                    userProfile.ConnectionTo.some(conn => conn.toId === requester_id);
+            }
+
+            return profile;
         });
 
         return c.json({

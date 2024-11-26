@@ -11,14 +11,6 @@ export const userService = {
      * @throws Error if retrieval fails
      */
     getUserById: async (id: string): Promise<GetProfileResponse> => {
-        return {
-            email: 'John@email.com',
-            name: 'John Doe',
-            connection_count: 100,
-            profile_photo: 'https://randomuser.me/api',
-            work_history: 'Software Engineer at Google',
-            skills: "React, Node.js, TypeScript"
-        }
         try {
             const response: ApiResponse<GetProfileResponse> = await api.get(`/profile/${id}`);
             const data = response.data;
@@ -62,7 +54,14 @@ export const userService = {
      */
     updateWorkHistory: async (id: string, workHistory: string) => {
         try {
-            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/work-history`, workHistory);
+            const formData = new FormData();
+            formData.append('work_history', workHistory);
+            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/`,
+                formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
             const data = response.data;
 
             if (!data.success || !data.body) {
@@ -84,7 +83,14 @@ export const userService = {
      */
     updateSkills: async (id: string, skills: string) => {
         try {
-            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/skills`, skills);
+            const formData = new FormData();
+            formData.append('skills', skills);
+            const response: ApiResponse<GetProfileResponse> = await api.put(`/user/${id}/`,
+                formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
             const data = response.data;
 
             if (!data.success || !data.body) {
@@ -104,13 +110,20 @@ export const userService = {
      * @returns Updated User if successful
      * @throws Error if update fails
      */
-    updateProfilePhoto: async (id: string, photoFile: File) => {
+    updateProfileGeneral: async (id: string, photoFile?: File, name?: string) => {
         try {
             const formData = new FormData();
-            formData.append('photo', photoFile);
+
+            if (photoFile) {
+                formData.append('profile_photo', photoFile);
+            }
+
+            if (name) {
+                formData.append('name', name);
+            }
 
             const response: ApiResponse<GetProfileResponse> = await api.put(
-                `/user/${id}/photo`,
+                `/user/${id}`,
                 formData,
                 {
                     headers: {

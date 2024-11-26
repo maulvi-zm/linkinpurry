@@ -1,28 +1,25 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
-import { Mail, MapPin, Phone, UserPlus } from "lucide-react"
-import { Badge } from "../ui/badge"
-const skills = [
-    "Node.js",
-    "Express",
-    "PostgreSQL",
-    "MongoDB",
-    "Docker",
-    "AWS",
-]
-export function ProfilePublic({ profileData }: { profileData: any }) {
+import { UserPlus } from 'lucide-react'
+import { Badge } from "@/components/ui/badge"
+import { GetProfileResponse } from '@/types/user.type'
+import { useAuth } from '@/hooks/use-auth'
+
+export function ProfilePublic({ profileData }: { profileData: GetProfileResponse }) {
+    const { isAuthenticated } = useAuth()
+
     return (
         <div className="gap-8 flex flex-col w-full lg:flex-row">
             <Card className="w-full lg:basis-1/2 mx-auto">
                 <CardContent className="flex flex-col items-center gap-4 p-4">
                     <Avatar className="w-20 h-20">
-                        <AvatarImage src={profileData.avatarUrl} alt={profileData.name} />
+                        <AvatarImage src={profileData.profile_photo} alt={profileData.name} />
                         <AvatarFallback>{profileData.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="space-y-1 text-center">
-                        <h2 className="text-2xl font-bold">Anshan Haso</h2>
-                        <p className="text-muted-foreground">maulvizm@gmail.com</p>
+                        <h2 className="text-2xl font-bold">{profileData.name}</h2>
+                        <p className="text-muted-foreground">{profileData.email}</p>
                     </div>
                     <div className="flex lg:flex-col items-center justify-center gap-12 text-center">
                         <div>
@@ -30,44 +27,44 @@ export function ProfilePublic({ profileData }: { profileData: any }) {
                             <div className="text-xs text-muted-foreground">Posts</div>
                         </div>
                         <div>
-                            <div className="text-2xl font-bold">4.5K</div>
+                            <div className="text-2xl font-bold">{profileData.connection_count}</div>
                             <div className="text-xs text-muted-foreground">Connections</div>
                         </div>
-                        <TooltipProvider delayDuration={0}>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <UserPlus className="w-full cursor-pointer" size={16} />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Connect
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                        {isAuthenticated() && (
+                            <TooltipProvider delayDuration={0}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <UserPlus className="w-full cursor-pointer" size={32} />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        Connect
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        )}
                     </div>
                 </CardContent>
             </Card>
 
             <div className='h-full w-full flex flex-col gap-4'>
                 <Card className="w-full">
-                    <CardHeader>
-                        <CardTitle className="font-bold text-xl">Work History </CardTitle>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="font-bold text-xl">Work History</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <p className="text-sm text-muted-foreground">
-                            Hi I'm Anna Adame, It will be as simple as Occidental; in fact, it will be Occidental. To an English person, it will seem like simplified English, as a skeptical Cambridge friend of mine told me what Occidental is European languages are members of the same family.
-
-                            You always want to make sure that your fonts work well together and try to limit the number of fonts you use to three or less. Experiment and play around with the fonts that you already have in the software you’re working with reputable font websites. This may be the most commonly encountered tip I received from the designers I spoke with. They highly encourage that you use different fonts in one design, but do not over-exaggerate and go overboard.
+                            {profileData.work_history}
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Skils</CardTitle>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle>Skills</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-wrap gap-2">
-                            {skills.map((skill) => (
+                            {profileData.skills.split(',').map((skill) => (
                                 <Badge key={skill} variant="secondary" className="text-sm font-medium">
                                     {skill}
                                 </Badge>
@@ -76,7 +73,7 @@ export function ProfilePublic({ profileData }: { profileData: any }) {
                     </CardContent>
                 </Card>
             </div>
-        </div >
+        </div>
     )
 }
 

@@ -1,6 +1,7 @@
 import { Post } from "./feed.type";
 
 export interface GetProfileResponse {
+    id: number;
     name: string;
     email: string;
     work_history: string;
