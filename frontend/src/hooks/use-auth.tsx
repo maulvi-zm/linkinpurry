@@ -1,74 +1,49 @@
 import { useState, useEffect } from 'react';
-import { jwtDecode } from 'jwt-decode';
-import Cookies from 'js-cookie';
-
-interface DecodedToken {
-    exp: number;
-}
+import { api } from '@/lib/axios';
 
 export const useAuth = () => {
     const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-    const TOKEN_COOKIE_NAME = 'auth_token'; // Update this to match your cookie name
+    const [user, setUser] = useState<{ name: string, userId: string, email: string, iat: string, exp: string } | null>();
 
-    const isTokenExpired = (token: string): boolean => {
+    // Check authentication status via server endpoint
+    const checkAuthStatus = async (): Promise<boolean> => {
         try {
-            const decoded = jwtDecode<DecodedToken>(token);
-            return decoded.exp * 1000 <= Date.now();
-        } catch {
-            return true;
-        }
-    };
+            const response = await api.get('/me');
 
-    const checkAuthStatus = (): boolean => {
-        const token = Cookies.get(TOKEN_COOKIE_NAME);
-        if (!token) return false;
-        return !isTokenExpired(token);
+            if (response.status !== 200) {
+                throw new Error('Not authenticated');
+            }
+
+            // Successful response means authenticated
+            setIsAuthenticated(true);
+            setUser(response.data);
+
+            return true;
+        } catch {
+            // Any error means not authenticated
+            setIsAuthenticated(false);
+            setUser(null);
+            return false;
+        }
     };
 
     useEffect(() => {
-        setIsAuthenticated(checkAuthStatus());
+        checkAuthStatus();
 
-        const cookieCheckInterval = setInterval(() => {
-            const currentStatus = checkAuthStatus();
-            setIsAuthenticated(currentStatus);
-        }, 1000); // Check every second
-
-        const handleVisibilityChange = () => {
-            if (document.visibilityState === 'visible') {
-                setIsAuthenticated(checkAuthStatus());
-            }
-        };
-        document.addEventListener('visibilitychange', handleVisibilityChange);
-
-        const cookieListener = (event: Event) => {
-            if ((event as CustomEvent).detail.key === TOKEN_COOKIE_NAME) {
-                setIsAuthenticated(checkAuthStatus());
-            }
-        };
-        window.addEventListener('cookieChange', cookieListener);
-
-        // Cleanup
+        const cookieCheckInterval = setInterval(checkAuthStatus, 60 * 60 * 1000);
         return () => {
             clearInterval(cookieCheckInterval);
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-            window.removeEventListener('cookieChange', cookieListener);
         };
     }, []);
 
-    const dispatchCookieChange = () => {
-        window.dispatchEvent(
-            new CustomEvent('cookieChange', {
-                detail: { key: TOKEN_COOKIE_NAME }
-            })
-        );
-    };
-
+    // Login method
     return {
-        isAuthenticated: () => isAuthenticated,
-        updateAuthState: () => {
-            setIsAuthenticated(checkAuthStatus());
-            dispatchCookieChange();
-        }
+        isAuthenticated: () => {
+            checkAuthStatus();
+            return isAuthenticated
+        },
+        user,
+        updateAuthStatus: checkAuthStatus
     };
 };
 
