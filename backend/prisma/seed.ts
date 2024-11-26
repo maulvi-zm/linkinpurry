@@ -38,6 +38,15 @@ async function main() {
             workHistory: 'Worked at Company B',
             skills: 'Python, Django',
         },
+        {
+            username: 'user3',
+            email: 'user3@example.com',
+            passwordHash: bcrypt.hashSync('password3', SALT_ROUNDS),
+            fullName: 'User Three',
+            profilePhotoPath: 'default-profile-photo.png',
+            workHistory: 'Worked at Company C',
+            skills: 'Python, Django, Gombal Cewek',
+        },
     ];
 
     const createdUsers: User[] = [];
@@ -52,6 +61,7 @@ async function main() {
     const feeds = [
         { content: 'Feed content 1', userId: createdUsers[0].id },
         { content: 'Feed content 2', userId: createdUsers[1].id },
+        { content: 'Feed content 3', userId: createdUsers[2].id },
     ];
 
     for (const feed of feeds) {
@@ -72,6 +82,16 @@ async function main() {
             toId: createdUsers[0].id,
             message: 'Hello from user2 to user1',
         },
+        {
+            fromId: createdUsers[2].id,
+            toId: createdUsers[0].id,
+            message: 'Hello from user2 to user1',
+        },
+        {
+            fromId: createdUsers[0].id,
+            toId: createdUsers[2].id,
+            message: 'Hello from user2 to user1',
+        },
     ];
 
     for (const chat of chats) {
@@ -88,7 +108,7 @@ async function main() {
             createdAt: new Date(),
         },
         {
-            fromId: createdUsers[1].id,
+            fromId: createdUsers[2].id,
             toId: createdUsers[0].id,
             createdAt: new Date(),
         },
@@ -103,13 +123,8 @@ async function main() {
     // Seed connections
     const connections = [
         {
-            fromId: createdUsers[0].id,
+            fromId: createdUsers[2].id,
             toId: createdUsers[1].id,
-            createdAt: new Date(),
-        },
-        {
-            fromId: createdUsers[1].id,
-            toId: createdUsers[0].id,
             createdAt: new Date(),
         },
     ];
@@ -131,6 +146,11 @@ async function main() {
             endpoint: 'https://example.com/push2',
             userId: createdUsers[1].id,
             keys: { p256dh: 'key2', auth: 'auth2' },
+        },
+        {
+            endpoint: 'https://example.com/push3',
+            userId: createdUsers[2].id,
+            keys: { p256dh: 'key3', auth: 'auth3' },
         },
     ];
 
