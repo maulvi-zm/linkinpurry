@@ -157,7 +157,7 @@ connectionRouter.openapi(requestConnectionRoute, async(c) => {
 });
 
 
-connectionRouter.openapi(getAllConnectionsRoute, async (c) => {
+publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
     try {
         const { userId } = c.req.param();
 
