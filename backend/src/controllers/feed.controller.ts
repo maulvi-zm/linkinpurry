@@ -1,7 +1,7 @@
 import { FeedRequest, EditFeed } from '../types/feed.type';
 import { createAuthRouter } from '../utils/router';
-import { createFeedRoute, deleteFeedRoute, updateFeedRoute } from '../routes/feed.route';
-import { createFeed, deleteFeed, getFeedById, updateFeed } from '../repositories/feed.repo';
+import { createFeedRoute, deleteFeedRoute, getFeedsRoute, updateFeedRoute } from '../routes/feed.route';
+import { createFeed, deleteFeed, getFeedById, getFeedsWithCursorPagination, updateFeed } from '../repositories/feed.repo';
 
 export const protectedFeedRouter = createAuthRouter();
 protectedFeedRouter.openapi(createFeedRoute, async (c) => {
@@ -84,3 +84,43 @@ protectedFeedRouter.openapi(deleteFeedRoute, async (c) => {
         }, 500);
     }
 })
+
+protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
+    try {
+        const user = c.get('user');
+        const cursor = c.req.query('cursor');
+        const limit = parseInt(c.req.query('limit') || '10', 10);
+
+        const { feeds, nextCursor } = await getFeedsWithCursorPagination(
+            BigInt(user.userId),
+            cursor ? BigInt(cursor) : undefined,
+            limit
+        );
+
+        // Transform feeds to match the response schema
+        const transformedFeeds = feeds.map(feed => ({
+            id: feed.id.toString(),
+            content: feed.content,
+            createdAt: feed.createdAt.toISOString(),
+            updatedAt: feed.updatedAt.toISOString(),
+            creatorId: feed.userId.toString(),
+            creatorName: feed.User.fullName,
+            creatorPhoto: feed.User.profilePhotoPath,
+        }));
+
+        return c.json({
+            success: true,
+            message: 'Feeds retrieved successfully',
+            data: {
+                feeds: transformedFeeds,
+                nextCursor: nextCursor ? nextCursor.toString() : null
+            }
+        }, 200);
+    } catch (error) {
+        console.error('Error retrieving feeds:', error);
+        return c.json({
+            success: false,
+            message: 'Failed to retrieve feeds',
+        }, 500);
+    }
+});

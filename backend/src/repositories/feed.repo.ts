@@ -47,3 +47,40 @@ export const deleteFeed = async (feedId: bigint, userId: bigint) => {
         }
     });
 }
+
+export const getFeedsWithCursorPagination = async (
+    userId: bigint,
+    cursor?: bigint,
+    limit: number = 10
+) => {
+    const feeds = await prisma.feed.findMany({
+        where: {
+            OR: [
+                { userId: userId }, // User's own posts
+                { User: { ConnectionTo: { some: { fromId: userId } } } },// Connected users' posts
+                { User: { ConnectionFrom: { some: { toId: userId } } } } // Connected users' posts
+            ]
+        },
+        include: {
+            User: true // Include user details
+        },
+        orderBy: {
+            createdAt: 'desc'
+        },
+        take: limit + 1, // Fetch one extra to determine if there are more pages
+        ...(cursor ? {
+            cursor: { id: cursor },
+        } : {})
+    });
+
+    let nextCursor: bigint | undefined = undefined;
+    if (feeds.length > limit) {
+        const nextItem = feeds.pop(); // Remove the extra item
+        nextCursor = nextItem?.id;
+    }
+
+    return {
+        feeds: feeds,
+        nextCursor: nextCursor
+    };
+};

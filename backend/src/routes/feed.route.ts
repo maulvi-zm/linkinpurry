@@ -2,8 +2,8 @@ import { createRoute, z } from '@hono/zod-openapi';
 import {
     FeedRequestSchema,
     EditFeedSchema,
-    FeedResponseSchema,
-    CreateFeedResponseSchema
+    CreateFeedResponseSchema,
+    GetFeedsResponseSchema
 } from '../types/feed.type';
 import { authorizationErrorResponse, errorResponse, notFoundResponse, validationErrorResponse } from '../types/response.type';
 
@@ -108,3 +108,44 @@ export const deleteFeedRoute = createRoute({
     },
 });
 
+export const getFeedsRoute = createRoute({
+    method: 'get',
+    path: '/feeds',
+    tags: ['feed'],
+    request: {
+        query: z.object({
+            cursor: z.string().optional(),
+            limit: z.string().optional().transform(Number).default('10')
+        })
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: GetFeedsResponseSchema,
+                    example: {
+                        success: true,
+                        message: 'Feeds retrieved successfully',
+                        data: {
+                            feeds: [
+                                {
+                                    id: '1',
+                                    content: 'Hello world!',
+                                    createdAt: '2024-01-01T00:00:00.000Z',
+                                    updatedAt: '2024-01-01T00:00:00.000Z',
+                                    creatorId: '123',
+                                    creatorName: 'John Doe',
+                                    creatorPhoto: 'http://example.com/photo.jpg'
+                                }
+                            ],
+                            nextCursor: '2'
+                        }
+                    }
+                }
+            },
+            description: 'Feeds retrieved successfully'
+        },
+        401: authorizationErrorResponse,
+        500: errorResponse
+    }
+});
