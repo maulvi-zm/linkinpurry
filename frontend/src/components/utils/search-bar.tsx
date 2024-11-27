@@ -6,7 +6,6 @@ export function SearchBar({ callback }: { callback: (searchTerm: string) => void
     const [searchTerm, setSearchTerm] = useState('');
     const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-    // Simulated search effect that only runs on debounced value
     useEffect(() => {
         callback(debouncedSearchTerm)
     }, [debouncedSearchTerm]);
