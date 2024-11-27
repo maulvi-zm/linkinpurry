@@ -1,21 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Input } from '@/components/ui/input'
+import useDebounce from '@/hooks/use-debounce';
 
-export function SearchBar() {
-    const [search, setSearch] = useState('')
+export function SearchBar({ callback }: { callback: (searchTerm: string) => void }) {
+    const [searchTerm, setSearchTerm] = useState('');
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
-    const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearch(e.target.value)
-        // Implement search logic here, e.g., call an API or filter local data
-    }
+    // Simulated search effect that only runs on debounced value
+    useEffect(() => {
+        if (debouncedSearchTerm) {
+            callback(debouncedSearchTerm)
+        }
+    }, [debouncedSearchTerm]);
 
     return (
         <div className="mb-6">
             <Input
                 type="text"
                 placeholder="Search users..."
-                value={search}
-                onChange={handleSearch}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full max-w-md"
             />
         </div>
