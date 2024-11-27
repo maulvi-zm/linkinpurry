@@ -39,13 +39,16 @@ async function main() {
     );
 
     // Generate 1000 feeds
-    const feeds = createdUsers.flatMap(user =>
-        Array.from({ length: 10 }, () => ({
-            content: faker.lorem.paragraph(),
-            userId: user.id,
-            createdAt: new Date(),
-            updatedAt: new Date()
-        }))
+    const feeds = createdUsers.flatMap((user, userIndex) =>
+        Array.from({ length: 10 }, (_, feedIndex) => {
+            const delay = (userIndex * 10 + feedIndex) * 1000; // delay in milliseconds
+            return {
+                content: faker.lorem.paragraph(),
+                userId: user.id,
+                createdAt: new Date(Date.now() + delay),
+                updatedAt: new Date(Date.now() + delay)
+            };
+        })
     );
 
     await prisma.feed.createMany({ data: feeds });
