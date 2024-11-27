@@ -1,15 +1,9 @@
 import { FeedCard } from '@/components/feed/feed-card'
 import { FeedForm } from '@/components/feed/feed-form'
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { useState } from 'react'
-
-interface Post {
-    id: number
-    content: string
-    author: string
-    avatar: string
-    timestamp: string
-}
+import { useState, useEffect } from 'react'
+import { api } from '@/lib/axios' // Assuming you have an API utility
+import { Post } from '@/types/feed.type'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
     beforeLoad: ({ context }) => {
@@ -20,38 +14,91 @@ export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
                 search: {
                     redirect: location.href
                 }
-            }
-            )
+            })
         }
     },
     component: Feed,
 })
 
 export default function Feed() {
-    const [posts, setPosts] = useState<Post[]>([
-        {
-            id: 1,
-            content: 'Just setting up my twttr',
-            author: 'Jack Dorsey',
-            avatar: '/avatars/01.png',
-            timestamp: '3:50 PM · Mar 21, 2006',
-        },
-    ])
+    const [posts, setPosts] = useState<Post[]>([])
+    const [cursor, setCursor] = useState<string | null>(null)
+    const [isLoading, setIsLoading] = useState(false)
+    const [hasMore, setHasMore] = useState(true)
 
-    const handleNewPost = (content: string) => {
-        const newPost: Post = {
-            id: posts.length + 1,
-            content,
-            author: 'Current User',
-            avatar: '/avatars/02.png',
-            timestamp: new Date().toLocaleString(),
+    const fetchFeeds = async (resetPosts: boolean = false) => {
+        if (!hasMore && !resetPosts) return
+
+        setIsLoading(true)
+        try {
+            const queryParams = new URLSearchParams()
+            if (!resetPosts && cursor) {
+                queryParams.append('cursor', cursor)
+            }
+
+            const response = await api.get(`/feeds?${queryParams.toString()}`)
+
+            if (response.data.success) {
+                const newPosts = response.data.data.feeds
+
+                setPosts(prev =>
+                    resetPosts
+                        ? newPosts
+                        : [...prev, ...newPosts]
+                )
+
+                setCursor(response.data.data.nextCursor)
+                setHasMore(!!response.data.data.nextCursor)
+            }
+        } catch (error) {
+            console.error('Failed to fetch feeds', error)
+        } finally {
+            setIsLoading(false)
         }
-        setPosts([newPost, ...posts])
     }
+
+    useEffect(() => {
+        fetchFeeds(true) // Initial fetch
+    }, [])
+
+    const handleNewPost = async (content: string) => {
+        try {
+            const response = await api.post('/feed', { content })
+            if (response.data.success) {
+                // Refetch feeds to get the latest posts
+                fetchFeeds(true)
+            }
+        } catch (error) {
+            console.error('Failed to create post', error)
+        }
+    }
+
+    const handleScroll = () => {
+        if (
+            window.innerHeight + document.documentElement.scrollTop
+            >= document.documentElement.offsetHeight - 100 &&
+            !isLoading &&
+            hasMore
+        ) {
+            fetchFeeds()
+        }
+    }
+
+    useEffect(() => {
+        window.addEventListener('scroll', handleScroll)
+        return () => window.removeEventListener('scroll', handleScroll)
+    }, [cursor, isLoading, hasMore])
+
     return (
         <>
             <FeedForm onSubmit={handleNewPost} />
-            <FeedCard posts={posts} />
+            <FeedCard
+                posts={posts}
+                isLoading={isLoading}
+                hasMore={hasMore}
+            />
+            {isLoading && <div>Loading more...</div>}
+            {!hasMore && <div>No more posts</div>}
         </>
     )
 }

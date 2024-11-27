@@ -3,6 +3,9 @@ export interface Post {
     content: string;
     createdAt: string;
     updatedAt?: string;
+    creatorId: string;
+    creatorName: string;
+    creatorPhoto: string;
 }
 
 export interface GetFeedResponse {
