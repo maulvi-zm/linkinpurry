@@ -57,7 +57,6 @@ function LoginForm() {
 
             updateAuthStatus()
 
-            // Correct way to redirect
             navigate({ to: '/' });
         } catch (error) {
             console.error('Login error:', error); // Debug log

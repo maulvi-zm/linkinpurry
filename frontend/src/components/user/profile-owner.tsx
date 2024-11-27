@@ -100,7 +100,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                             </div>
 
                         </div>
-                        {(isAuthenticated() && id !== activeId) && (
+                        {(isAuthenticated() && id !== activeId && !profile.is_connected) && (
                             <TooltipProvider delayDuration={0}>
                                 <Tooltip>
                                     <TooltipTrigger asChild>

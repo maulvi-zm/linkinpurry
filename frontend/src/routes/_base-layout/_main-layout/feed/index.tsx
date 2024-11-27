@@ -6,7 +6,11 @@ import { api } from '@/lib/axios' // Assuming you have an API utility
 import { Post } from '@/types/feed.type'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
-    beforeLoad: ({ context }) => {
+    beforeLoad: async ({ context }) => {
+        if (context.auth.isLoading) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+
         const isAuthenticated = context.auth.isAuthenticated();
         if (!isAuthenticated) {
             throw redirect({
@@ -14,7 +18,7 @@ export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
                 search: {
                     redirect: location.href
                 }
-            })
+            });
         }
     },
     component: Feed,

@@ -36,7 +36,7 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                                 </Link>
                             </div>
                         </div>
-                        {isAuthenticated() && (
+                        {(isAuthenticated() && !profileData.is_connected) && (
                             <ConnectionButton userId={id} />
                         )}
                     </div>
