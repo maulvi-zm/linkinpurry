@@ -1,8 +1,8 @@
 import { userService } from '@/services/user.service'
-import { ProfilePublic } from '../../../../components/user/profile-public'
-import { ProfileOwner } from '../../../../components/user/profile-owner'
 import { createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/hooks/use-auth'
+import { ProfilePublic } from '@/components/user/profile-public'
+import { ProfileOwner } from '@/components/user/profile-owner'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/user/$id')({
     loader: async ({ params }) => userService.getUserById(params.id),
@@ -24,9 +24,5 @@ export default function ProfilePage() {
         return <ProfileOwner profileData={profileData} />
     }
 
-    return (
-        <ProfilePublic
-            profileData={profileData}
-        />
-    )
+    return <ProfilePublic profileData={profileData} />
 }

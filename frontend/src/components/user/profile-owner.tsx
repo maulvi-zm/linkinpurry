@@ -94,7 +94,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                         <div>
                             <div className="text-lg font-bold">{profile.connection_count}</div>
                             <div className="text-xs text-muted-foreground">
-                                <Link to={'/connection/$id'} className='hover:underline' params={{ id: id }}>
+                                <Link to={'/user/$id/connection'} className='hover:underline' params={{ id: id }}>
                                     Connections
                                 </Link>
                             </div>

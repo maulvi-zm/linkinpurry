@@ -1,7 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
-import { UserPlus } from 'lucide-react'
 import { Badge } from "@/components/ui/badge"
 import { GetProfileResponse } from '@/types/user.type'
 import { useAuth } from '@/hooks/use-auth'
@@ -33,7 +31,7 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                         <div>
                             <div className="text-lg font-bold">{profileData.connection_count}</div>
                             <div className="text-xs text-muted-foreground">
-                                <Link className="hover:underline" to={'/connection/$id'} params={{ id: id }}>
+                                <Link className="hover:underline" to={'/user/$id/connection'} params={{ id: id }}>
                                     Connections
                                 </Link>
                             </div>
