@@ -98,7 +98,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
         const connectionCount = userProfile.ConnectionTo.length;
         const relevantPosts = userProfile.Feed.map(feed => ({
-            id: JSON.parse(customJSONStringify(feed.id)), 
+            id: JSON.parse(customJSONStringify(feed.id)),
             content: feed.content,
             author: userProfile.username,
             avatar: userProfile.profilePhotoPath,
@@ -142,10 +142,20 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
 
         const users = await prisma.user.findMany({
             where: {
-                username: {
-                    contains: searchQuery,
-                    mode: 'insensitive',
-                },
+                OR: [
+                    {
+                        username: {
+                            contains: searchQuery,
+                            mode: 'insensitive',
+                        }
+                    },
+                    {
+                        fullName: {
+                            contains: searchQuery,
+                            mode: 'insensitive',
+                        }
+                    }
+                ]
             },
             include: {
                 ConnectionFrom: true,
