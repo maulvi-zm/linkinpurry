@@ -8,9 +8,7 @@ export function SearchBar({ callback }: { callback: (searchTerm: string) => void
 
     // Simulated search effect that only runs on debounced value
     useEffect(() => {
-        if (debouncedSearchTerm) {
-            callback(debouncedSearchTerm)
-        }
+        callback(debouncedSearchTerm)
     }, [debouncedSearchTerm]);
 
     return (
