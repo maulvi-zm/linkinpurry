@@ -22,7 +22,7 @@ export const RequestConnectionResponseSchema = z.object({
     message: z.string(),
 })
 
-export const getAllConnectionsSchema = z.object({
+export const GetAllConnectionsSchema = z.object({
     success: z.boolean(),
     message: z.string(),
     body: z.array(z.object({

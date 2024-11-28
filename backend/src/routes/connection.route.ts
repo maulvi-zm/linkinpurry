@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { authorizationErrorResponse, errorResponse, notFoundResponse } from "../types/response.type";
-import { ConnectionActionResponseSchema, GetConnectionRequestsResponseSchema,  RequestConnectionResponseSchema, getAllConnectionsSchema } from "../types/connection.type";
+import { ConnectionActionResponseSchema, GetConnectionRequestsResponseSchema, RequestConnectionResponseSchema, GetAllConnectionsSchema } from "../types/connection.type";
 
 export const getConnectionRequestsRoute = createRoute({
     operationId: 'getConnectionRequests',
@@ -94,7 +94,7 @@ export const getAllConnectionsRoute = createRoute({
         200: {
             content: {
                 'application/json': {
-                    schema: getAllConnectionsSchema,
+                    schema: GetAllConnectionsSchema,
                 },
             },
             description: 'Connection request sent successfully',
