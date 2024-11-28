@@ -1,29 +1,26 @@
-import { PrismaClient, User } from '@prisma/client';
+import { users } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { loginRoute, logoutRoute, registerRoute, selfRoute } from '../routes/auth.route';
 import type { LoginRequest, RegisterRequest } from '../types/auth.type';
 import { createAuthRouter, createRouter } from '../utils/router';
 import { deleteCookie, setCookie } from 'hono/cookie';
-import { createUser } from '../repositories/user.repo';
-import { console } from 'node:inspector/promises';
+import { createUser, findUserByIdentifier } from '../repositories/auth.repo';
 
-const prisma = new PrismaClient();
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
 const SALT_ROUNDS = 10;
 const TOKEN_EXPIRATION = 3600; // 1 hour
 
 export const loginRouter = createRouter();
 export const loginProtectedRouter = createAuthRouter();
+
 loginRouter.openapi(loginRoute, async (c) => {
     try {
         const { identifier, password } = await c.req.json<LoginRequest>();
 
-        const user = await prisma.user.findUnique({
-            where: { email: identifier }
-        });
+        const user = await findUserByIdentifier(identifier);
 
-        if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
+        if (!user || !bcrypt.compareSync(password, user.password_hash)) {
             return c.json({
                 success: false,
                 message: 'Invalid email or password',
@@ -35,7 +32,7 @@ loginRouter.openapi(loginRoute, async (c) => {
             {
                 userId: user.id.toString(),
                 email: user.email,
-                name: user.fullName,
+                name: user.full_name,
                 iat: Math.floor(Date.now() / 1000),
                 exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
             },
@@ -74,13 +71,13 @@ loginRouter.openapi(registerRoute, async (c) => {
         }
         const hashedPassword = bcrypt.hashSync(password, SALT_ROUNDS);
 
-        const user: User = await createUser(username, email, name, hashedPassword);
+        const user: users = await createUser(username, email, name, hashedPassword);
 
         const token = jwt.sign(
             {
                 userId: user.id.toString(),
                 email: user.email,
-                name: user.fullName,
+                name: user.full_name,
                 iat: Math.floor(Date.now() / 1000),
                 exp: Math.floor(Date.now() / 1000) + TOKEN_EXPIRATION,
             },
