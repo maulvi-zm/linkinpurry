@@ -1,4 +1,4 @@
-import { PrismaClient, User, Connection, ConnectionRequest } from '@prisma/client';
+import { PrismaClient, users, connection, connection_request } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { faker } from '@faker-js/faker';
 
@@ -9,44 +9,41 @@ async function main() {
     // Clear existing data
     await prisma.feed.deleteMany();
     await prisma.chat.deleteMany();
-    await prisma.connectionRequest.deleteMany();
+    await prisma.connection_request.deleteMany();
     await prisma.connection.deleteMany();
-    await prisma.pushSubscription.deleteMany();
-    await prisma.user.deleteMany();
+    await prisma.push_subscriptions.deleteMany();
+    await prisma.users.deleteMany();
 
-    // Generate 100 users
-    const existingEmails = new Set<string>();
-    const existingUsernames = new Set<string>();
-    const users: Array<Omit<User, 'id'>> = [];
+    const users: Array<Omit<users, 'id'>> = [];
 
     for (let i = 0; i < 100; i++) {
         users.push({
             username: `user${i}`,
             email: `user${i}@example.com`,
-            passwordHash: bcrypt.hashSync(`password${i}`, SALT_ROUNDS),
-            fullName: faker.person.fullName(),
-            profilePhotoPath: 'default-profile-photo.png',
-            workHistory: faker.company.name(),
+            password_hash: bcrypt.hashSync(`password${i}`, SALT_ROUNDS),
+            full_name: faker.person.fullName(),
+            profile_photo_path: 'default-profile-photo.png',
+            work_history: faker.company.name(),
             skills: faker.helpers.multiple(() => faker.person.jobArea(), { count: { min: 1, max: 3 } }).join(', '),
-            createdAt: new Date(),
-            updatedAt: new Date()
+            created_at: new Date(),
+            updated_at: new Date()
         });
     }
 
     // Create users
     const createdUsers = await Promise.all(
-        users.map(user => prisma.user.create({ data: user }))
+        users.map(user => prisma.users.create({ data: user }))
     );
 
     // Generate 1000 feeds
-    const feeds = createdUsers.flatMap((user, userIndex) =>
+    const feeds = createdUsers.flatMap((user: any, userIndex: any) =>
         Array.from({ length: 10 }, (_, feedIndex) => {
             const delay = (userIndex * 10 + feedIndex) * 1000; // delay in milliseconds
             return {
                 content: faker.lorem.paragraph(),
-                userId: user.id,
-                createdAt: new Date(Date.now() + delay),
-                updatedAt: new Date(Date.now() + delay)
+                user_id: user.id,
+                created_at: new Date(Date.now() + delay),
+                updated_at: new Date(Date.now() + delay)
             };
         })
     );
@@ -58,7 +55,7 @@ async function main() {
     const connectionRequests: Array<{ fromId: bigint, toId: bigint }> = [];
 
     // Ensure bidirectional connections
-    const userIds = createdUsers.map(user => user.id);
+    const userIds = createdUsers.map((user: any) => user.id);
     for (let i = 0; i < 100; i++) {
         const fromUser = userIds[Math.floor(Math.random() * userIds.length)];
         let toUser = userIds[Math.floor(Math.random() * userIds.length)];
@@ -106,18 +103,18 @@ async function main() {
     // Create connections
     await prisma.connection.createMany({
         data: connections.map(conn => ({
-            fromId: conn.fromId,
-            toId: conn.toId,
-            createdAt: new Date()
+            from_id: conn.fromId,
+            to_id: conn.toId,
+            created_at: new Date()
         }))
     });
 
     // Create connection requests
-    await prisma.connectionRequest.createMany({
+    await prisma.connection_request.createMany({
         data: connectionRequests.map(req => ({
-            fromId: req.fromId,
-            toId: req.toId,
-            createdAt: new Date()
+            from_id: req.fromId,
+            to_id: req.toId,
+            created_at: new Date()
         }))
     });
 
