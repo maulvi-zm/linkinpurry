@@ -3,38 +3,39 @@ import { FeedRequest, EditFeed } from '../types/feed.type';
 
 const prisma = new PrismaClient();
 
-export const createFeed = async (userId: bigint, feedData: FeedRequest) => {
+export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
     return await prisma.feed.create({
         data: {
+            updated_at: new Date(),
             content: feedData.content,
-            userId: userId
+            user_id
         },
         include: {
-            User: true
+            user: true
         }
     });
 };
 
-export const updateFeed = async (feedId: bigint, userId: bigint, feedData: EditFeed) => {
+export const updateFeed = async (id: bigint, user_id: bigint, feedData: EditFeed) => {
     return await prisma.feed.update({
         where: {
-            id: feedId,
-            userId: userId
+            id,
+            user_id
         },
         data: {
             content: feedData.content
         },
         include: {
-            User: true
+            user: true
         }
     });
 };
 
-export const getFeedById = async (feedId: bigint) => {
+export const getFeedById = async (id: bigint) => {
     return await prisma.feed.findUnique({
-        where: { id: feedId },
+        where: { id },
         include: {
-            User: true
+            user: true
         }
     });
 };
@@ -43,29 +44,29 @@ export const deleteFeed = async (feedId: bigint, userId: bigint) => {
     return await prisma.feed.delete({
         where: {
             id: feedId,
-            userId: userId
+            user_id: userId
         }
     });
 }
 
 export const getFeedsWithCursorPagination = async (
-    userId: bigint,
+    user_id: bigint,
     cursor?: bigint,
     limit: number = 10
 ) => {
     const feeds = await prisma.feed.findMany({
         where: {
             OR: [
-                { userId: userId }, // User's own posts
-                { User: { ConnectionTo: { some: { fromId: userId } } } },// Connected users' posts
-                { User: { ConnectionFrom: { some: { toId: userId } } } } // Connected users' posts
+                { user_id }, // User's own posts
+                { user: { connection_to: { some: { from_id: user_id } } } },// Connected users' posts
+                { user: { connection_from: { some: { to_id: user_id } } } } // Connected users' posts
             ]
         },
         include: {
-            User: true // Include user details
+            user: true // Include user details
         },
         orderBy: {
-            createdAt: 'desc'
+            created_at: 'desc'
         },
         take: limit + 1, // Fetch one extra to determine if there are more pages
         ...(cursor ? {

@@ -32,7 +32,7 @@ protectedFeedRouter.openapi(updateFeedRoute, async (c) => {
 
         // Check if feed exists and belongs to the user
         const existingFeed = await getFeedById(feedId);
-        if (!existingFeed || existingFeed.userId !== BigInt(user.userId)) {
+        if (!existingFeed || existingFeed.user_id !== BigInt(user.userId)) {
             return c.json({
                 success: false,
                 message: 'Feed not found or unauthorized'
@@ -63,7 +63,7 @@ protectedFeedRouter.openapi(deleteFeedRoute, async (c) => {
 
         // Check if feed exists and belongs to the user
         const existingFeed = await getFeedById(feedId);
-        if (!existingFeed || existingFeed.userId !== BigInt(user.userId)) {
+        if (!existingFeed || existingFeed.user_id !== BigInt(user.userId)) {
             return c.json({
                 success: false,
                 message: 'Feed not found or unauthorized'
@@ -101,11 +101,11 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
         const transformedFeeds = feeds.map(feed => ({
             id: feed.id.toString(),
             content: feed.content,
-            createdAt: feed.createdAt.toISOString(),
-            updatedAt: feed.updatedAt.toISOString(),
-            creatorId: feed.userId.toString(),
-            creatorName: feed.User.fullName,
-            creatorPhoto: feed.User.profilePhotoPath,
+            createdAt: feed.created_at.toISOString(),
+            updatedAt: feed.updated_at.toISOString(),
+            creatorId: feed.user_id.toString(),
+            creatorName: feed.user.full_name,
+            creatorPhoto: feed.user.profile_photo_path
         }));
 
         return c.json({
