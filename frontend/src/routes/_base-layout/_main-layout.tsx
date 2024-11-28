@@ -1,4 +1,3 @@
-import * as React from 'react'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import ConnectionRecommendation from '@/components/connections/connection-recommendation'

@@ -1,55 +1,74 @@
-import { PrismaClient, User } from '@prisma/client';
+import { PrismaClient, users } from '@prisma/client';
 
 const prisma = new PrismaClient();
-export async function createUser(username: string, email: string, fullName: string, password: string): Promise<User> {
-    const user: User = await prisma.user.create({
+
+// Custom JSON serializer to handle BigInt
+export const customJSONStringify = (obj: any): string => {
+    return JSON.stringify(obj, (_key, value) =>
+        typeof value === 'bigint' ? value.toString() : value
+    );
+};
+
+export async function getUserProfilePhotoPath(userId: bigint): Promise<string | null> {
+    const user = await prisma.users.findUnique({
+        where: { id: userId },
+        select: { profile_photo_path: true }
+    });
+    return user ? user.profile_photo_path : null;
+}
+
+export async function updateUser(
+    userId: bigint,
+    name?: string,
+    profilePhotoPath?: string,
+    workHistory?: string,
+    skills?: string
+): Promise<users> {
+    return await prisma.users.update({
+        where: { id: userId },
         data: {
-            username,
-            email,
-            fullName,
-            passwordHash: password,
-            profilePhotoPath: 'default-profile-photo.png',
-            workHistory: '',
-            skills: '',
+            ...(name && { full_name: name }),
+            ...(profilePhotoPath && { profile_photo_path: profilePhotoPath }),
+            ...(workHistory && { work_history: workHistory }),
+            ...(skills && { skills: skills })
+        }
+    });
+}
+
+export async function getAllProfiles(searchQuery: string, requesterId: bigint | null) {
+    const users = await prisma.users.findMany({
+        where: {
+            OR: [
+                {
+                    username: {
+                        contains: searchQuery,
+                        mode: 'insensitive',
+                    }
+                },
+                {
+                    full_name: {
+                        contains: searchQuery,
+                        mode: 'insensitive',
+                    }
+                }
+            ]
+        },
+        include: {
+            connection_from: true,
+            connection_to: true,
         },
     });
 
-    return user;
+    return users;
 }
 
-
-export async function updateUser(user_id: bigint, name?: string, profile_photo?: string, work_history?: string, skills?: string): Promise<User> {
-    try {
-        const data: any = {};
-        if (name) data.fullName = name;
-        if (profile_photo) data.profilePhotoPath = profile_photo;
-        if (work_history) data.workHistory = work_history;
-        if (skills) data.skills = skills;
-
-        console.log(data)
-
-        const user = await prisma.user.update({
-            where: { id: user_id },
-            data: data,
-        });
-
-        return user;
-    } catch (error) {
-        console.error('Error updating user:', error);
-        throw new Error('Error updating user');
-    }
-}
-
-export async function getUserProfilePhotoPath(user_id: bigint): Promise<string | null> {
-    try {
-        const user = await prisma.user.findUnique({
-            where: { id: user_id },
-            select: { profilePhotoPath: true },
-        });
-
-        return user?.profilePhotoPath || null;
-    } catch (error) {
-        console.error('Error fetching user profile photo path:', error);
-        throw new Error('Error fetching user profile photo path');
-    }
+export async function getUserProfile(userId: bigint) {
+    return await prisma.users.findUnique({
+        where: { id: userId },
+        include: {
+            feed: true,
+            connection_from: true,
+            connection_to: true,
+        },
+    });
 }
