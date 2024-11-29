@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   backend:
     build:
@@ -5,12 +7,22 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
-    depends_on:
-      - db
-      - redis
     volumes:
       - ./backend/:/app/
       - /app/node_modules/
+    command:
+      - sh
+      - -c
+      - |
+        npx prisma migrate dev
+        npx prisma db seed
+        npm run dev
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+      redis:
+        condition: service_started
 
   frontend:
     build:
@@ -23,16 +35,26 @@ services:
     volumes:
       - ./frontend/:/app/
       - /app/node_modules/
+    env_file:
+      - path: ./.env
+        required: true
 
   db:
     image: postgres:latest
-    environment:
-      POSTGRES_USER: linkinpurry
-      POSTGRES_PASSWORD: test
-      POSTGRES_DB: linkinpurry
     ports:
       - "5432:5432"
     command: ["postgres", "-c", "password_encryption=md5"]
+    env_file:
+      - path: ./.env
+        required: true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:latest
+    env_file:
+      - path: ./.env
+        required: true

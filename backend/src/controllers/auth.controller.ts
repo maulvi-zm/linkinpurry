@@ -8,8 +8,8 @@ import { deleteCookie, setCookie } from 'hono/cookie';
 import { createUser, findUserByIdentifier } from '../repositories/auth.repo';
 
 const SECRET_KEY = process.env.SECRET_KEY || 'your-secret-key';
-const SALT_ROUNDS = 10;
-const TOKEN_EXPIRATION = 3600; // 1 hour
+const SALT_ROUNDS = parseInt(process.env.SALT_ROUNDS || '10');
+const TOKEN_EXPIRATION = parseInt(process.env.TOKEN_EXPIRATION || '3600');
 
 export const loginRouter = createRouter();
 export const loginProtectedRouter = createAuthRouter();

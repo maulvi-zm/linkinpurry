@@ -7,10 +7,10 @@ WORKDIR /app
 # Copy package.json and package-lock.json to install dependencies
 COPY package*.json ./
 
+COPY ./prisma ./prisma
+
 # Install all dependencies, including devDependencies
 RUN npm install 
-
-COPY . .
 
 # Expose the port your application will run on
 EXPOSE 3000
