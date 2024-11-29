@@ -7,9 +7,11 @@
 <br/>
 
 ## Description
+
 LinkInPurry adalah platform berbasis web yang dirancang untuk mempermudah agen dalam mengelola profil mereka, berkomunikasi, dan terhubung dengan agen lainnya. Aplikasi ini mendukung fitur-fitur seperti manajemen profil pengguna, autentikasi berbasis JWT, dan integrasi REST API untuk komunikasi antara frontend dan backend. Dibangun menggunakan Node.js, TypeScript, dan Hono untuk backend, serta React dan Vite untuk frontend, aplikasi ini menyediakan pengalaman pengguna yang responsif dan aman.
 
 ## Requirements
+
 - Docker
 - 2
 - 3
@@ -18,19 +20,23 @@ LinkInPurry adalah platform berbasis web yang dirancang untuk mempermudah agen d
 
 1. Clone dan buka repository ini
 2. Jalankan docker dengan:
-    ```sh
-    docker-compose up
-    ```
+
+   ```sh
+   docker-compose up
+   ```
 
 ## Dokumentasi API
+
 Dokumentasi API tersedia melalui Swagger UI. Klik link berikut untuk melihat detail endpoint:
+
 - [Swagger UI - localhost](http://localhost:3000/swagger)
 
 ## Pembagian Tugas
 
-Mengembangkan aplikasi web ini bukanlah tugas untuk seorang diri, melainkan tugas yang harus dipikul bersama-sama, maka kami membagi tugas seperti yang ada pada [file ini](backend\src\markup\pembagian_tugas.md)
+Mengembangkan aplikasi web ini bukanlah tugas untuk seorang diri, melainkan tugas yang harus dipikul bersama-sama, maka kami membagi tugas seperti yang ada pada [file ini](./docs/pembagian_tugas.md)
 
 ## Developers
+
 <div align="center">
 
 > "Small team, big dreams, endless possibilities."
@@ -42,3 +48,4 @@ Mengembangkan aplikasi web ini bukanlah tugas untuk seorang diri, melainkan tuga
 | Mohammad Akmal Ramadan  | 13522161 |
 
 </div>
+
