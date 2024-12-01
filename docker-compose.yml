@@ -23,6 +23,9 @@ services:
         restart: true
       redis:
         condition: service_started
+    env_file:
+      - path: ./.env
+        required: true
 
   frontend:
     build:
@@ -42,7 +45,7 @@ services:
   db:
     image: postgres:latest
     ports:
-      - "5432:5432"
+      - "5436:5432"
     command: ["postgres", "-c", "password_encryption=md5"]
     env_file:
       - path: ./.env
