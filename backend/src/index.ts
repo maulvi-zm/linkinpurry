@@ -2,11 +2,14 @@ import { serve } from '@hono/node-server';
 import { swaggerUI } from '@hono/swagger-ui';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import * as dotenv from 'dotenv';
-import { cors } from 'hono/cors'; import { HTTPException } from 'hono/http-exception';
+import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { performance } from 'perf_hooks';
 import { apiRouter } from './controllers/api.controller';
-import { serveStatic } from '@hono/node-server/serve-static'
+import { serveStatic } from '@hono/node-server/serve-static';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 
 dotenv.config();
 
@@ -20,7 +23,74 @@ const app = new OpenAPIHono<{
     },
 });
 
-// Middleware
+// Create HTTP server and Socket.IO instance
+const httpServer = createServer((req, res) => {
+    if (!app.fetch) return res.end();
+    app.fetch(req, {
+        headers: req.headers,
+        method: req.method || 'GET',
+    }).then(response => {
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        return response.body?.pipeTo(new WritableStream({
+            write(chunk) {
+                res.write(chunk);
+            },
+            close() {
+                res.end();
+            }
+        }));
+    });
+});
+
+// Socket.IO setup
+const io = new Server(httpServer, {
+    cors: {
+        origin: ["http://localhost:5173", "http://localhost:3000"],
+        methods: ["GET", "POST"],
+        credentials: true
+    }
+});
+
+// Socket.IO event handlers
+interface Message {
+    user: string;
+    content: string;
+}
+
+const connectedUsers = new Map();
+
+io.on('connection', (socket) => {
+    console.log('User connected:', socket.id);
+
+    socket.on('user_connected', (userId: string) => {
+        connectedUsers.set(socket.id, userId);
+        console.log(`User ${userId} connected with socket ${socket.id}`);
+    });
+
+    socket.on('chat message', (message: Message) => {
+        console.log('Message received:', message);
+        io.emit('chat message', {
+            user: message.user,
+            content: message.content
+        });
+    });
+
+    socket.on('typing', (data: { user: string; isTyping: boolean }) => {
+        socket.broadcast.emit('user_typing', data);
+    });
+
+    socket.on('disconnect', () => {
+        const userId = connectedUsers.get(socket.id);
+        connectedUsers.delete(socket.id);
+        console.log('User disconnected:', userId);
+    });
+
+    socket.on('error', (error) => {
+        console.error('Socket error:', error);
+    });
+});
+
+// Existing middleware
 app.use('*', requestId());
 app.use(async (c, next) => {
     const { method } = c.req;
@@ -40,11 +110,11 @@ app.use(async (c, next) => {
 
 // CORS
 app.use(cors({
-    origin: ['http://localhost:3000', "http://localhost:5173"],// Exact match to your frontend
+    origin: ['http://localhost:3000', "http://localhost:5173"],
     credentials: true,
 }));
 
-//  handling
+// Error handling
 app.onError((err, c) => {
     if (err instanceof HTTPException) {
         return err.getResponse();
@@ -52,7 +122,7 @@ app.onError((err, c) => {
     return c.json({ error: 'Something went wrong' }, 500);
 });
 
-// Routes
+// Existing routes
 app.get('/', (c) => c.json({ message: 'Server runs successfully' }));
 app.route('/api', apiRouter);
 
@@ -67,18 +137,14 @@ app.doc('/doc', {
         { name: 'auth', description: 'Authentication endpoints' },
     ],
 });
-// Serve static files from 'public' directory
+
 app.get('/swagger', swaggerUI({ url: '/doc' }));
 app.use('/uploads/*', serveStatic({
     root: './',
-}))
+}));
 
-// Start server
+// Start server using HTTP server instead of direct serve
 const port = parseInt(process.env.PORT || '3000', 10);
-console.log(`Server is running on port ${port}`);
-
-serve({
-    fetch: app.fetch,
-    port,
+httpServer.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
 });
-
