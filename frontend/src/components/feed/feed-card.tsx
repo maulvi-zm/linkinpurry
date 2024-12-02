@@ -9,6 +9,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 
 interface Post {
     id: string
@@ -23,6 +25,12 @@ interface FeedCardProps {
     posts: Post[]
     isLoading?: boolean
     hasMore?: boolean
+    onEdit?: (post: Post) => void;
+    onDelete?: (post: Post) => void;
+    editingPostId: string | null;
+    editingContent: string;
+    setEditingContent: (content: string) => void;
+    handleSaveEdit: (postId: string) => void;
 }
 
 export function FeedCard({
@@ -30,7 +38,11 @@ export function FeedCard({
     isLoading = false,
     hasMore = true,
     onEdit,
-    onDelete
+    onDelete,
+    editingPostId,
+    editingContent,
+    setEditingContent,
+    handleSaveEdit
 }: FeedCardProps) {
     const getInitials = (name: string) => {
         return name
@@ -95,9 +107,24 @@ export function FeedCard({
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </div>
-                                <p className="mt-2">
-                                    {post.content}
-                                </p>
+                                {editingPostId === post.id ? (
+                                    <div className="mt-2 space-y-4">
+                                        <Textarea
+                                            value={editingContent}
+                                            onChange={(e) => setEditingContent(e.target.value)}
+                                            className="w-full p-2 border rounded"
+                                        />
+                                        <Button
+                                            onClick={() => handleSaveEdit(post.id)}
+                                        >
+                                            Save
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <p className="mt-2">
+                                        {post.content}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     </CardContent>

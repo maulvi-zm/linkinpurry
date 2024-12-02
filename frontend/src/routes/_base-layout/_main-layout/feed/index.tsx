@@ -31,6 +31,8 @@ export default function Feed() {
     const [isLoading, setIsLoading] = useState(false)
     const [hasMore, setHasMore] = useState(true)
     const { user } = useAuth()
+    const [editingPostId, setEditingPostId] = useState<string | null>(null)
+    const [editingContent, setEditingContent] = useState<string>('')
 
     const fetchFeeds = async (resetPosts: boolean = false) => {
         if (!hasMore && !resetPosts) return
@@ -97,10 +99,10 @@ export default function Feed() {
 
     const handleEditPost = (pos: Post) => {
         try {
-            if (pos.creatorName === user?.name) {
+            if (pos.creatorId === user?.userId) {
                 console.log('Edit post:', pos.id)
-                
-
+                setEditingPostId(pos.id);
+                setEditingContent(pos.content);
             } else {
                 throw new Error("You can't edit other user's post");
             }
@@ -108,7 +110,20 @@ export default function Feed() {
             console.error('Failed to edit post', error);
             window.alert(error.message);
         }
-    };
+    }
+
+    const handleSaveEdit = async (postId: string) => {
+        try {
+            const response = await api.put(`/feed/${postId}`, { content: editingContent });
+            if (response.data.success) {
+                setPosts(posts.map(post => post.id === postId ? { ...post, content: editingContent } : post));
+                setEditingPostId(null);
+                setEditingContent('');
+            }
+        } catch (error) {
+            console.error('Failed to save edited post', error);
+        }
+    }
 
     const handleDeletePost = (pos: Post) => {
         try {
@@ -122,7 +137,7 @@ export default function Feed() {
             console.error('Failed to delete post', error);
             window.alert(error.message);
         }
-    };
+    }
 
     return (
         <>
@@ -133,6 +148,10 @@ export default function Feed() {
                 hasMore={hasMore}
                 onEdit={handleEditPost}
                 onDelete={handleDeletePost}
+                editingPostId={editingPostId}
+                editingContent={editingContent}
+                setEditingContent={setEditingContent}
+                handleSaveEdit={handleSaveEdit}
             />
             {isLoading && <div>Loading more...</div>}
             {!hasMore && <div>No more posts</div>}
