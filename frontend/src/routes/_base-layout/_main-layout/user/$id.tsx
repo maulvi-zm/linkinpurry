@@ -8,6 +8,7 @@ export const Route = createFileRoute('/_base-layout/_main-layout/user/$id')({
     loader: async ({ params }) => userService.getUserById(params.id),
     component: ProfilePage,
 })
+
 export default function ProfilePage() {
     const { isAuthenticated, user } = useAuth()
     const profileData = Route.useLoaderData()

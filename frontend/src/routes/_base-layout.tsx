@@ -7,12 +7,42 @@ import {
     SidebarProvider,
     SidebarTrigger,
 } from '@/components/ui/sidebar'
+import { ToastAction } from '@/components/ui/toast'
+import { useAuth } from '@/hooks/use-auth'
+import { usePushNotifications } from '@/hooks/use-push-notification'
+import { toast } from '@/hooks/use-toast'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { useEffect } from 'react'
+
 export const Route = createFileRoute('/_base-layout')({
     component: MainLayout,
 })
 
 function MainLayout() {
+    const { isAuthenticated } = useAuth()
+    const { subscribe, isSubscribed } = usePushNotifications();
+
+    const handleSubscribe = async () => {
+        const result = await subscribe();
+        if (result.success) {
+            toast({
+                title: "Notifications enabled",
+                description: "You will receive notifications when someone messages you or when there are new posts",
+            });
+        }
+    };
+
+    useEffect(() => {
+        console.log('isSubscribed', isSubscribed, isAuthenticated())
+        if (!isSubscribed && isAuthenticated()) {
+            toast({
+                title: "Enable notifications",
+                description: "You can enable notifications to receive updates when someone messages you or when there are new posts",
+                action: <ToastAction onClick={handleSubscribe} altText='Enable Notifications'>Enable</ToastAction>
+            })
+        }
+    }, []);
+
     return (
         <SidebarProvider className="">
             <AppSidebar />

@@ -13,7 +13,6 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import { authService } from '@/services/auth.service'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
 
@@ -33,6 +32,7 @@ const formSchema = z.object({
 
 function LoginForm() {
     const navigate = useNavigate({ from: 'login' })
+    const { login } = useAuth()
     const { updateAuthStatus } = useAuth()
     const { toast } = useToast()
     const form = useForm<z.infer<typeof formSchema>>({
@@ -48,7 +48,7 @@ function LoginForm() {
         setIsLoading(true)
 
         try {
-            await authService.login(values);
+            await login(values);
 
             toast({
                 title: "Success!",

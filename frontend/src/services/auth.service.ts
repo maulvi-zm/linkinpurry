@@ -4,13 +4,8 @@ import { handleApiError } from "./api.error";
 import { ApiResponse } from "@/types/general.type";
 
 
+
 export const authService = {
-    /**
-    * Authenticates a user with their credentials
-    * @param credentials User login credentials
-    * @returns LoginResponse if successful
-    * @throws Error if login fails
-    */
     login: async (credentials: LoginRequest): Promise<LoginResponse> => {
         try {
             const response: ApiResponse<LoginResponse> = await api.post("/login", credentials);
@@ -26,12 +21,6 @@ export const authService = {
         }
     },
 
-    /**
-     * Registers a new user
-     * @param userInfo User registration information
-     * @returns LoginResponse if successful
-     * @throws Error if registration fails
-     */
     register: async (userInfo: RegisterRequest): Promise<LoginResponse> => {
         try {
             const response: ApiResponse<LoginResponse> = await api.post("/register", userInfo);
@@ -47,10 +36,6 @@ export const authService = {
         }
     },
 
-    /**
-     * Logs out the current user
-     * @returns Promise<void>
-     */
     logout: async () => {
         try {
             const response = await api.post('/logout');
@@ -66,4 +51,15 @@ export const authService = {
         }
     },
 
-};
+    getSelf: async () => {
+        try {
+            const data = await api.get('/me');
+            if (!data) {
+                throw new Error('Failed to fetch user');
+            }
+            return data;
+        } catch (error) {
+            throw handleApiError(error, 'Failed to fetch user');
+        }
+    }
+}

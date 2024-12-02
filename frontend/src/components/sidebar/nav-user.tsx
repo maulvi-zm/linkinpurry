@@ -23,23 +23,21 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar"
-import { authService } from "@/services/auth.service"
 import { useNavigate } from "@tanstack/react-router"
 import { useAuth } from "@/hooks/use-auth"
 
 export function NavUser() {
     const navigate = useNavigate()
-    const { user, updateAuthStatus } = useAuth()
+    const { user, logout, updateAuthStatus } = useAuth()
     const { isMobile } = useSidebar()
 
 
     const handleLogout = async () => {
         try {
-            const result = await authService.logout()
-            if (result) {
-                updateAuthStatus();
-                navigate({ to: '/login' })
-            };
+            await logout()
+
+            updateAuthStatus()
+            window.location.href = '/login'
         } catch (error) {
             console.error('Logout failed', error);
         }

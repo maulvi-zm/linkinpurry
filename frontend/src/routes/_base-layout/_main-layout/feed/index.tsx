@@ -7,10 +7,7 @@ import { Post } from '@/types/feed.type'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
     beforeLoad: async ({ context }) => {
-        if (context.auth.isLoading) {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-        }
-
+        context.auth.updateAuthStatus()
         const isAuthenticated = context.auth.isAuthenticated();
         if (!isAuthenticated) {
             throw redirect({
