@@ -4,7 +4,7 @@ import { FeedRequest, EditFeed } from '../types/feed.type';
 const prisma = new PrismaClient();
 
 export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
-    return await prisma.feed.create({
+    const createdFeed = await prisma.feed.create({
         data: {
             updated_at: new Date(),
             content: feedData.content,
@@ -14,6 +14,9 @@ export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
             user: true
         }
     });
+
+    return createdFeed;
+
 };
 
 export const updateFeed = async (id: bigint, user_id: bigint, feedData: EditFeed) => {
