@@ -16,6 +16,7 @@ interface Post {
     creatorName: string
     creatorPhoto?: string
     createdAt: string
+    creatorId: bigint
 }
 
 interface FeedCardProps {

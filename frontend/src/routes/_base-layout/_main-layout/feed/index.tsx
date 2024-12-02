@@ -69,7 +69,7 @@ export default function Feed() {
 
     const handleNewPost = async (content: string) => {
         try {
-            const response = await api.post('/feed', { content })
+            const response = await api.post('/feed', { content, creatorId: user?.id})
             if (response.data.success) {
                 // Refetch feeds to get the latest posts
                 fetchFeeds(true)
@@ -95,18 +95,24 @@ export default function Feed() {
         return () => window.removeEventListener('scroll', handleScroll)
     }, [cursor, isLoading, hasMore])
 
-    const handleEditPost = (post: Post) => {
-        console.log('Edit post:', post)
-    };
+    const handleEditPost = (pos: Post) => {
+        try {
+            if (pos.creatorName === user?.name) {
+                console.log('Edit post:', pos.id)
+                
 
-    // const handleDeletePost = (post: Post) => {
-    //     console.log('Delete post:', post.id)
-    //     setPosts(posts.filter(post => post.id !== postId))
-    // };
+            } else {
+                throw new Error("You can't edit other user's post");
+            }
+        } catch (error) {
+            console.error('Failed to edit post', error);
+            window.alert(error.message);
+        }
+    };
 
     const handleDeletePost = (pos: Post) => {
         try {
-            if (pos.creatorName === user?.name) {
+            if (pos.creatorId === user?.userId) {
                 console.log('Delete post:', pos.id)
                 setPosts(posts.filter(post => post.id !== pos.id))
             } else {
@@ -125,6 +131,7 @@ export default function Feed() {
                 posts={posts}
                 isLoading={isLoading}
                 hasMore={hasMore}
+                onEdit={handleEditPost}
                 onDelete={handleDeletePost}
             />
             {isLoading && <div>Loading more...</div>}
