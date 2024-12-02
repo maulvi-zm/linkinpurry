@@ -4,6 +4,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 import { api } from '@/lib/axios' // Assuming you have an API utility
 import { Post } from '@/types/feed.type'
+import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
     beforeLoad: async ({ context }) => {
@@ -29,6 +30,7 @@ export default function Feed() {
     const [cursor, setCursor] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [hasMore, setHasMore] = useState(true)
+    const { user } = useAuth()
 
     const fetchFeeds = async (resetPosts: boolean = false) => {
         if (!hasMore && !resetPosts) return
@@ -104,7 +106,7 @@ export default function Feed() {
 
     const handleDeletePost = (pos: Post) => {
         try {
-            if (pos.creatorName === 'Current User') {
+            if (pos.creatorName === user?.name) {
                 console.log('Delete post:', pos.id)
                 setPosts(posts.filter(post => post.id !== pos.id))
             } else {
