@@ -28,20 +28,18 @@ export default function Feed() {
     };
 
     return (
-        <>
-            <FeedForm onSubmit={handleNewPost} />
-            <FeedCard
-                posts={posts}
-                isLoading={isLoading}
-                hasMore={hasMore}
-                onEdit={(post) => console.log('Edit post:', post)}
-                onDelete={(postId) => {
-                    console.log('Delete post:', postId);
-                    setPosts(posts.filter(post => post.id !== postId));
-                }}
-            />
-            {isLoading && <div>Loading more...</div>}
-            {!hasMore && <div>No more posts</div>}
-        </>
+        <FeedForm onSubmit={handleNewPost} />
+        <FeedCard
+            posts={posts}
+            isLoading={isLoading}
+            hasMore={hasMore}
+            onEdit={(post) => console.log('Edit post:', post)}
+            onDelete={(postId) => {
+                console.log('Delete post:', postId);
+                setPosts(posts.filter(post => post.id !== postId));
+            }}
+        />
+        {isLoading && <div>Loading more...</div>}
+        {!hasMore && <div>No more posts</div>}
     );
 }
