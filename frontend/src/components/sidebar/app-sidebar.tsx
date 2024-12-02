@@ -27,6 +27,8 @@ const data = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { isAuthenticated } = useAuth()
 
+    React.useEffect(() => { }, [isAuthenticated])
+
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader className="">

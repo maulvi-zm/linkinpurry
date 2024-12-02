@@ -33,7 +33,6 @@ function MainLayout() {
     };
 
     useEffect(() => {
-        console.log('isSubscribed', isSubscribed, isAuthenticated())
         if (!isSubscribed && isAuthenticated()) {
             toast({
                 title: "Enable notifications",

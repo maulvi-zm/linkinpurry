@@ -132,15 +132,15 @@ export const useAuth = () => {
         return false;
     }, []);
 
-    const checkAuthStatus = useCallback(async () => {
+    const checkAuthStatus = async () => {
         try {
             const state = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "");
-            const { isAuthenticated: cachedIsAuthenticated, user: cachedUser } = state.state;
+            const { isAuthenticated, user } = state.state;
 
-            saveAuthStateToCache(cachedIsAuthenticated, true, cachedUser);
+            saveAuthStateToCache(isAuthenticated, true, user);
 
-            setIsAuthenticated(cachedIsAuthenticated);
-            setUser(cachedUser);
+            setIsAuthenticated(isAuthenticated);
+            setUser(user);
             setIsLoading(false);
 
             return true;
@@ -151,7 +151,7 @@ export const useAuth = () => {
             localStorage.removeItem(LOCAL_STORAGE_KEY);
             return false;
         }
-    }, [saveAuthStateToCache]);
+    };
 
     useEffect(() => {
         if (!isAuthenticated && !isLoading) {

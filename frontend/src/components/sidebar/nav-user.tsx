@@ -36,8 +36,8 @@ export function NavUser() {
         try {
             await logout()
 
-            updateAuthStatus()
-            window.location.href = '/login'
+            await updateAuthStatus()
+            navigate({ to: '/login' })
         } catch (error) {
             console.error('Logout failed', error);
         }

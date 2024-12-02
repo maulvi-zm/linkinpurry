@@ -17,7 +17,8 @@ import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth-layout/login/')({
-    beforeLoad: ({ context }) => {
+    beforeLoad: async ({ context }) => {
+        console.log(context.auth.isAuthenticated())
         if (context.auth.isAuthenticated()) {
             throw redirect({ to: '/' });
         }

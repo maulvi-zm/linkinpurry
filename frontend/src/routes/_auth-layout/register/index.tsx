@@ -14,12 +14,12 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import { authService } from '@/services/auth.service'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth-layout/register/')({
     beforeLoad: ({ context }) => {
+        context.auth.updateAuthStatus()
         if (context.auth.isAuthenticated()) {
             throw redirect({ to: '/' });
         }
@@ -43,7 +43,6 @@ function RegisterForm() {
     const { register } = useAuth()
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = React.useState<boolean>(false)
-    const { updateAuthStatus } = useAuth()
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),

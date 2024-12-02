@@ -11,7 +11,6 @@ const router = createRouter({ routeTree, context: undefined! })
 
 const App = () => {
     const auth = useAuth()
-
     return (
         <StrictMode>
             <ThemeProvider>
