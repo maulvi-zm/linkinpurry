@@ -102,9 +102,18 @@ export default function Feed() {
     //     setPosts(posts.filter(post => post.id !== postId))
     // };
 
-    const handleDeletePost = (postId: string) => {
-        console.log('Delete post:', postId);
-        setPosts(posts.filter(post => post.id !== postId));
+    const handleDeletePost = (pos: Post) => {
+        try {
+            if (pos.creatorName === 'Current User') {
+                console.log('Delete post:', pos.id)
+                setPosts(posts.filter(post => post.id !== pos.id))
+            } else {
+                throw new Error("You can't delete other user's post");
+            }
+        } catch (error) {
+            console.error('Failed to delete post', error);
+            window.alert(error.message);
+        }
     };
 
     return (

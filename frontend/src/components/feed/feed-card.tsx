@@ -85,7 +85,7 @@ export function FeedCard({
                                                     Edit
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem
-                                                    onSelect={() => onDelete(post.id)}
+                                                    onSelect={() => onDelete(post)}
                                                     className="cursor-pointer text-red-500"
                                                 >
                                                     <Trash2 className="mr-2 h-4 w-4" />
