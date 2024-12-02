@@ -27,32 +27,23 @@ export default function Feed() {
         console.log('Updated posts:', [newPost, ...posts]);
     };
 
-    const handleEditPost = (post: Post) => {
-        console.log('Edit post:', post);
-        //div nya dirubah menjadi form yang bisa diedit oleh user
-        setPosts(posts.map(p => p.id === post.id ? post : p))
-    };
-
-    const handleDeletePost = (postId: string) => {
-        console.log('Delete post:', postId);
-        setPosts(posts.filter(post => post.id !== postId));
-        // menghilangkan tampilan div yang ada di frontend
-        
-    };
+    
 
     return (
-        <FeedForm onSubmit={handleNewPost} />
-        <FeedCard
-            posts={posts}
-            isLoading={isLoading}
-            hasMore={hasMore}
-            onEdit={(post) => console.log('Edit post:', post)}
-            onDelete={(postId) => {
-                console.log('Delete post:', postId);
-                setPosts(posts.filter(post => post.id !== postId));
-            }}
-        />
-        {isLoading && <div>Loading more...</div>}
-        {!hasMore && <div>No more posts</div>}
+        <>
+            <FeedForm onSubmit={handleNewPost} />
+            <FeedCard
+                posts={posts}
+                // isLoading={isLoading}
+                // hasMore={hasMore}
+                // onEdit={
+                //     console.log('Delete post:', post.id)
+                //     handleEditPost(post.id);
+                // }
+                onDelete={handleDeletePost}
+            />
+            {isLoading && <div>Loading more...</div>}
+            {!hasMore && <div>No more posts</div>}
+        </>
     );
 }

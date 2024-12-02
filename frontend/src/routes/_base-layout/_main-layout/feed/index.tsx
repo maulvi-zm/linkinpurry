@@ -93,6 +93,20 @@ export default function Feed() {
         return () => window.removeEventListener('scroll', handleScroll)
     }, [cursor, isLoading, hasMore])
 
+    const handleEditPost = (post: Post) => {
+        console.log('Edit post:', post)
+    };
+
+    // const handleDeletePost = (post: Post) => {
+    //     console.log('Delete post:', post.id)
+    //     setPosts(posts.filter(post => post.id !== postId))
+    // };
+
+    const handleDeletePost = (postId: string) => {
+        console.log('Delete post:', postId);
+        setPosts(posts.filter(post => post.id !== postId));
+    };
+
     return (
         <>
             <FeedForm onSubmit={handleNewPost} />
@@ -100,6 +114,7 @@ export default function Feed() {
                 posts={posts}
                 isLoading={isLoading}
                 hasMore={hasMore}
+                onDelete={handleDeletePost}
             />
             {isLoading && <div>Loading more...</div>}
             {!hasMore && <div>No more posts</div>}

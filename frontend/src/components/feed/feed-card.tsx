@@ -28,6 +28,8 @@ export function FeedCard({
     posts,
     isLoading = false,
     hasMore = true,
+    onEdit,
+    onDelete
 }: FeedCardProps) {
     const getInitials = (name: string) => {
         return name
