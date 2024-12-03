@@ -6,7 +6,11 @@ import { getCookie } from 'hono/cookie';
 
 const defaultHook: Hook<any, any, any, any> = (result, c) => {
     if (!result.success) {
-        return c.json({ errors: result.error.flatten() }, 400);
+        return c.json({
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.flatten()
+        }, 400);
     }
 };
 
@@ -55,12 +59,23 @@ export function createAuthRouter() {
         } & RequestIdVariables;
     }>({ defaultHook });
 
-    // JWT Hono Middleware
     authRouter.use(
         jwt({
             secret: process.env.SECRET_KEY!,
             cookie: 'auth.access-cookie',
         }),
+        async (c, next) => {
+            try {
+                const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
+                c.set('user', payload);
+                await next();
+            } catch (error) {
+                return c.json({
+                    success: false,
+                    message: 'Invalid authentication token'
+                }, 401);
+            }
+        }
     );
 
     // Set user middleware
@@ -72,3 +87,4 @@ export function createAuthRouter() {
 
     return authRouter;
 }
+
