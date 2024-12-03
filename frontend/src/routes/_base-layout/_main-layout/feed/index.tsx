@@ -4,6 +4,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 import { api } from '@/lib/axios' // Assuming you have an API utility
 import { Post } from '@/types/feed.type'
+import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
     beforeLoad: async ({ context }) => {
@@ -26,6 +27,9 @@ export default function Feed() {
     const [cursor, setCursor] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [hasMore, setHasMore] = useState(true)
+    const { user } = useAuth()
+    const [editingPostId, setEditingPostId] = useState<string | null>(null)
+    const [editingContent, setEditingContent] = useState<string>('')
 
     const fetchFeeds = async (resetPosts: boolean = false) => {
         if (!hasMore && !resetPosts) return
@@ -64,7 +68,7 @@ export default function Feed() {
 
     const handleNewPost = async (content: string) => {
         try {
-            const response = await api.post('/feed', { content })
+            const response = await api.post('/feed', { content, creatorId: user?.id})
             if (response.data.success) {
                 // Refetch feeds to get the latest posts
                 fetchFeeds(true)
@@ -90,6 +94,48 @@ export default function Feed() {
         return () => window.removeEventListener('scroll', handleScroll)
     }, [cursor, isLoading, hasMore])
 
+    const handleEditPost = (pos: Post) => {
+        try {
+            if (pos.creatorId === user?.userId) {
+                console.log('Edit post:', pos.id)
+                setEditingPostId(pos.id);
+                setEditingContent(pos.content);
+            } else {
+                throw new Error("You can't edit other user's post");
+            }
+        } catch (error) {
+            console.error('Failed to edit post', error);
+            window.alert(error.message);
+        }
+    }
+
+    const handleSaveEdit = async (postId: string) => {
+        try {
+            const response = await api.put(`/feed/${postId}`, { content: editingContent });
+            if (response.data.success) {
+                setPosts(posts.map(post => post.id === postId ? { ...post, content: editingContent } : post));
+                setEditingPostId(null);
+                setEditingContent('');
+            }
+        } catch (error) {
+            console.error('Failed to save edited post', error);
+        }
+    }
+
+    const handleDeletePost = (pos: Post) => {
+        try {
+            if (pos.creatorId === user?.userId) {
+                console.log('Delete post:', pos.id)
+                setPosts(posts.filter(post => post.id !== pos.id))
+            } else {
+                throw new Error("You can't delete other user's post");
+            }
+        } catch (error) {
+            console.error('Failed to delete post', error);
+            window.alert(error.message);
+        }
+    }
+
     return (
         <>
             <FeedForm onSubmit={handleNewPost} />
@@ -97,6 +143,12 @@ export default function Feed() {
                 posts={posts}
                 isLoading={isLoading}
                 hasMore={hasMore}
+                onEdit={handleEditPost}
+                onDelete={handleDeletePost}
+                editingPostId={editingPostId}
+                editingContent={editingContent}
+                setEditingContent={setEditingContent}
+                handleSaveEdit={handleSaveEdit}
             />
             {isLoading && <div>Loading more...</div>}
             {!hasMore && <div>No more posts</div>}
