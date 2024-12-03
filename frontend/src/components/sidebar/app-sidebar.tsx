@@ -20,7 +20,7 @@ const data = {
     navMain: [
         { title: 'Feeds', icon: Home, href: '/feed', isActive: true },
         { title: 'Users', icon: Users, href: '/user', isActive: false },
-        { title: 'Chats', icon: Mail, href: '/chat', isActive: false },
+        { title: 'Chats', icon: Mail, href: '/chat-list', isActive: false },
     ],
 }
 
