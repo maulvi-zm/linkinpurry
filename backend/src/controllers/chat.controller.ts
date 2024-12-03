@@ -1,14 +1,17 @@
 import { createAuthRouter, createRouter } from '../utils/router';
 import { getMessageHistoryRoute } from '../routes/chat.route';
-import { getMessageHistory } from '../repositories/chat.repo';
+import { getMessageHistory, getChatList } from '../repositories/chat.repo';
 
 export const chatRouter = createAuthRouter();
 
 chatRouter.openapi(getMessageHistoryRoute, async (c) => {
     try {
         const { user_id } = c.req.param();
-        const messages = await getMessageHistory(BigInt(user_id));
+        if (!user_id) {
+            return c.json({ success: false, message: 'User ID is required' }, 400);
+        }
 
+        const messages = await getMessageHistory(BigInt(user_id));
         return c.json({
             success: true,
             message: 'Message history fetched successfully',
@@ -18,7 +21,38 @@ chatRouter.openapi(getMessageHistoryRoute, async (c) => {
         console.error('Message history fetch error:', error);
         return c.json({
             success: false,
-            message: 'Internal server error',
+            message: `Failed to fetch message history: ${error.message}`,
+            body: [],
+        }, 500);
+    }
+});
+
+
+chatRouter.get('/chats', async (c) => {
+    try {
+        const { user } = c.var;
+        if (!user) {
+            return c.json({ success: false, message: 'Unauthorized access' }, 401);
+        }
+
+        const chats = await getChatList(BigInt(user.userId));
+        const formattedChats = chats.map(chat => ({
+            userId: chat.userId,
+            userName: chat.userName,
+            lastMessage: chat.lastMessage,
+            timestamp: chat.timestamp,
+        }));
+
+        return c.json({
+            success: true,
+            message: 'Chat list fetched successfully',
+            body: formattedChats,
+        }, 200);
+    } catch (error) {
+        console.error('Chat list fetch error:', error);
+        return c.json({
+            success: false,
+            message: `Failed to fetch chat list: ${error.message}`,
             body: [],
         }, 500);
     }
