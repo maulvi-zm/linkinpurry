@@ -4,6 +4,7 @@ import { profileRouter, updateProfileRouter } from './user.controller';
 import { connectionRouter, publicConnectionRouter } from './connection.controller';
 import { protectedFeedRouter } from './feed.controller';
 import { pushRouter } from './push.controller';
+import { chatRouter } from './chat.controller';
 
 const unprotectedApiRouter = new OpenAPIHono();
 unprotectedApiRouter.route('/', loginRouter);
@@ -16,6 +17,7 @@ protectedApiRouter.route('/', updateProfileRouter)
 protectedApiRouter.route('/', connectionRouter)
 protectedApiRouter.route('/', protectedFeedRouter)
 protectedApiRouter.route('/', pushRouter);
+protectedApiRouter.route('/', chatRouter);
 
 export const apiRouter = new OpenAPIHono();
 apiRouter.route('/', unprotectedApiRouter);

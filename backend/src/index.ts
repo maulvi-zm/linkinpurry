@@ -1,3 +1,4 @@
+
 import { serve } from '@hono/node-server';
 import { swaggerUI } from '@hono/swagger-ui';
 import { OpenAPIHono } from '@hono/zod-openapi';
@@ -7,6 +8,7 @@ import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { performance } from 'perf_hooks';
 import { apiRouter } from './controllers/api.controller';
 import { serveStatic } from '@hono/node-server/serve-static'
+import setupWebsocket from './websocket/setup';
 
 dotenv.config();
 
@@ -77,8 +79,9 @@ app.use('/uploads/*', serveStatic({
 const port = parseInt(process.env.PORT || '3000', 10);
 console.log(`Server is running on port ${port}`);
 
-serve({
+const httpserver = serve({
     fetch: app.fetch,
     port,
 });
 
+setupWebsocket(httpserver);
