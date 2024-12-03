@@ -21,7 +21,7 @@ import { Route as BaseLayoutMainLayoutUserIndexImport } from './routes/_base-lay
 import { Route as BaseLayoutMainLayoutFeedIndexImport } from './routes/_base-layout/_main-layout/feed/index'
 import { Route as BaseLayoutMainLayoutChatIndexImport } from './routes/_base-layout/_main-layout/chat/index'
 import { Route as BaseLayoutMainLayoutUserIdImport } from './routes/_base-layout/_main-layout/user/$id'
-import { Route as BaseLayoutMainLayoutChatChatListImport } from './routes/_base-layout/_main-layout/chat/chat-list'
+import { Route as BaseLayoutMainLayoutChatIdImport } from './routes/_base-layout/_main-layout/chat/$id'
 import { Route as BaseLayoutMainLayoutUserIdConnectionImport } from './routes/_base-layout/_main-layout/user/$id_.connection'
 
 // Create/Update Routes
@@ -88,12 +88,13 @@ const BaseLayoutMainLayoutUserIdRoute = BaseLayoutMainLayoutUserIdImport.update(
   } as any,
 )
 
-const BaseLayoutMainLayoutChatChatListRoute =
-  BaseLayoutMainLayoutChatChatListImport.update({
-    id: '/chat/chat-list',
-    path: '/chat/chat-list',
+const BaseLayoutMainLayoutChatIdRoute = BaseLayoutMainLayoutChatIdImport.update(
+  {
+    id: '/chat/$id',
+    path: '/chat/$id',
     getParentRoute: () => BaseLayoutMainLayoutRoute,
-  } as any)
+  } as any,
+)
 
 const BaseLayoutMainLayoutUserIdConnectionRoute =
   BaseLayoutMainLayoutUserIdConnectionImport.update({
@@ -148,11 +149,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLayoutRegisterIndexImport
       parentRoute: typeof AuthLayoutImport
     }
-    '/_base-layout/_main-layout/chat/chat-list': {
-      id: '/_base-layout/_main-layout/chat/chat-list'
-      path: '/chat/chat-list'
-      fullPath: '/chat/chat-list'
-      preLoaderRoute: typeof BaseLayoutMainLayoutChatChatListImport
+    '/_base-layout/_main-layout/chat/$id': {
+      id: '/_base-layout/_main-layout/chat/$id'
+      path: '/chat/$id'
+      fullPath: '/chat/$id'
+      preLoaderRoute: typeof BaseLayoutMainLayoutChatIdImport
       parentRoute: typeof BaseLayoutMainLayoutImport
     }
     '/_base-layout/_main-layout/user/$id': {
@@ -210,7 +211,7 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
 )
 
 interface BaseLayoutMainLayoutRouteChildren {
-  BaseLayoutMainLayoutChatChatListRoute: typeof BaseLayoutMainLayoutChatChatListRoute
+  BaseLayoutMainLayoutChatIdRoute: typeof BaseLayoutMainLayoutChatIdRoute
   BaseLayoutMainLayoutUserIdRoute: typeof BaseLayoutMainLayoutUserIdRoute
   BaseLayoutMainLayoutChatIndexRoute: typeof BaseLayoutMainLayoutChatIndexRoute
   BaseLayoutMainLayoutFeedIndexRoute: typeof BaseLayoutMainLayoutFeedIndexRoute
@@ -219,7 +220,7 @@ interface BaseLayoutMainLayoutRouteChildren {
 }
 
 const BaseLayoutMainLayoutRouteChildren: BaseLayoutMainLayoutRouteChildren = {
-  BaseLayoutMainLayoutChatChatListRoute: BaseLayoutMainLayoutChatChatListRoute,
+  BaseLayoutMainLayoutChatIdRoute: BaseLayoutMainLayoutChatIdRoute,
   BaseLayoutMainLayoutUserIdRoute: BaseLayoutMainLayoutUserIdRoute,
   BaseLayoutMainLayoutChatIndexRoute: BaseLayoutMainLayoutChatIndexRoute,
   BaseLayoutMainLayoutFeedIndexRoute: BaseLayoutMainLayoutFeedIndexRoute,
@@ -250,7 +251,7 @@ export interface FileRoutesByFullPath {
   '/': typeof BaseLayoutIndexRoute
   '/login': typeof AuthLayoutLoginIndexRoute
   '/register': typeof AuthLayoutRegisterIndexRoute
-  '/chat/chat-list': typeof BaseLayoutMainLayoutChatChatListRoute
+  '/chat/$id': typeof BaseLayoutMainLayoutChatIdRoute
   '/user/$id': typeof BaseLayoutMainLayoutUserIdRoute
   '/chat': typeof BaseLayoutMainLayoutChatIndexRoute
   '/feed': typeof BaseLayoutMainLayoutFeedIndexRoute
@@ -263,7 +264,7 @@ export interface FileRoutesByTo {
   '/': typeof BaseLayoutIndexRoute
   '/login': typeof AuthLayoutLoginIndexRoute
   '/register': typeof AuthLayoutRegisterIndexRoute
-  '/chat/chat-list': typeof BaseLayoutMainLayoutChatChatListRoute
+  '/chat/$id': typeof BaseLayoutMainLayoutChatIdRoute
   '/user/$id': typeof BaseLayoutMainLayoutUserIdRoute
   '/chat': typeof BaseLayoutMainLayoutChatIndexRoute
   '/feed': typeof BaseLayoutMainLayoutFeedIndexRoute
@@ -279,7 +280,7 @@ export interface FileRoutesById {
   '/_base-layout/': typeof BaseLayoutIndexRoute
   '/_auth-layout/login/': typeof AuthLayoutLoginIndexRoute
   '/_auth-layout/register/': typeof AuthLayoutRegisterIndexRoute
-  '/_base-layout/_main-layout/chat/chat-list': typeof BaseLayoutMainLayoutChatChatListRoute
+  '/_base-layout/_main-layout/chat/$id': typeof BaseLayoutMainLayoutChatIdRoute
   '/_base-layout/_main-layout/user/$id': typeof BaseLayoutMainLayoutUserIdRoute
   '/_base-layout/_main-layout/chat/': typeof BaseLayoutMainLayoutChatIndexRoute
   '/_base-layout/_main-layout/feed/': typeof BaseLayoutMainLayoutFeedIndexRoute
@@ -294,7 +295,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
-    | '/chat/chat-list'
+    | '/chat/$id'
     | '/user/$id'
     | '/chat'
     | '/feed'
@@ -306,7 +307,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
-    | '/chat/chat-list'
+    | '/chat/$id'
     | '/user/$id'
     | '/chat'
     | '/feed'
@@ -320,7 +321,7 @@ export interface FileRouteTypes {
     | '/_base-layout/'
     | '/_auth-layout/login/'
     | '/_auth-layout/register/'
-    | '/_base-layout/_main-layout/chat/chat-list'
+    | '/_base-layout/_main-layout/chat/$id'
     | '/_base-layout/_main-layout/user/$id'
     | '/_base-layout/_main-layout/chat/'
     | '/_base-layout/_main-layout/feed/'
@@ -371,7 +372,7 @@ export const routeTree = rootRoute
       "filePath": "_base-layout/_main-layout.tsx",
       "parent": "/_base-layout",
       "children": [
-        "/_base-layout/_main-layout/chat/chat-list",
+        "/_base-layout/_main-layout/chat/$id",
         "/_base-layout/_main-layout/user/$id",
         "/_base-layout/_main-layout/chat/",
         "/_base-layout/_main-layout/feed/",
@@ -391,8 +392,8 @@ export const routeTree = rootRoute
       "filePath": "_auth-layout/register/index.tsx",
       "parent": "/_auth-layout"
     },
-    "/_base-layout/_main-layout/chat/chat-list": {
-      "filePath": "_base-layout/_main-layout/chat/chat-list.tsx",
+    "/_base-layout/_main-layout/chat/$id": {
+      "filePath": "_base-layout/_main-layout/chat/$id.tsx",
       "parent": "/_base-layout/_main-layout"
     },
     "/_base-layout/_main-layout/user/$id": {

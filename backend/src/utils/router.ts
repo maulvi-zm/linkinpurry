@@ -1,28 +1,12 @@
 import { Hook, OpenAPIHono, z } from '@hono/zod-openapi';
-import { jwt, verify, sign } from 'hono/jwt';
-import type { Context } from 'hono';
+import { jwt, verify } from 'hono/jwt';
 import type { RequestIdVariables } from 'hono/request-id';
 import { JWTPayloadSchema } from '../types/auth.type';
-import { getCookie, setCookie } from 'hono/cookie';
-import { webcrypto } from 'node:crypto';
+import { getCookie } from 'hono/cookie';
 
-// Polyfill crypto for Node.js
-if (!global.crypto) {
-    global.crypto = webcrypto as any;
-}
-
-interface RouterVariables {
-    user?: z.infer<typeof JWTPayloadSchema>;
-}
-
-// Define the default hook with explicit types
-const defaultHook: Hook<any, RouterVariables, RequestIdVariables, Context> = (result, c) => {
+const defaultHook: Hook<any, any, any, any> = (result, c) => {
     if (!result.success) {
-        return c.json({ 
-            success: false,
-            message: 'Validation failed',
-            errors: result.error.flatten() 
-        }, 400);
+        return c.json({ errors: result.error.flatten() }, 400);
     }
 };
 
@@ -32,19 +16,27 @@ const defaultHook: Hook<any, RouterVariables, RequestIdVariables, Context> = (re
  */
 export function createRouter() {
     const router = new OpenAPIHono<{
-        Variables: RouterVariables & RequestIdVariables;
+        Variables: {
+            user?: z.infer<typeof JWTPayloadSchema>;
+        } & RequestIdVariables;
     }>({ defaultHook });
 
-    // Add body parsing middleware
-    router.use('*', async (c, next) => {
+    // Optional JWT middleware
+    router.use(async (c, next) => {
         try {
+            // Check if JWT cookie exists
+            const token = getCookie(c, 'auth.access-cookie');
+
+            if (token) {
+                const payload = await verify(token, process.env.SECRET_KEY!);
+                const user = JWTPayloadSchema.parse(payload);
+                c.set('user', user);
+            }
+
             await next();
-        } catch (error) {
-            console.error('Router error:', error);
-            return c.json({ 
-                success: false,
-                message: 'Internal server error' 
-            }, 500);
+        } catch {
+            // If JWT verification fails, continue without setting user
+            await next();
         }
     });
 
@@ -60,69 +52,23 @@ export function createAuthRouter() {
     const authRouter = new OpenAPIHono<{
         Variables: {
             user: z.infer<typeof JWTPayloadSchema>;
-            jwtPayload: any;
         } & RequestIdVariables;
     }>({ defaultHook });
 
-    // Add error handling middleware
-    authRouter.use('*', async (c, next) => {
-        try {
-            await next();
-        } catch (error) {
-            console.error('Auth router error:', error);
-            if (error instanceof z.ZodError) {
-                return c.json({ 
-                    success: false,
-                    message: 'Validation failed',
-                    errors: error.flatten() 
-                }, 400);
-            }
-            return c.json({ 
-                success: false,
-                message: 'Internal server error' 
-            }, 500);
-        }
-    });
-
-    // JWT middleware - only apply to protected routes
-    authRouter.use('/protected/*', 
+    // JWT Hono Middleware
+    authRouter.use(
         jwt({
             secret: process.env.SECRET_KEY!,
             cookie: 'auth.access-cookie',
         }),
-        async (c, next) => {
-            try {
-                const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
-                c.set('user', payload);
-                await next();
-            } catch (error) {
-                return c.json({ 
-                    success: false,
-                    message: 'Invalid authentication token' 
-                }, 401);
-            }
-        }
     );
 
-    // Helper function to generate JWT token
-    authRouter.use('*', async (c, next) => {
-        c.set('generateToken', async (payload: z.infer<typeof JWTPayloadSchema>) => {
-            const token = await sign(payload, process.env.SECRET_KEY!);
-            setCookie(c, 'auth.access-cookie', token, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'Lax',
-                path: '/',
-            });
-            return token;
-        });
+    // Set user middleware
+    authRouter.use(async (c, next) => {
+        const payload = JWTPayloadSchema.parse(c.var.jwtPayload);
+        c.set('user', payload);
         await next();
     });
 
     return authRouter;
-}
-
-// Export helper type for routes that need token generation
-export interface AuthContext extends Context {
-    generateToken: (payload: z.infer<typeof JWTPayloadSchema>) => Promise<string>;
 }
