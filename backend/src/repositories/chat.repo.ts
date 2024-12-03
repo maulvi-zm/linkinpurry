@@ -27,7 +27,6 @@ export async function getMessageHistory(userId: bigint) {
     }));
 }
 
-
 export async function getChatList(userId: bigint) {
     const chats = await prisma.chat.findMany({
         where: {
@@ -36,21 +35,26 @@ export async function getChatList(userId: bigint) {
                 { to_id: userId },
             ],
         },
-        include: {
-            participants: {
-                where: { id: { not: userId } },
-                select: { id: true, username: true },
-            },
-        },
         orderBy: {
-            lastMessage: { timestamp: 'desc' }, 
+            timestamp: 'desc',
         },
+        distinct: ['from_id', 'to_id'],
     });
 
-    return chats.map(chat => ({
-        userId: chat.participants[0]?.id.toString() || '',
-        userName: chat.participants[0]?.username || 'Unknown User',
-        lastMessage: chat.lastMessage?.message || 'No messages yet',
-        timestamp: chat.lastMessage?.timestamp?.getTime() || Date.now(),
+    const chatList = await Promise.all(chats.map(async (chat) => {
+        const otherUserId = chat.from_id === userId ? chat.to_id : chat.from_id;
+        const otherUser = await prisma.users.findUnique({
+            where: { id: otherUserId },
+            select: { id: true, username: true },
+        });
+
+        return {
+            userId: otherUser?.id.toString() || '',
+            userName: otherUser?.username || 'Unknown User',
+            lastMessage: chat.message,
+            timestamp: chat.timestamp.getTime(),
+        };
     }));
+
+    return chatList;
 }
