@@ -1,5 +1,5 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import { getMessageHistoryRoute } from '../routes/chat.route';
+import { getChatRoute, getMessageHistoryRoute } from '../routes/chat.route';
 import { getMessageHistory, getChatList } from '../repositories/chat.repo';
 
 export const chatRouter = createAuthRouter();
@@ -21,14 +21,14 @@ chatRouter.openapi(getMessageHistoryRoute, async (c) => {
         console.error('Message history fetch error:', error);
         return c.json({
             success: false,
-            message: `Failed to fetch message history: ${error.message}`,
+            message: `Failed to fetch message history: ${(error as Error).message}`,
             body: [],
         }, 500);
     }
 });
 
 
-chatRouter.get('/chats', async (c) => {
+chatRouter.openapi(getChatRoute, async (c) => {
     try {
         const { user } = c.var;
         if (!user) {
@@ -52,7 +52,7 @@ chatRouter.get('/chats', async (c) => {
         console.error('Chat list fetch error:', error);
         return c.json({
             success: false,
-            message: `Failed to fetch chat list: ${error.message}`,
+            message: `Failed to fetch chat list: ${(error as Error).message}`,
             body: [],
         }, 500);
     }
