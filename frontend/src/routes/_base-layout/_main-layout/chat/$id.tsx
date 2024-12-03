@@ -1,32 +1,38 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { io } from 'socket.io-client'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { LucideArrowBigUpDash } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
-import axios from 'axios'
+import { Message, MessageResponse } from '@/types/chat.type'
+import { chatService } from '@/services/chat.service'
 
 const socket = io('http://localhost:3000', {
     transports: ['websocket'],
     auth: {
-        userId: localStorage.getItem('userId') // Ensure user ID is sent for authentication
+        userId: JSON.parse(localStorage.getItem('authState')!).state.user.userId
     }
 })
 
-interface Message {
-    from_id: bigint
-    to_id: bigint
-    message: string
-    timestamp: Date
-}
-
 export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
+    beforeLoad: async ({ context }) => {
+        context.auth.updateAuthStatus()
+        const isAuthenticated = context.auth.isAuthenticated();
+        if (!isAuthenticated) {
+            throw redirect({
+                to: '/login',
+                search: {
+                    redirect: location.href
+                }
+            });
+        }
+    },
     component: Chat,
 })
 
 export default function Chat() {
     const { user } = useAuth()
     const { id } = Route.useParams()
-    const [messages, setMessages] = useState<Message[]>([])
+    const [messages, setMessages] = useState<MessageResponse[]>([])
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(true)
     const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -42,13 +48,8 @@ export default function Chat() {
         // Fetch chat history
         const fetchMessages = async () => {
             try {
-                const response = await axios.get<Message[]>(`/api/messages/${id}`, {
-                    params: {
-                        currentUserId,
-                        recipientUserId
-                    }
-                })
-                setMessages(response.data)
+                const response = await chatService.getMessageHistory(id);
+                setMessages(response)
                 setLoading(false)
                 scrollToBottom()
             } catch (error) {
@@ -59,24 +60,21 @@ export default function Chat() {
 
         fetchMessages()
 
-        socket.on('new_message', (msg: Message) => {
-            if ((msg.from_id === currentUserId && msg.to_id === recipientUserId) ||
-                (msg.from_id === recipientUserId && msg.to_id === currentUserId)) {
-                setMessages((prev) => [...prev, msg])
-                scrollToBottom()
-            }
+        socket.on('new_message', (msg: MessageResponse) => {
+            setMessages((prev) => [...prev, msg])
+            scrollToBottom()
         })
 
         socket.emit('join_chat', {
-            currentUserId,
-            recipientUserId
+            currentUserI: currentUserId.toString(),
+            recipientUserId: recipientUserId.toString()
         })
 
         return () => {
             socket.off('new_message')
             socket.emit('leave_chat', {
-                currentUserId,
-                recipientUserId
+                currentUserId: currentUserId.toString(),
+                recipientUserId: recipientUserId.toString()
             })
         }
     }, [id])
@@ -85,18 +83,21 @@ export default function Chat() {
         e.preventDefault()
         if (input.trim() && currentUserId && recipientUserId) {
             const message: Omit<Message, 'id' | 'timestamp'> = {
-                from_id: currentUserId,
-                to_id: recipientUserId,
+                from_id: currentUserId.toString(),
+                to_id: recipientUserId.toString(),
                 message: input.trim()
             }
 
             socket.emit('send_message', message)
 
-            setMessages((prev) => [...prev, {
-                ...message,
-                timestamp: new Date(),
-                from_user: { name: user?.name || 'You' }
-            }])
+            setMessages((prev) => [
+                ...prev,
+                {
+                    user: currentUserId.toString(), // Add the user property
+                    content: input.trim(), // Add the content property
+                    timestamp: new Date().toISOString() // Add the timestamp property
+                }
+            ])
 
             setInput('')
         }
@@ -110,26 +111,26 @@ export default function Chat() {
                 <div className="h-full p-4 space-y-1">
                     {messages.map((msg, index) => {
                         const isSameUserAsPrevious =
-                            index > 0 && messages[index - 1].from_id === msg.from_id
+                            index > 0 && messages[index - 1].user === msg.user
 
                         return (
                             <div
                                 key={index}
-                                className={`flex flex-col ${msg.from_id === currentUserId ? 'items-end' : 'items-start'
+                                className={`flex flex-col ${msg.user === 'You' ? 'items-end' : 'items-start'
                                     } ${isSameUserAsPrevious ? 'mt-1' : 'mt-4'}`}
                             >
-                                {/* {!isSameUserAsPrevious && ( */}
-                                {/*     <span className="text-sm text-gray-500 mb-1"> */}
-                                {/*         {msg.from_id === currentUserId ? 'You' : msg.from_user?.name} */}
-                                {/*     </span> */}
-                                {/* )} */}
+                                {!isSameUserAsPrevious && (
+                                    <span className="text-sm text-gray-500 mb-1">
+                                        {msg.user === 'You' ? 'You' : msg.user}
+                                    </span>
+                                )}
                                 <div
-                                    className={`inline-block p-2 rounded-2xl text-base ${msg.from_id === currentUserId
+                                    className={`block p-2 rounded-2xl text-base ${msg.user === 'You'
                                         ? 'bg-[#fb6415] text-white'
                                         : 'bg-gray-200 text-gray-800'
                                         }`}
                                 >
-                                    {msg.message}
+                                    {msg.content}
                                 </div>
                                 <span className="text-xs text-gray-400 mt-1">
                                     {new Date(msg.timestamp).toLocaleTimeString()}
