@@ -38,23 +38,26 @@ export const subscribeToPushNotifications = async (vapidPublicKey: string) => {
                 message: 'Notification permission denied'
             };
         }
+
         // Register service worker
         const registration = await navigator.serviceWorker.register('/service-worker.js');
 
+        const ready = await navigator.serviceWorker.ready;
         // Subscribe to push notifications
         const subscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: base64ToUint8Array(vapidPublicKey)
+            applicationServerKey: vapidPublicKey
         });
 
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then((registration) => {
+                console.log('Service Worker registered with scope:', registration.scope);
+            }).catch((error) => {
+                console.error('Service Worker registration failed:', error);
+            });
+        }
         // Send subscription to backend
-        const response = await api.post('/api/push/subscribe', {
-            endpoint: subscription.endpoint,
-            keys: {
-                p256dh: subscription.toJSON().keys!.p256dh,
-                auth: subscription.toJSON().keys!.auth
-            }
-        });
+        const response = await api.post('/push/subscribe', JSON.stringify(subscription));
 
         return response.data;
     } catch (error) {
@@ -68,7 +71,7 @@ export const subscribeToPushNotifications = async (vapidPublicKey: string) => {
 
 export const unsubscribeFromPushNotifications = async (endpoint: string) => {
     try {
-        const response = await api.delete('/api/push/unsubscribe', {
+        const response = await api.delete('/push/unsubscribe', {
             data: { endpoint }
         });
 

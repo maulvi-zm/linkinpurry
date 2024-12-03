@@ -2,6 +2,7 @@ import { FeedRequest, EditFeed } from '../types/feed.type';
 import { createAuthRouter } from '../utils/router';
 import { createFeedRoute, deleteFeedRoute, getFeedsRoute, updateFeedRoute } from '../routes/feed.route';
 import { createFeed, deleteFeed, getFeedById, getFeedsWithCursorPagination, updateFeed } from '../repositories/feed.repo';
+import { sendNewPostNotification } from './push.controller';
 
 export const protectedFeedRouter = createAuthRouter();
 protectedFeedRouter.openapi(createFeedRoute, async (c) => {
@@ -10,6 +11,8 @@ protectedFeedRouter.openapi(createFeedRoute, async (c) => {
         const body = await c.req.json() as FeedRequest;
 
         const feed = await createFeed(BigInt(user.userId), body);
+
+        sendNewPostNotification(BigInt(user.userId), feed.id);
 
         return c.json({
             success: true,

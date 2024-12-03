@@ -4,14 +4,18 @@ import { saveUserSubscription, deleteUserSubscription, getUserSubscriptions } fr
 import webpush from 'web-push';
 import { getAllConnections } from '../repositories/connection.repo';
 
-const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';
-const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';
+const VAPID_PUBLIC_KEY = "BKQFm4_0bhTEXuV1YX6oHQAX9rrRcyBUHzbvBsE8FfXaHqIzgVoxirqugvHveorjIC1JPx2clvaVn5vAOZOJCYs";
+const VAPID_PRIVATE_KEY = "9CHa7F2dUa-0HDnlhvx-gSg_k9ApO-VZw08AjqafPjc";
+
+console.log('VAPID_PUBLIC_KEY', VAPID_PUBLIC_KEY);
+console.log('VAPID_PRIVATE_KEY', VAPID_PRIVATE_KEY);
 
 // Configure web push
 webpush.setVapidDetails(
-    'mailto:maulvizm@gmail.com',
-    VAPID_PUBLIC_KEY,
-    VAPID_PRIVATE_KEY
+    "mailto: <maulvizm@gmail.com>",
+    "BKQFm4_0bhTEXuV1YX6oHQAX9rrRcyBUHzbvBsE8FfXaHqIzgVoxirqugvHveorjIC1JPx2clvaVn5vAOZOJCYs",
+    "9CHa7F2dUa-0HDnlhvx-gSg_k9ApO-VZw08AjqafPjc"
+
 );
 
 export const pushRouter = createAuthRouter();
@@ -65,7 +69,6 @@ pushRouter.openapi(unsubscribeRoute, async (c) => {
     }
 });
 
-// Utility function to send push notifications
 export async function sendPushNotification(
     userId: bigint,
     notification: {
@@ -75,12 +78,23 @@ export async function sendPushNotification(
     }
 ) {
     try {
-        // Get user's push subscriptions
-        const subscriptions = await getUserSubscriptions(userId);
+        // Add more verbose logging
+        console.log('Attempting to send notification to userId:', userId);
 
-        // Send notification to each subscription
+        const subscriptions = await getUserSubscriptions(userId);
+        console.log('Subscriptions found:', subscriptions.length);
+
+        if (subscriptions.length === 0) {
+            console.warn('No subscriptions found for user');
+            return;
+        }
+
+        console.log('Sending push notification to', userId, subscriptions);
+
         const promises = subscriptions.map(async (subscription) => {
             try {
+                console.log('Attempting to send to endpoint:', subscription.endpoint);
+
                 await webpush.sendNotification(
                     {
                         endpoint: subscription.endpoint,
@@ -95,9 +109,19 @@ export async function sendPushNotification(
                         data: notification.data
                     })
                 );
+
+                console.log('Notification sent successfully to', subscription.endpoint);
             } catch (error) {
                 console.error('Failed to send push notification', error);
-                // Optionally remove invalid subscriptions
+
+                if (error instanceof webpush.WebPushError) {
+                    console.error('WebPush Error Details:', {
+                        statusCode: error.statusCode,
+                        body: error.body,
+                        headers: error.headers
+                    });
+                }
+
                 if (error instanceof webpush.WebPushError && error.statusCode === 410) {
                     await deleteUserSubscription(subscription.endpoint);
                 }
@@ -107,9 +131,15 @@ export async function sendPushNotification(
         await Promise.all(promises);
     } catch (error) {
         console.error('Error sending push notifications', error);
+
+        // Log additional details if it's an error object
+        if (error instanceof Error) {
+            console.error('Error Name:', error.name);
+            console.error('Error Message:', error.message);
+            console.error('Error Stack:', error.stack);
+        }
     }
 }
-
 // Example notification sending functions
 export async function sendChatNotification(
     senderId: bigint,
@@ -131,8 +161,9 @@ export async function sendNewPostNotification(
     userId: bigint,
     postId: bigint
 ) {
-    // Fetch user's connections and send notifications
     const connections = await getAllConnections(userId);
+
+    console.log('Connections found:', connections.length);
 
     const notificationPromises = connections.map(connection =>
         sendPushNotification(connection.connection_from[0].from_id, {
