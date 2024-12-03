@@ -10,21 +10,21 @@ export const customJSONStringify = (obj: any): string => {
 };
 
 export async function getMessageHistory(userId: bigint) {
-    const messages = await prisma.messages.findMany({
+    const messages = await prisma.chat.findMany({
         where: {
             OR: [
-                { senderId: userId },
-                { receiverId: userId },
+                { from_id: userId },
+                { to_id: userId },
             ],
         },
         orderBy: {
-            createdAt: 'asc',
+            timestamp: 'asc',
         },
     });
 
     return messages.map(message => ({
-        user: message.senderId === userId ? 'You' : message.receiverId.toString(),
-        content: message.content,
-        timestamp: message.createdAt.toISOString(),
+        user: message.from_id === userId ? 'You' : message.to_id.toString(),
+        content: message.message,
+        timestamp: message.timestamp.toISOString(),
     }));
 }

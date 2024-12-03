@@ -2,7 +2,7 @@ import { createAuthRouter, createRouter } from '../utils/router';
 import { getMessageHistoryRoute } from '../routes/chat.route';
 import { getMessageHistory } from '../repositories/chat.repo';
 
-export const userRouter = createAuthRouter();
+export const chatRouter = createAuthRouter();
 
 chatRouter.openapi(getMessageHistoryRoute, async (c) => {
     try {

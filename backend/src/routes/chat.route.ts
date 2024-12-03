@@ -1,5 +1,4 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { UpdateProfileRequestSchema, UpdateProfileResponseSchema } from "../types/user.type";
 import { authorizationErrorResponse, errorResponse, notFoundResponse } from "../types/response.type";
 
 export const getMessageHistoryRoute = createRoute({
