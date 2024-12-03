@@ -118,11 +118,42 @@ async function main() {
         }))
     });
 
+    // Generate chats between connected users
+    const chats: Array<{
+        from_id: bigint,
+        to_id: bigint,
+        message: string,
+        timestamp: Date
+    }> = [];
+
+    // Select only the connections where both users exist
+    const validConnections = connections.filter(conn =>
+        userIds.includes(conn.fromId) && userIds.includes(conn.toId)
+    );
+
+    // Generate 500 chats between connected users
+    for (let i = 0; i < 5000; i++) {
+        const connection = validConnections[Math.floor(Math.random() * validConnections.length)];
+
+        chats.push({
+            from_id: connection.fromId,
+            to_id: connection.toId,
+            message: faker.lorem.sentence(),
+            timestamp: new Date(Date.now() - Math.floor(Math.random() * 30 * 24 * 60 * 60 * 1000)) // Random timestamp within last 30 days
+        });
+    }
+
+    // Create chats
+    await prisma.chat.createMany({
+        data: chats
+    });
+
     console.log("Advanced seeding completed successfully");
     console.log(`Created ${createdUsers.length} users`);
     console.log(`Created ${feeds.length} feeds`);
     console.log(`Created ${connections.length} connections`);
     console.log(`Created ${connectionRequests.length} connection requests`);
+    console.log(`Created ${chats.length} chats`);
 }
 
 main()
