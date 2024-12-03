@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -15,7 +15,7 @@ export function FeedForm({ onSubmit }: { onSubmit: (content: string) => void }) 
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mb-4">
             <div className="flex space-x-4">
                 <Avatar>
                     <AvatarImage src="/avatars/01.png" alt="@username" />
@@ -34,4 +34,3 @@ export function FeedForm({ onSubmit }: { onSubmit: (content: string) => void }) 
         </form>
     )
 }
-
