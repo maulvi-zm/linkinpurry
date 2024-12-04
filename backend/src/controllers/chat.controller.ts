@@ -1,4 +1,4 @@
-import { createAuthRouter, createRouter } from '../utils/router';
+import { createAuthRouter } from '../utils/router';
 import { getChatRoute, getMessageHistoryRoute } from '../routes/chat.route';
 import { getMessageHistory, getChatList } from '../repositories/chat.repo';
 
@@ -6,12 +6,14 @@ export const chatRouter = createAuthRouter();
 
 chatRouter.openapi(getMessageHistoryRoute, async (c) => {
     try {
+        const currentUser = c.get('user')
         const { user_id } = c.req.param();
+
         if (!user_id) {
             return c.json({ success: false, message: 'User ID is required' }, 400);
         }
 
-        const messages = await getMessageHistory(BigInt(user_id));
+        const messages = await getMessageHistory(BigInt(currentUser.userId), BigInt(user_id));
         return c.json({
             success: true,
             message: 'Message history fetched successfully',

@@ -15,9 +15,12 @@ export const GetMessageHistorySchema = z.object({
     success: z.boolean(),
     message: z.string(),
     body: z.array(z.object({
-        user: z.string(),
-        content: z.string(),
+        user: z.string().nullable(),
+        message: z.string(),
         timestamp: z.string(),
+        from_id: z.string(),
+        to_id: z.string(),
+        id: z.string(),
     })),
 })
 
