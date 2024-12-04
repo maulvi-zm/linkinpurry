@@ -7,8 +7,11 @@ export interface Message {
 
 export interface MessageResponse {
     user: string,
-    content: string,
+    message: string,
     timestamp: string
+    id?: string,
+    from_id: string,
+    to_id: string,
 }
 
 export interface Chat {

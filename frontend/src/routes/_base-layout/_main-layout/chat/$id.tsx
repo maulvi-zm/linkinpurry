@@ -9,7 +9,7 @@ import { chatService } from '@/services/chat.service'
 const socket = io('http://localhost:3000', {
     transports: ['websocket'],
     auth: {
-        userId: JSON.parse(localStorage.getItem('authState')!).state.user.userId
+        userId: JSON.parse(localStorage.getItem('authState')!)?.state.user.userId ?? ''
     }
 })
 
@@ -66,7 +66,7 @@ export default function Chat() {
         })
 
         socket.emit('join_chat', {
-            currentUserI: currentUserId.toString(),
+            currentUserId: currentUserId.toString(),
             recipientUserId: recipientUserId.toString()
         })
 
@@ -93,9 +93,11 @@ export default function Chat() {
             setMessages((prev) => [
                 ...prev,
                 {
-                    user: currentUserId.toString(), // Add the user property
-                    content: input.trim(), // Add the content property
-                    timestamp: new Date().toISOString() // Add the timestamp property
+                    user: 'You',
+                    message: input.trim(),
+                    timestamp: new Date().toISOString(),
+                    to_id: recipientUserId.toString(),
+                    from_id: currentUserId.toString(),
                 }
             ])
 
@@ -130,7 +132,7 @@ export default function Chat() {
                                         : 'bg-gray-200 text-gray-800'
                                         }`}
                                 >
-                                    {msg.content}
+                                    {msg.message}
                                 </div>
                                 <span className="text-xs text-gray-400 mt-1">
                                     {new Date(msg.timestamp).toLocaleTimeString()}
