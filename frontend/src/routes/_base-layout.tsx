@@ -1,6 +1,10 @@
+import ConnectionRecommendation from '@/components/connections/connection-recommendation'
+import ConnectionRequest from '@/components/connections/connection-request'
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import DynamicBreadcrumb from '@/components/sidebar/dynamic-breadcrumb'
 import { ModeToggle } from '@/components/theme-handler/mode-toggle'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import {
     SidebarInset,
@@ -9,9 +13,11 @@ import {
 } from '@/components/ui/sidebar'
 import { ToastAction } from '@/components/ui/toast'
 import { useAuth } from '@/hooks/use-auth'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { usePushNotifications } from '@/hooks/use-push-notification'
 import { toast } from '@/hooks/use-toast'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { Link, Sparkles } from 'lucide-react'
 import { useEffect } from 'react'
 
 export const Route = createFileRoute('/_base-layout')({
@@ -19,6 +25,7 @@ export const Route = createFileRoute('/_base-layout')({
 })
 
 function MainLayout() {
+    const isMobile = useIsMobile()
     const { isAuthenticated } = useAuth()
     const { subscribe, isSubscribed } = usePushNotifications();
 
@@ -52,7 +59,35 @@ function MainLayout() {
                         <Separator orientation="vertical" className="mr-2 h-4" />
                         <DynamicBreadcrumb />
                     </div>
-                    <ModeToggle />
+                    <div className='flex gap-2'>
+                        {isAuthenticated() && isMobile &&
+                            (
+                                <>
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <Button variant="outline" size='icon'>
+                                                <Link className='h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all' />
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent className="sm:max-w-fit p-0">
+                                            <ConnectionRequest />
+                                        </DialogContent>
+                                    </Dialog>
+                                    <Dialog>
+                                        <DialogTrigger asChild>
+                                            <Button variant="outline" size='icon'>
+                                                <Sparkles className='h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all' />
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent className="sm:max-w-fit p-0">
+                                            <ConnectionRecommendation />
+                                        </DialogContent>
+                                    </Dialog>
+                                </>
+                            )
+                        }
+                        <ModeToggle />
+                    </div>
                 </header>
                 <div className="relative p-4 flex flex-row h-[calc(100vh-64px)] w-full gap-8 justify-items-center">
                     <Outlet />

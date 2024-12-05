@@ -66,7 +66,11 @@ export async function getUserProfile(userId: bigint) {
     return await prisma.users.findUnique({
         where: { id: userId },
         include: {
-            feed: true,
+            feed: {
+                orderBy: {
+                    created_at: 'asc',
+                },
+            },
             connection_from: true,
             connection_to: true,
         },

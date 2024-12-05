@@ -22,7 +22,7 @@ export const connectionService = {
 
     createConnectionRequest: async (userId: string): Promise<boolean> => {
         try {
-            const response: ApiResponse<{}> = await api.post(`/connect/${userId}`);
+            const response: ApiResponse<{}> = await api.post(`/connection/${userId}`);
 
             const data = response.data;
             if (!data.success) {
@@ -32,6 +32,21 @@ export const connectionService = {
             return true;
         } catch (error) {
             throw handleApiError(error, 'Create connection request failed');
+        }
+    },
+
+    deleteConnectionRequest: async (userId: string): Promise<boolean> => {
+        try {
+            const response: ApiResponse<{}> = await api.delete(`/connection/${userId}`);
+
+            const data = response.data;
+            if (!data.success) {
+                throw new Error(data.message || 'Connection deletion failed');
+            }
+
+            return true;
+        } catch (error) {
+            throw handleApiError(error, 'Connection deletion failed');
         }
     },
 

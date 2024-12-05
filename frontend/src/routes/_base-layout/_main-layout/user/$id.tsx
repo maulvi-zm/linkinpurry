@@ -14,6 +14,8 @@ export default function ProfilePage() {
     const profileData = Route.useLoaderData()
     const { id } = Route.useParams()
 
+    console.log('profileData', profileData)
+
     if (!isAuthenticated()) {
         return <ProfilePublic profileData={profileData} />
     }

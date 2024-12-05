@@ -32,13 +32,6 @@ export const GetAllConnectionsSchema = z.object({
         skills: z.string().nullable(),
         connection_count: z.number(),
         profile_photo: z.string(),
-        relevant_posts: z.array(z.object({
-            id: z.number(),
-            content: z.string(),
-            author: z.string(),
-            avatar: z.string(),
-            timestamp: z.string(),
-        })),
         is_connected: z.boolean()
     })),
 })

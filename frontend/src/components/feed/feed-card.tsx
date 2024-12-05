@@ -1,4 +1,3 @@
-import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDistanceToNow } from 'date-fns'
@@ -11,15 +10,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-
-interface Post {
-    id: string
-    content: string
-    creatorName: string
-    creatorPhoto?: string
-    createdAt: string
-    creatorId: bigint
-}
+import { Post } from "@/types/feed.type"
+import { useAuth } from "@/hooks/use-auth"
 
 interface FeedCardProps {
     posts: Post[]
@@ -27,16 +19,16 @@ interface FeedCardProps {
     hasMore?: boolean
     onEdit?: (post: Post) => void;
     onDelete?: (post: Post) => void;
-    editingPostId: string | null;
-    editingContent: string;
-    setEditingContent: (content: string) => void;
-    handleSaveEdit: (postId: string) => void;
+    editingPostId?: string | null;
+    editingContent?: string;
+    setEditingContent?: (content: string) => void;
+    handleSaveEdit?: (postId: string) => void;
 }
 
 export function FeedCard({
     posts,
     isLoading = false,
-    hasMore = true,
+    hasMore = false,
     onEdit,
     onDelete,
     editingPostId,
@@ -44,6 +36,7 @@ export function FeedCard({
     setEditingContent,
     handleSaveEdit
 }: FeedCardProps) {
+    const { user } = useAuth()
     const getInitials = (name: string) => {
         return name
             .split(' ')
@@ -62,8 +55,8 @@ export function FeedCard({
 
     return (
         <div className="space-y-4">
-            {posts.map((post) => (
-                <Card key={post.id} className="w-full">
+            {posts.map((post, idx) => (
+                <Card key={idx} className="w-full">
                     <CardContent className="p-4">
                         <div className="flex items-start space-x-4">
                             <Avatar className="h-10 w-10">
@@ -77,37 +70,41 @@ export function FeedCard({
                             </Avatar>
                             <div className="flex-1">
                                 <div className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-2">
-                                        <span className="font-semibold">
-                                            {post.creatorName}
-                                        </span>
-                                        <span className="text-gray-500 text-sm">
-                                            · {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
-                                        </span>
-                                    </div>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger className="focus:outline-none">
-                                            <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent>
-                                                <DropdownMenuItem
-                                                    onSelect={() => onEdit(post)}
-                                                    className="cursor-pointer"
-                                                >
-                                                    <Edit className="mr-2 h-4 w-4" />
-                                                    Edit
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    onSelect={() => onDelete(post)}
-                                                    className="cursor-pointer text-red-500"
-                                                >
-                                                    <Trash2 className="mr-2 h-4 w-4" />
-                                                    Delete
-                                                </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    {onEdit && onDelete && post.creatorId === user?.userId && (
+                                        <>
+                                            <div className="flex items-center space-x-2">
+                                                <span className="font-semibold">
+                                                    {post.creatorName}
+                                                </span>
+                                                <span className="text-gray-500 text-sm">
+                                                    · {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
+                                                </span>
+                                            </div>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger className="focus:outline-none">
+                                                    <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent>
+                                                    <DropdownMenuItem
+                                                        onSelect={() => onEdit(post)}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        <Edit className="mr-2 h-4 w-4" />
+                                                        Edit
+                                                    </DropdownMenuItem>
+                                                    <DropdownMenuItem
+                                                        onSelect={() => onDelete(post)}
+                                                        className="cursor-pointer text-red-500"
+                                                    >
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </>
+                                    )}
                                 </div>
-                                {editingPostId === post.id ? (
+                                {editingPostId === post.id && handleSaveEdit && setEditingContent ? (
                                     <div className="mt-2 space-y-4">
                                         <Textarea
                                             value={editingContent}

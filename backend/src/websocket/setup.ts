@@ -30,21 +30,17 @@ export default function setupWebsocket(httpServer: ServerType) {
 
     io.on('connection', async (socket) => {
         const currentUserId = BigInt(socket.handshake.auth.userId);
-        console.log(`User ${currentUserId} connected`);
 
         socket.join(`user_${currentUserId}`);
-        console.log(`User ${currentUserId} joined room user_${currentUserId}`);
 
         socket.on('join_chat', ({ currentUserId, recipientUserId }) => {
             const chatRoom = getChatRoomId(currentUserId, recipientUserId);
             socket.join(chatRoom);
-            console.log(`User ${currentUserId} joined chat room ${chatRoom}`);
         });
 
         socket.on('leave_chat', ({ currentUserId, recipientUserId }) => {
             const chatRoom = getChatRoomId(currentUserId, recipientUserId);
             socket.leave(chatRoom);
-            console.log(`User ${currentUserId} left chat room ${chatRoom}`);
         });
 
         socket.on('send_message', async (msg: MessagePayload) => {
@@ -75,7 +71,6 @@ export default function setupWebsocket(httpServer: ServerType) {
 
                 const chatRoom = getChatRoomId(BigInt(msg.from_id), BigInt(msg.to_id));
                 socket.to(chatRoom).emit('new_message', serializedMessage);
-                console.log(`Message from ${msg.from_id} to ${msg.to_id} saved and emitted to room ${chatRoom}`);
             } catch (error) {
                 console.error('Error saving message:', error);
             }

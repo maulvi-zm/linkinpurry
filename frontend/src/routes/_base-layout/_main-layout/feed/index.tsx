@@ -2,7 +2,7 @@ import { FeedCard } from '@/components/feed/feed-card'
 import { FeedForm } from '@/components/feed/feed-form'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
-import { api } from '@/lib/axios' // Assuming you have an API utility
+import { api } from '@/lib/axios'
 import { Post } from '@/types/feed.type'
 import { useAuth } from '@/hooks/use-auth'
 
@@ -63,14 +63,29 @@ export default function Feed() {
     }
 
     useEffect(() => {
-        fetchFeeds(true) // Initial fetch
+        fetchFeeds(true)
     }, [])
+
+    const handleScroll = () => {
+        const { scrollTop, clientHeight, scrollHeight } = document.documentElement;
+
+        const nearBottom = scrollHeight - scrollTop - clientHeight;
+
+        if (nearBottom <= 0 && !isLoading && hasMore) {
+            fetchFeeds()
+        }
+    }
+
+    useEffect(() => {
+        window.addEventListener('scroll', handleScroll)
+
+        return () => window.removeEventListener('scroll', handleScroll)
+    }, [cursor, isLoading, hasMore])
 
     const handleNewPost = async (content: string) => {
         try {
-            const response = await api.post('/feed', { content, creatorId: user?.id})
+            const response = await api.post('/feed', { content, creatorId: user?.userId })
             if (response.data.success) {
-                // Refetch feeds to get the latest posts
                 fetchFeeds(true)
             }
         } catch (error) {
@@ -78,34 +93,18 @@ export default function Feed() {
         }
     }
 
-    const handleScroll = () => {
-        if (
-            window.innerHeight + document.documentElement.scrollTop
-            >= document.documentElement.offsetHeight - 100 &&
-            !isLoading &&
-            hasMore
-        ) {
-            fetchFeeds()
-        }
-    }
-
-    useEffect(() => {
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [cursor, isLoading, hasMore])
-
-    const handleEditPost = (pos: Post) => {
+    const handleEditPost = (post: Post) => {
         try {
-            if (pos.creatorId === user?.userId) {
-                console.log('Edit post:', pos.id)
-                setEditingPostId(pos.id);
-                setEditingContent(pos.content);
+            if (post.creatorId === user?.userId) {
+                console.log('Edit post:', post.id)
+                setEditingPostId(post.id);
+                setEditingContent(post.content);
             } else {
                 throw new Error("You can't edit other user's post");
             }
         } catch (error) {
             console.error('Failed to edit post', error);
-            window.alert(error.message);
+            window.alert((error as Error).message);
         }
     }
 
@@ -122,17 +121,18 @@ export default function Feed() {
         }
     }
 
-    const handleDeletePost = (pos: Post) => {
+    const handleDeletePost = async (pos: Post) => {
         try {
             if (pos.creatorId === user?.userId) {
-                console.log('Delete post:', pos.id)
-                setPosts(posts.filter(post => post.id !== pos.id))
+                const response = await api.delete(`/feed/${pos.id}`);
+                if (response.data.success)
+                    setPosts(posts.filter(post => post.id !== pos.id))
             } else {
                 throw new Error("You can't delete other user's post");
             }
         } catch (error) {
             console.error('Failed to delete post', error);
-            window.alert(error.message);
+            window.alert((error as Error).message);
         }
     }
 
@@ -151,7 +151,6 @@ export default function Feed() {
                 handleSaveEdit={handleSaveEdit}
             />
             {isLoading && <div>Loading more...</div>}
-            {!hasMore && <div>No more posts</div>}
         </>
     )
 }
