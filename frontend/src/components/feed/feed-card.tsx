@@ -53,8 +53,8 @@ export function FeedCard({
 
     return (
         <div className="space-y-4">
-            {posts.map((post) => (
-                <Card key={post.id} className="w-full">
+            {posts.map((post, idx) => (
+                <Card key={idx} className="w-full">
                     <CardContent className="p-4">
                         <div className="flex items-start space-x-4">
                             <Avatar className="h-10 w-10">
