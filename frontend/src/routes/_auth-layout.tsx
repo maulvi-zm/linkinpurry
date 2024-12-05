@@ -9,23 +9,7 @@ export const Route = createFileRoute('/_auth-layout')({
 function AuthLayout() {
     return (
         <>
-            <div className="md:hidden">
-                <img
-                    src="/examples/authentication-light.png"
-                    width={1280}
-                    height={843}
-                    alt="Authentication"
-                    className="block dark:hidden"
-                />
-                <img
-                    src="/examples/authentication-dark.png"
-                    width={1280}
-                    height={843}
-                    alt="Authentication"
-                    className="hidden dark:block"
-                />
-            </div>
-            <div className="container relative hidden h-[800px] flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
+            <div className="container relative h-[800px] flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
                 <div className="relative hidden h-full flex-col justify-between bg-muted p-10 text-white dark:border-r lg:flex">
                     <div className="absolute inset-0 bg-zinc-900" />
                     <div className="relative z-20 flex items-center text-lg font-medium">
@@ -64,7 +48,7 @@ function AuthLayout() {
                     </div>
                 </div>
                 <div className="lg:p-8 relative h-full w-full flex justify-center items-center">
-                    <Link to="/" className="absolute top-8 right-16 dark:text-white text-black underline z-20">
+                    <Link to="/" className="absolute top-4 lg:top-8 right-16 dark:text-white text-black underline z-20">
                         Skip
                     </Link>
                     {/* <div className="flex w-full px-4 h-[calc(100vh-64px)] flex-col justify-center space-y-6 sm:w-[350px]"> */}

@@ -60,9 +60,7 @@ function LoginForm() {
 
             navigate({ to: '/' });
         } catch (error) {
-            console.error('Login error:', error); // Debug log
 
-            // More specific error message based on the error
             const errorMessage = error instanceof Error
                 ? error.message
                 : "There was a problem with your request.";
@@ -138,7 +136,7 @@ function LoginForm() {
                     </Button>
                 </Link>
             </div>
-            <p className="px-8 text-center text-sm text-muted-foreground">
+            <p className="px-8 text-center text-sm text-muted-foreground mt-2">
                 By clicking Log In, you agree to our{' '}
                 <Link
                     to="/terms"
