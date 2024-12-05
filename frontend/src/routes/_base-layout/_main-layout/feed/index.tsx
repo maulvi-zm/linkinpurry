@@ -2,7 +2,7 @@ import { FeedCard } from '@/components/feed/feed-card'
 import { FeedForm } from '@/components/feed/feed-form'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
-import { api } from '@/lib/axios' // Assuming you have an API utility
+import { api } from '@/lib/axios'
 import { Post } from '@/types/feed.type'
 import { useAuth } from '@/hooks/use-auth'
 
@@ -63,36 +63,35 @@ export default function Feed() {
     }
 
     useEffect(() => {
-        fetchFeeds(true) // Initial fetch
+        fetchFeeds(true)
     }, [])
 
-    const handleNewPost = async (content: string) => {
-        try {
-            const response = await api.post('/feed', { content, creatorId: user?.userId })
-            if (response.data.success) {
-                // Refetch feeds to get the latest posts
-                fetchFeeds(true)
-            }
-        } catch (error) {
-            console.error('Failed to create post', error)
-        }
-    }
-
     const handleScroll = () => {
-        if (
-            window.innerHeight + document.documentElement.scrollTop
-            >= document.documentElement.offsetHeight - 100 &&
-            !isLoading &&
-            hasMore
-        ) {
+        const { scrollTop, clientHeight, scrollHeight } = document.documentElement;
+
+        const nearBottom = scrollHeight - scrollTop - clientHeight;
+
+        if (nearBottom <= 0 && !isLoading && hasMore) {
             fetchFeeds()
         }
     }
 
     useEffect(() => {
         window.addEventListener('scroll', handleScroll)
+
         return () => window.removeEventListener('scroll', handleScroll)
     }, [cursor, isLoading, hasMore])
+
+    const handleNewPost = async (content: string) => {
+        try {
+            const response = await api.post('/feed', { content, creatorId: user?.userId })
+            if (response.data.success) {
+                fetchFeeds(true)
+            }
+        } catch (error) {
+            console.error('Failed to create post', error)
+        }
+    }
 
     const handleEditPost = (post: Post) => {
         try {
@@ -151,7 +150,6 @@ export default function Feed() {
                 handleSaveEdit={handleSaveEdit}
             />
             {isLoading && <div>Loading more...</div>}
-            {!hasMore && <div>No more posts</div>}
         </>
     )
 }
