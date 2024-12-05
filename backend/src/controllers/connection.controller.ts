@@ -1,5 +1,5 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute } from '../routes/connection.route';
+import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute , getRecommendationsRoute } from '../routes/connection.route';
 import * as ConnectionRepo from '../repositories/connection.repo';
 import { isConnected } from '../repositories/connection.repo';
 
@@ -157,6 +157,33 @@ publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
         }, 200);
     } catch (error) {
         console.error('Get all connections error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: [],
+        }, 500);
+    }
+});
+
+connectionRouter.openapi(getRecommendationsRoute, async (c) => {
+    try {
+        const { user_id } = c.req.param();
+
+        const recommendations = await ConnectionRepo.getRecommendations(BigInt(user_id));
+
+        return c.json({
+            success: true,
+            message: 'Recommendations fetched successfully',
+            body: recommendations.map(user => ({
+                id: user.id.toString(),
+                email: user.email,
+                name: user.full_name,
+                username: user.username,
+                createdAt: user.created_at.toISOString(),
+            })),
+        }, 200);
+    } catch (error) {
+        console.error('Recommendations fetch error:', error);
         return c.json({
             success: false,
             message: 'Internal server error',
