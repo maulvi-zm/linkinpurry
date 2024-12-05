@@ -1,4 +1,3 @@
-import { ConnectionActionButtons } from '@/components/connections/connection-action-button'
 import ConnectionRecommendation from '@/components/connections/connection-recommendation'
 import ConnectionRequest from '@/components/connections/connection-request'
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
@@ -14,6 +13,7 @@ import {
 } from '@/components/ui/sidebar'
 import { ToastAction } from '@/components/ui/toast'
 import { useAuth } from '@/hooks/use-auth'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { usePushNotifications } from '@/hooks/use-push-notification'
 import { toast } from '@/hooks/use-toast'
 import { createFileRoute, Outlet } from '@tanstack/react-router'
@@ -25,6 +25,7 @@ export const Route = createFileRoute('/_base-layout')({
 })
 
 function MainLayout() {
+    const isMobile = useIsMobile()
     const { isAuthenticated } = useAuth()
     const { subscribe, isSubscribed } = usePushNotifications();
 
@@ -59,7 +60,7 @@ function MainLayout() {
                         <DynamicBreadcrumb />
                     </div>
                     <div className='flex gap-2'>
-                        {isAuthenticated() &&
+                        {isAuthenticated() && isMobile &&
                             (
                                 <>
                                     <Dialog>
