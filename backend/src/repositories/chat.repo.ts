@@ -61,7 +61,7 @@ export async function getChatList(userId: bigint) {
                 { to_id: userId, from_id: { in: connectedUserIds } }
             ]
         },
-        orderBy: { timestamp: 'desc' }
+        orderBy: { timestamp: 'asc' }
     });
 
     const latestChatMap = new Map(
