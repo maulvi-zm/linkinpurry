@@ -1,4 +1,3 @@
-import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDistanceToNow } from 'date-fns'
@@ -11,22 +10,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-
-interface Post {
-    id: string
-    content: string
-    creatorName: string
-    creatorPhoto?: string
-    createdAt: string
-    creatorId: bigint
-}
+import { Post } from "@/types/feed.type"
 
 interface FeedCardProps {
     posts: Post[]
     isLoading?: boolean
     hasMore?: boolean
-    onEdit?: (post: Post) => void;
-    onDelete?: (post: Post) => void;
+    onEdit: (post: Post) => void;
+    onDelete: (post: Post) => void;
     editingPostId: string | null;
     editingContent: string;
     setEditingContent: (content: string) => void;
@@ -36,7 +27,7 @@ interface FeedCardProps {
 export function FeedCard({
     posts,
     isLoading = false,
-    hasMore = true,
+    hasMore = false,
     onEdit,
     onDelete,
     editingPostId,
@@ -90,20 +81,20 @@ export function FeedCard({
                                             <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent>
-                                                <DropdownMenuItem
-                                                    onSelect={() => onEdit(post)}
-                                                    className="cursor-pointer"
-                                                >
-                                                    <Edit className="mr-2 h-4 w-4" />
-                                                    Edit
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    onSelect={() => onDelete(post)}
-                                                    className="cursor-pointer text-red-500"
-                                                >
-                                                    <Trash2 className="mr-2 h-4 w-4" />
-                                                    Delete
-                                                </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                onSelect={() => onEdit(post)}
+                                                className="cursor-pointer"
+                                            >
+                                                <Edit className="mr-2 h-4 w-4" />
+                                                Edit
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                onSelect={() => onDelete(post)}
+                                                className="cursor-pointer text-red-500"
+                                            >
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                Delete
+                                            </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </div>

@@ -68,7 +68,7 @@ export default function Feed() {
 
     const handleNewPost = async (content: string) => {
         try {
-            const response = await api.post('/feed', { content, creatorId: user?.id})
+            const response = await api.post('/feed', { content, creatorId: user?.userId })
             if (response.data.success) {
                 // Refetch feeds to get the latest posts
                 fetchFeeds(true)
@@ -94,18 +94,18 @@ export default function Feed() {
         return () => window.removeEventListener('scroll', handleScroll)
     }, [cursor, isLoading, hasMore])
 
-    const handleEditPost = (pos: Post) => {
+    const handleEditPost = (post: Post) => {
         try {
-            if (pos.creatorId === user?.userId) {
-                console.log('Edit post:', pos.id)
-                setEditingPostId(pos.id);
-                setEditingContent(pos.content);
+            if (post.creatorId === user?.userId) {
+                console.log('Edit post:', post.id)
+                setEditingPostId(post.id);
+                setEditingContent(post.content);
             } else {
                 throw new Error("You can't edit other user's post");
             }
         } catch (error) {
             console.error('Failed to edit post', error);
-            window.alert(error.message);
+            window.alert((error as Error).message);
         }
     }
 
@@ -132,7 +132,7 @@ export default function Feed() {
             }
         } catch (error) {
             console.error('Failed to delete post', error);
-            window.alert(error.message);
+            window.alert((error as Error).message);
         }
     }
 
