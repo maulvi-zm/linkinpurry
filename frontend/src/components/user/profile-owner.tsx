@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
-import { UserPlus } from 'lucide-react'
 import { Badge } from "@/components/ui/badge"
 import { ProfileEditNamePhoto } from "./edit/profile-edit"
 import { WorkHistoryEdit } from "./edit/work-history"
@@ -148,18 +146,6 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                                 </div>
 
                             </div>
-                            {(isAuthenticated() && id !== activeId && !profile.is_connected) && (
-                                <TooltipProvider delayDuration={0}>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <UserPlus className="h-full cursor-pointer" size={32} />
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            Connect
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            )}
                         </div>
                         {(isAuthenticated() && id === activeId) && (
                             <ProfileEditNamePhoto
@@ -190,7 +176,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle>Skills</CardTitle>
+                            <CardTitle className="font-bold text-xl">Skills</CardTitle>
 
                             {(isAuthenticated() && id === activeId) && (
                                 <SkillAdd onAdd={handleAddSkill} value={profile.skills} />
@@ -209,7 +195,8 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                     </Card>
                 </div>
             </div>
-            <div>
+            <div className="mt-8 space-y-4">
+                <p className='text-lg font-semibold'>Posts</p>
                 <FeedCard
                     posts={posts}
                     onEdit={handleEditPost}
