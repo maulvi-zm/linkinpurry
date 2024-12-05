@@ -121,11 +121,12 @@ export default function Feed() {
         }
     }
 
-    const handleDeletePost = (pos: Post) => {
+    const handleDeletePost = async (pos: Post) => {
         try {
             if (pos.creatorId === user?.userId) {
-                console.log('Delete post:', pos.id)
-                setPosts(posts.filter(post => post.id !== pos.id))
+                const response = await api.delete(`/feed/${pos.id}`);
+                if (response.data.success)
+                    setPosts(posts.filter(post => post.id !== pos.id))
             } else {
                 throw new Error("You can't delete other user's post");
             }

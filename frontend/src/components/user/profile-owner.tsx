@@ -54,11 +54,12 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
         }
     }
 
-    const handleDeletePost = (pos: Post) => {
+    const handleDeletePost = async (pos: Post) => {
         try {
             if (pos.creatorId === user?.userId) {
-                console.log('Delete post:', pos.id)
-                setPosts(posts.filter(post => post.id !== pos.id))
+                const response = await api.delete(`/feed/${pos.id}`);
+                if (response.data.success)
+                    setPosts(posts.filter(post => post.id !== pos.id))
             } else {
                 throw new Error("You can't delete other user's post");
             }
@@ -67,6 +68,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
             window.alert((error as Error).message);
         }
     }
+
     const handleNamePhotoChange = async (name: string, photo: File) => {
         try {
             const result = await userService.updateProfileGeneral(id, photo, name)
