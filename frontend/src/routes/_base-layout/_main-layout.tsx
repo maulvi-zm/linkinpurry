@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import ConnectionRecommendation from '@/components/connections/connection-recommendation'
 import ConnectionRequest from '@/components/connections/connection-request'
 
@@ -11,15 +10,16 @@ function RouteComponent() {
     return (
         <>
             <div className="w-full md:col-span-2 md:basis-2/3">
-                <ScrollArea className="h-full no-scrollbar">
-                    <Outlet />
-                    <ScrollBar className="hidden no-scrollbar" />
-                </ScrollArea>
+                <Outlet />
             </div>
-            <div className="hidden md:flex flex-col h-full gap-8 basis-1/3">
-                <ConnectionRecommendation />
-                <ConnectionRequest />
+            <div className="h-full hidden md:block basis-1/3 overflow-y-auto z-10">
+                <div className="flex flex-col gap-8">
+                    <ConnectionRecommendation />
+                    <ConnectionRequest />
+                </div>
             </div>
         </>
     )
 }
+
+export default RouteComponent
