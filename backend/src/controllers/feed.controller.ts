@@ -62,9 +62,7 @@ protectedFeedRouter.openapi(deleteFeedRoute, async (c) => {
     try {
         const user = c.get('user');
         const feedId = BigInt(c.req.param('id'));
-        const body = await c.req.json() as EditFeed;
 
-        // Check if feed exists and belongs to the user
         const existingFeed = await getFeedById(feedId);
         if (!existingFeed || existingFeed.user_id !== BigInt(user.userId)) {
             return c.json({
@@ -100,7 +98,6 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
             limit
         );
 
-        // Transform feeds to match the response schema
         const transformedFeeds = feeds.map(feed => ({
             id: feed.id.toString(),
             content: feed.content,
