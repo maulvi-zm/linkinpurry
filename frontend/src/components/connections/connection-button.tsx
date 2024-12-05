@@ -4,12 +4,14 @@ import { UserPlus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { useToast } from '@/hooks/use-toast'
 import { connectionService } from '@/services/connection.service'
+import { useAuth } from '@/hooks/use-auth'
 
 interface ConnectionButtonProps {
     userId: number
 }
 
 export function ConnectionButton({ userId }: ConnectionButtonProps) {
+    const { user } = useAuth()
     const { toast } = useToast()
     const [isPending, setIsPending] = useState(false)
 
@@ -35,6 +37,10 @@ export function ConnectionButton({ userId }: ConnectionButtonProps) {
         } finally {
             setIsPending(false)
         }
+    }
+
+    if (user!.userId === userId.toString()) {
+        return null
     }
 
     return (
