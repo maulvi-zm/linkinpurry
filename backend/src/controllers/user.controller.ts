@@ -90,6 +90,8 @@ profileRouter.openapi(getProfileRoute, async (c) => {
             createdAt: feed.created_at,
         }));
 
+        console.log(requester_id, user_id)
+
         const is_connected = requester_id ? (await isConnected(userProfile.id, requester_id)) : false;
 
         if (user && is_connected) {
@@ -104,8 +106,23 @@ profileRouter.openapi(getProfileRoute, async (c) => {
                     connection_count: connectionCount,
                     profile_photo: userProfile.profile_photo_path,
                     relevant_posts: relevantPosts,
-                    is_connected: false,
+                    is_connected: true
                 },
+            }, 200);
+        }
+        else if (user) {
+            return c.json({
+                success: true,
+                message: 'Profile fetched successfully',
+                body: {
+                    username: userProfile.username,
+                    name: userProfile.full_name,
+                    work_history: userProfile.work_history,
+                    skills: userProfile.skills,
+                    connection_count: connectionCount,
+                    profile_photo: userProfile.profile_photo_path,
+                    is_connected: false
+                }
             }, 200);
         } else {
             return c.json({

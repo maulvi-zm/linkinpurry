@@ -17,6 +17,7 @@ export const isConnected = async (userId1: string | number | bigint, userId2: st
             ]
         }
     });
+
     return !!connection;
 };
 
@@ -88,8 +89,8 @@ export const requestConnection = async (from_id: bigint, to_id: bigint) => {
     const existingRequestToIdFromId = await prisma.connection_request.findUnique({
         where: {
             from_id_to_id: {
-                from_id,
-                to_id,
+                to_id: from_id,
+                from_id: to_id,
             },
         },
     });
@@ -107,11 +108,19 @@ export const requestConnection = async (from_id: bigint, to_id: bigint) => {
             },
         });
 
+        await prisma.connection.create({
+            data: {
+                from_id: to_id,
+                to_id: from_id,
+                created_at: new Date(),
+            },
+        });
+
         await prisma.connection_request.delete({
             where: {
                 from_id_to_id: {
-                    from_id,
-                    to_id,
+                    from_id: to_id,
+                    to_id: from_id,
                 },
             },
         });
@@ -128,6 +137,42 @@ export const requestConnection = async (from_id: bigint, to_id: bigint) => {
     });
 
     return 'sent';
+};
+
+export const deleteConnection = async (from_id: bigint, to_id: bigint) => {
+    const existingConnection = await prisma.connection.findUnique({
+        where: {
+            from_id_to_id: {
+                from_id,
+                to_id,
+            },
+        },
+    });
+
+    if (!existingConnection) {
+        return 'not_found';
+    }
+
+    await prisma.connection.delete({
+        where: {
+            from_id_to_id: {
+                from_id,
+                to_id,
+            },
+        },
+    });
+
+
+    await prisma.connection.delete({
+        where: {
+            from_id_to_id: {
+                from_id: to_id,
+                to_id: from_id,
+            },
+        },
+    });
+
+    return 'deleted';
 };
 
 export const getAllConnections = async (user_id: bigint) => {

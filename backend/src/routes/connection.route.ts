@@ -59,7 +59,7 @@ export const requestConnectionRoute = createRoute({
     operationId: 'requestConnection',
     tags: ['connection'],
     method: 'post',
-    path: '/connect/{user_id}',
+    path: '/connection/{user_id}',
     request: {
         params: z.object({
             user_id: z.string(),
@@ -73,6 +73,32 @@ export const requestConnectionRoute = createRoute({
                 },
             },
             description: 'Connection request sent successfully',
+        },
+        400: errorResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
+
+
+export const deleteConnectionRoute = createRoute({
+    operationId: 'requestConnection',
+    tags: ['connection'],
+    method: 'delete',
+    path: '/connection/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: RequestConnectionResponseSchema,
+                },
+            },
+            description: 'Connection deleted successfully',
         },
         400: errorResponse,
         401: authorizationErrorResponse,

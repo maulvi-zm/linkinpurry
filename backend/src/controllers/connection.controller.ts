@@ -1,5 +1,5 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute } from '../routes/connection.route';
+import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute, deleteConnectionRoute } from '../routes/connection.route';
 import * as ConnectionRepo from '../repositories/connection.repo';
 import { isConnected } from '../repositories/connection.repo';
 
@@ -121,6 +121,47 @@ connectionRouter.openapi(requestConnectionRoute, async (c) => {
         }, 500);
     }
 });
+
+
+connectionRouter.openapi(deleteConnectionRoute, async (c) => {
+    try {
+        const { user_id } = c.req.param();
+        const requester = c.get('user');
+        const from_id = BigInt(requester.userId);
+        const to_id = BigInt(user_id);
+
+        const result = await ConnectionRepo.deleteConnection(from_id, to_id);
+
+        switch (result) {
+            case 'not_found':
+                return c.json({
+                    success: false,
+                    message: 'Connection is not exists',
+                    body: {},
+                }, 400);
+            case 'deleted':
+                return c.json({
+                    success: true,
+                    message: 'Connection request accepted',
+                    body: {},
+                }, 200);
+            default:
+                return c.json({
+                    success: false,
+                    message: 'Internal server error',
+                    body: {},
+                }, 500);
+        }
+    } catch (error) {
+        console.error('Request connection error:', error);
+        return c.json({
+            success: false,
+            message: 'Internal server error',
+            body: {},
+        }, 500);
+    }
+});
+
 
 publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
     try {
