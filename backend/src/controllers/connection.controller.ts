@@ -1,6 +1,5 @@
 import { createAuthRouter, createRouter } from '../utils/router';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute , getRecommendationsRoute } from '../routes/connection.route';
-import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute, deleteConnectionRoute } from '../routes/connection.route';
+import { getConnectionRequestsRoute, handleConnectionRequestRoute, requestConnectionRoute, getAllConnectionsRoute, getRecommendationsRoute, deleteConnectionRoute } from '../routes/connection.route';
 import * as ConnectionRepo from '../repositories/connection.repo';
 import { isConnected } from '../repositories/connection.repo';
 
