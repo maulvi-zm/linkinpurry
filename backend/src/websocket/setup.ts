@@ -1,6 +1,7 @@
 import { ServerType } from '@hono/node-server';
 import { Server } from 'socket.io';
 import { PrismaClient } from '@prisma/client';
+import { sendChatNotification } from '../controllers/push.controller';
 
 const prisma = new PrismaClient();
 
@@ -69,6 +70,8 @@ export default function setupWebsocket(httpServer: ServerType) {
                     from_id: savedMessage.from_id.toString(),
                     to_id: savedMessage.to_id.toString()
                 };
+
+                sendChatNotification(BigInt(msg.from_id), BigInt(msg.to_id), msg.message);
 
                 const chatRoom = getChatRoomId(BigInt(msg.from_id), BigInt(msg.to_id));
                 socket.to(chatRoom).emit('new_message', serializedMessage);
