@@ -4,6 +4,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { GetProfileResponse } from '@/types/user.type'
 import { connectionService } from '@/services/connection.service'
 import { ConnectionButton } from '@/components/connections/connection-button'
+import { DeleteConnectionButton } from '@/components/connections/delete-connection-button'
 
 export const Route = createFileRoute(
     '/_base-layout/_main-layout/user/$id_/connection',
@@ -27,6 +28,9 @@ function ConnectionListPage() {
                         <UserCard key={user.id} user={user}>
                             {isAuthenticated() && !user.is_connected && (
                                 <ConnectionButton userId={user.id} />
+                            )}
+                            {(isAuthenticated() && user.is_connected) && (
+                                <DeleteConnectionButton userId={user.id} />
                             )}
                         </UserCard>
                     </Link>
