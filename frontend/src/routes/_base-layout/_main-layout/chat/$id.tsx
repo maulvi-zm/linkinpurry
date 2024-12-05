@@ -5,13 +5,8 @@ import { LucideArrowBigUpDash } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { Message, MessageResponse } from '@/types/chat.type'
 import { chatService } from '@/services/chat.service'
+import { Input } from '@/components/ui/input'
 
-const socket = io('http://localhost:3000', {
-    transports: ['websocket'],
-    auth: {
-        userId: JSON.parse(localStorage.getItem('authState')!)?.state.user.userId ?? ''
-    }
-})
 
 export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
     beforeLoad: async ({ context }) => {
@@ -30,6 +25,13 @@ export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
 })
 
 export default function Chat() {
+    const socket = io('http://localhost:3000', {
+        transports: ['websocket'],
+        auth: {
+            userId: JSON.parse(localStorage.getItem('authState')!)?.state.user.userId ?? ''
+        }
+    })
+
     const { user } = useAuth()
     const { id } = Route.useParams()
     const [messages, setMessages] = useState<MessageResponse[]>([])
@@ -41,43 +43,11 @@ export default function Chat() {
     const recipientUserId = BigInt(id)
 
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+        console.log('scroll')
+        messagesEndRef.current?.scrollIntoView({
+            behavior: 'smooth'
+        })
     }
-
-    useEffect(() => {
-        // Fetch chat history
-        const fetchMessages = async () => {
-            try {
-                const response = await chatService.getMessageHistory(id);
-                setMessages(response)
-                setLoading(false)
-                scrollToBottom()
-            } catch (error) {
-                console.error('Error fetching messages:', error)
-                setLoading(false)
-            }
-        }
-
-        fetchMessages()
-
-        socket.on('new_message', (msg: MessageResponse) => {
-            setMessages((prev) => [...prev, msg])
-            scrollToBottom()
-        })
-
-        socket.emit('join_chat', {
-            currentUserId: currentUserId.toString(),
-            recipientUserId: recipientUserId.toString()
-        })
-
-        return () => {
-            socket.off('new_message')
-            socket.emit('leave_chat', {
-                currentUserId: currentUserId.toString(),
-                recipientUserId: recipientUserId.toString()
-            })
-        }
-    }, [id])
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -105,11 +75,51 @@ export default function Chat() {
         }
     }
 
+    useEffect(() => {
+        const fetchMessages = async () => {
+            try {
+                const response = await chatService.getMessageHistory(id);
+                setMessages(response)
+                setLoading(false)
+            } catch (error) {
+                console.error('Error fetching messages:', error)
+                setLoading(false)
+            }
+        }
+
+        fetchMessages()
+
+        socket.on('new_message', (msg: MessageResponse) => {
+            if (msg.from_id === recipientUserId.toString()) {
+                setMessages((prev) => [...prev, msg])
+            }
+        })
+
+        socket.emit('join_chat', {
+            currentUserId: currentUserId.toString(),
+            recipientUserId: recipientUserId.toString()
+        })
+
+        return () => {
+            socket.off('new_message')
+            socket.emit('leave_chat', {
+                currentUserId: currentUserId.toString(),
+                recipientUserId: recipientUserId.toString()
+            })
+        }
+    }, [id])
+
+    useEffect(() => {
+        if (messages.length > 0) {
+            scrollToBottom()
+        }
+    }, [messages])
+
     if (loading) return <div>Loading chat...</div>
 
     return (
         <div className="h-[calc(100vh-100px)] flex flex-col">
-            <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="flex-1 min-h-0 overflow-y-scroll">
                 <div className="h-full p-4 space-y-1">
                     {messages.map((msg, index) => {
                         const isSameUserAsPrevious =
@@ -144,16 +154,15 @@ export default function Chat() {
                 </div>
             </div>
 
-            <div className="border-t border-gray-200 bg-white">
+            <div className="rounded-full">
                 <form
                     onSubmit={handleSubmit}
                     className="flex items-center gap-2 p-4 max-w-6xl mx-auto"
                 >
-                    <input
+                    <Input
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="Type a message..."
-                        className="flex-1 border border-gray-300 rounded-xl p-2 focus:outline-none focus:border-gray-500"
                     />
                     <button
                         type="submit"
