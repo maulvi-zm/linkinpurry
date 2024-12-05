@@ -90,11 +90,10 @@ profileRouter.openapi(getProfileRoute, async (c) => {
             createdAt: feed.created_at,
         }));
 
-        console.log(requester_id, user_id)
 
         const is_connected = requester_id ? (await isConnected(userProfile.id, requester_id)) : false;
 
-        if (user && is_connected) {
+        if (user && (is_connected || requester_id === userProfile.id)) {
             return c.json({
                 success: true,
                 message: 'Profile fetched successfully',
@@ -106,7 +105,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
                     connection_count: connectionCount,
                     profile_photo: userProfile.profile_photo_path,
                     relevant_posts: relevantPosts,
-                    is_connected: true
+                    is_connected: is_connected
                 },
             }, 200);
         }
