@@ -157,3 +157,32 @@ export const getAllConnections = async (user_id: bigint) => {
         },
     });
 };
+
+export async function getRecommendations(userId: bigint) {
+    // Implement logic to get recommendations
+    // For example, you can fetch users who are not connected to the given user
+    const connectedUserIds = await prisma.connection.findMany({
+        where: {
+            OR: [
+                { from_id: userId },
+                { to_id: userId },
+            ],
+        },
+        select: {
+            from_id: true,
+            to_id: true,
+        },
+    });
+
+    const connectedIds = connectedUserIds.flatMap(conn => [conn.from_id, conn.to_id]);
+
+    const recommendations = await prisma.users.findMany({
+        where: {
+            id: {
+                notIn: connectedIds,
+            },
+        },
+    });
+
+    return recommendations;
+}
