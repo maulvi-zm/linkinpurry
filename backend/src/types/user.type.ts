@@ -10,6 +10,29 @@ export const UpdateProfileRequestSchema = z.object({
     skills: z.string().optional(),
 });
 
+export const GetProfileResponseSchema = z.object({
+    success: z.boolean(),
+    message: z.string(),
+    body: z.object({
+        username: z.string(),
+        name: z.string().nullable(),
+        work_history: z.string().nullable(),
+        skills: z.string().nullable(),
+        connection_count: z.number(),
+        profile_photo: z.string(),
+        relevant_posts: z.array(z.object({
+            id: z.number(),
+            content: z.string(),
+            creatorName: z.string().nullable(),
+            creatorPhoto: z.string(),
+            creatorId: z.string(),
+            createdAt: z.string(),
+            updatedAt: z.string(),
+        })).optional(),
+    }),
+})
+
+
 export const UpdateProfileResponseSchema = z.object({
     success: z.boolean(),
     message: z.string(),

@@ -139,13 +139,6 @@ publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
                 skills: user.skills,
                 connection_count: user.connection_to.length,
                 profile_photo: user.profile_photo_path,
-                relevant_posts: user.feed.map(feed => ({
-                    id: Number(feed.id.toString()),
-                    content: feed.content,
-                    author: user.username,
-                    avatar: user.profile_photo_path,
-                    timestamp: feed.created_at.toISOString(),
-                })),
                 is_connected: is_connected,
             };
         }));

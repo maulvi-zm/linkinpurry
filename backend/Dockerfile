@@ -12,6 +12,8 @@ COPY ./prisma ./prisma
 # Install all dependencies, including devDependencies
 RUN npm install 
 
+COPY ./.env.example ./.env
+
 # Expose the port your application will run on
 EXPOSE 3000
 

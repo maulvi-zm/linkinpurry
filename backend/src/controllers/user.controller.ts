@@ -83,28 +83,47 @@ profileRouter.openapi(getProfileRoute, async (c) => {
         const relevantPosts = userProfile.feed.map(feed => ({
             id: JSON.parse(customJSONStringify(feed.id)),
             content: feed.content,
-            author: userProfile.username,
-            avatar: userProfile.profile_photo_path,
-            timestamp: feed.created_at.toISOString(),
+            creatorName: userProfile.full_name,
+            creatorPhoto: userProfile.profile_photo_path,
+            creatorId: userProfile.id.toString(),
+            updatedAt: feed.updated_at.toISOString(),
+            createdAt: feed.created_at,
         }));
 
-        const isConnected = userProfile.connection_from.some(conn => conn.from_id === requester_id) ||
-            userProfile.connection_to.some(conn => conn.to_id === requester_id);
+        const is_connected = requester_id ? (await isConnected(userProfile.id, requester_id)) : false;
 
-        return c.json({
-            success: true,
-            message: 'Profile fetched successfully',
-            body: {
-                username: userProfile.username,
-                name: userProfile.full_name,
-                work_history: userProfile.work_history,
-                skills: userProfile.skills,
-                connection_count: connectionCount,
-                profile_photo: userProfile.profile_photo_path,
-                relevant_posts: relevantPosts,
-                isConnected,
-            },
-        }, 200);
+        if (user && is_connected) {
+            return c.json({
+                success: true,
+                message: 'Profile fetched successfully',
+                body: {
+                    username: userProfile.username,
+                    name: userProfile.full_name,
+                    work_history: userProfile.work_history,
+                    skills: userProfile.skills,
+                    connection_count: connectionCount,
+                    profile_photo: userProfile.profile_photo_path,
+                    relevant_posts: relevantPosts,
+                    is_connected: false,
+                },
+            }, 200);
+        } else {
+            return c.json({
+                success: true,
+                message: 'Profile fetched successfully',
+                body: {
+                    username: userProfile.username,
+                    name: userProfile.full_name,
+                    work_history: userProfile.work_history,
+                    skills: userProfile.skills,
+                    connection_count: connectionCount,
+                    profile_photo: userProfile.profile_photo_path,
+                    is_connected: is_connected,
+                },
+
+            }, 200);
+        }
+
     } catch (error) {
         console.error('Profile fetch error:', error);
         return c.json({
