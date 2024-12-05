@@ -16,12 +16,12 @@ interface FeedCardProps {
     posts: Post[]
     isLoading?: boolean
     hasMore?: boolean
-    onEdit: (post: Post) => void;
-    onDelete: (post: Post) => void;
-    editingPostId: string | null;
-    editingContent: string;
-    setEditingContent: (content: string) => void;
-    handleSaveEdit: (postId: string) => void;
+    onEdit?: (post: Post) => void;
+    onDelete?: (post: Post) => void;
+    editingPostId?: string | null;
+    editingContent?: string;
+    setEditingContent?: (content: string) => void;
+    handleSaveEdit?: (postId: string) => void;
 }
 
 export function FeedCard({
@@ -76,29 +76,31 @@ export function FeedCard({
                                             · {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
                                         </span>
                                     </div>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger className="focus:outline-none">
-                                            <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent>
-                                            <DropdownMenuItem
-                                                onSelect={() => onEdit(post)}
-                                                className="cursor-pointer"
-                                            >
-                                                <Edit className="mr-2 h-4 w-4" />
-                                                Edit
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                onSelect={() => onDelete(post)}
-                                                className="cursor-pointer text-red-500"
-                                            >
-                                                <Trash2 className="mr-2 h-4 w-4" />
-                                                Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                    {onEdit && onDelete && (
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger className="focus:outline-none">
+                                                <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuItem
+                                                    onSelect={() => onEdit(post)}
+                                                    className="cursor-pointer"
+                                                >
+                                                    <Edit className="mr-2 h-4 w-4" />
+                                                    Edit
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onSelect={() => onDelete(post)}
+                                                    className="cursor-pointer text-red-500"
+                                                >
+                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                    Delete
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    )}
                                 </div>
-                                {editingPostId === post.id ? (
+                                {editingPostId === post.id && handleSaveEdit && setEditingContent ? (
                                     <div className="mt-2 space-y-4">
                                         <Textarea
                                             value={editingContent}
