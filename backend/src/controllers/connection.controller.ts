@@ -15,7 +15,7 @@ connectionRouter.openapi(getConnectionRequestsRoute, async (c) => {
         return c.json({
             success: true,
             message: 'Connection requests fetched successfully',
-            body: connectionRequests.map(request => ({
+            body: connectionRequests.map((request: any) => ({
                 id: request.from_id.toString(),
                 email: request.from_user.email,
                 name: request.from_user.full_name,
@@ -170,7 +170,7 @@ publicConnectionRouter.openapi(getAllConnectionsRoute, async (c) => {
 
         const connectedUsers = await ConnectionRepo.getAllConnections(BigInt(user_id));
 
-        const formattedConnections = await Promise.all(connectedUsers.map(async (user) => {
+        const formattedConnections = await Promise.all(connectedUsers.map(async (user: any) => {
             const is_connected: any = requester ? (await isConnected(user.id, requester.userId)) : false;
             return {
                 id: user.id.toString(),
@@ -205,7 +205,8 @@ connectionRouter.openapi(getRecommendationsRoute, async (c) => {
 
         const recommendations = await ConnectionRepo.getRecommendations(BigInt(user_id));
 
-        const recommendationsWithConnectionStatus = await Promise.all(recommendations.map(async user => ({
+        const recommendationsWithConnectionStatus = await Promise.all(recommendations.map(async (user: any) => ({
+            id: user.id.toString(),
             email: user.email,
             name: user.full_name,
             skills: user.skills,

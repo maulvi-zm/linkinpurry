@@ -1,7 +1,6 @@
 import { FeedRequest, EditFeed } from '../types/feed.type';
 import { createAuthRouter } from '../utils/router';
-import { createFeedRoute, deleteFeedRoute, getFeedsRoute, updateFeedRoute } from '../routes/feed.route';
-import { createFeed, deleteFeed, getFeedById, getFeedsWithCursorPagination, updateFeed } from '../repositories/feed.repo';
+import { createFeedRoute, deleteFeedRoute, getFeedsRoute, updateFeedRoute } from '../routes/feed.route'; import { createFeed, deleteFeed, getFeedById, getFeedsWithCursorPagination, updateFeed } from '../repositories/feed.repo';
 import { sendNewPostNotification } from './push.controller';
 
 export const protectedFeedRouter = createAuthRouter();
@@ -98,7 +97,7 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
             limit
         );
 
-        const transformedFeeds = feeds.map(feed => ({
+        const transformedFeeds = feeds.map((feed: any) => ({
             id: feed.id.toString(),
             content: feed.content,
             createdAt: feed.created_at.toISOString(),
