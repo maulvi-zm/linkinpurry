@@ -4,14 +4,13 @@ import { saveUserSubscription, deleteUserSubscription, getUserSubscriptions } fr
 import webpush from 'web-push';
 import { getAllConnections } from '../repositories/connection.repo';
 
-const VAPID_PUBLIC_KEY = "BKQFm4_0bhTEXuV1YX6oHQAX9rrRcyBUHzbvBsE8FfXaHqIzgVoxirqugvHveorjIC1JPx2clvaVn5vAOZOJCYs";
-const VAPID_PRIVATE_KEY = "9CHa7F2dUa-0HDnlhvx-gSg_k9ApO-VZw08AjqafPjc";
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY!;
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY!;
 
-// Configure web push
 webpush.setVapidDetails(
     "mailto: <maulvizm@gmail.com>",
-    "BKQFm4_0bhTEXuV1YX6oHQAX9rrRcyBUHzbvBsE8FfXaHqIzgVoxirqugvHveorjIC1JPx2clvaVn5vAOZOJCYs",
-    "9CHa7F2dUa-0HDnlhvx-gSg_k9ApO-VZw08AjqafPjc"
+    VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY
 
 );
 
@@ -160,9 +159,7 @@ export async function sendNewPostNotification(
 ) {
     const connections = await getAllConnections(userId);
 
-    console.log('Connections found:', connections.length);
-
-    const notificationPromises = connections.map(connection =>
+    const notificationPromises = connections.map((connection: any) =>
         sendPushNotification(connection.connection_from[0].from_id, {
             title: 'New Post',
             body: `${userId} has a new post`,
