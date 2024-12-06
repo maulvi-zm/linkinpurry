@@ -7,9 +7,6 @@ import { getAllConnections } from '../repositories/connection.repo';
 const VAPID_PUBLIC_KEY = "BKQFm4_0bhTEXuV1YX6oHQAX9rrRcyBUHzbvBsE8FfXaHqIzgVoxirqugvHveorjIC1JPx2clvaVn5vAOZOJCYs";
 const VAPID_PRIVATE_KEY = "9CHa7F2dUa-0HDnlhvx-gSg_k9ApO-VZw08AjqafPjc";
 
-console.log('VAPID_PUBLIC_KEY', VAPID_PUBLIC_KEY);
-console.log('VAPID_PRIVATE_KEY', VAPID_PRIVATE_KEY);
-
 // Configure web push
 webpush.setVapidDetails(
     "mailto: <maulvizm@gmail.com>",

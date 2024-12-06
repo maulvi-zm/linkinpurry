@@ -8,7 +8,3 @@ export function generateVAPIDKeys() {
     };
 }
 
-console.log(generateVAPIDKeys());
-
-// Store these keys securely in environment variables
-// VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY

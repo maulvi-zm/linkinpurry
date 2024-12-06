@@ -76,12 +76,12 @@ app.use('/uploads/*', serveStatic({
 }))
 
 // Start server
-const port = parseInt(process.env.PORT || '3000', 10);
-console.log(`Server is running on port ${port}`);
+const port = parseInt('3000');
 
 const httpserver = serve({
     fetch: app.fetch,
     port,
 });
 
+console.log(`Server is running on port ${port}`);
 setupWebsocket(httpserver);

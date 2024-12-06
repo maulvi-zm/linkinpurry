@@ -14,11 +14,9 @@ COPY --chown=node:node . .
 
 COPY ./.env.example ./.env
 
-USER root
-RUN npm install -g typescript
-USER node
+RUN npx prisma generate
 
-RUN tsc
+RUN npm run build
 
 ENV PORT=3000
 
