@@ -9,10 +9,13 @@ COPY package*.json ./
 
 COPY ./prisma ./prisma
 
-# Install all dependencies, including devDependencies
-RUN npm install 
+RUN npm ci
+
+COPY --chown=node:node . .
 
 COPY ./.env.example ./.env
+
+ENV PORT=3000
 
 # Expose the port your application will run on
 EXPOSE 3000
