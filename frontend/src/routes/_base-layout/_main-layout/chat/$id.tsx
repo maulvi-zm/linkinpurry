@@ -171,7 +171,7 @@ export default function Chat() {
         if (messages.length > 0) {
             scrollToBottom();
         }
-    }, [messages]);
+    }, [messages, recipientIsTyping]);
 
     if (loading) return <div>Loading chat...</div>;
 
@@ -182,17 +182,6 @@ export default function Chat() {
                     <IconLink icon={<LucideArrowLeft className="" />} to="/chat" />
                     <span>{receiverName}</span>
                 </div>
-                {recipientIsTyping && (
-                    <div className="flex items-center ml-2 mt-1 align-middle gap-1">
-                        <div className="bg-[#fb6415] text-gray-800 p-2 rounded-2xl">
-                            <div className="flex space-x-1">
-                                <div className="w-1 h-1 bg-white rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                                <div className="w-1 h-1 bg-white rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                                <div className="w-1 h-1 bg-white rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
             <div className="flex-1 min-h-0 overflow-y-scroll">
                 <div className="h-full p-4 space-y-1">
@@ -225,7 +214,36 @@ export default function Chat() {
                             </div>
                         );
                     })}
-                    
+
+                    {recipientIsTyping && (
+                        <div className="flex items-center justify-start mb-4">
+                            <div className="bg-gray-200 rounded-2xl px-3 py-3 shadow-md flex items-center">
+                                <div className="flex space-x-[6px]">
+                                    <div
+                                        className="w-2 h-2 bg-gray-200 rounded-full animate-bounce"
+                                        style={{
+                                            animationDelay: '0ms',
+                                            backgroundColor: 'rgba(128, 128, 128, 0.3)'
+                                        }}
+                                    ></div>
+                                    <div
+                                        className="w-2 h-2 bg-gray-200 rounded-full animate-bounce"
+                                        style={{
+                                            animationDelay: '150ms',
+                                            backgroundColor: 'rgba(128, 128, 128, 0.6)'
+                                        }}
+                                    ></div>
+                                    <div
+                                        className="w-2 h-2 bg-gray-200 rounded-full animate-bounce"
+                                        style={{
+                                            animationDelay: '300ms',
+                                            backgroundColor: 'rgba(128, 128, 128, 0.9)'
+                                        }}
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     <div ref={messagesEndRef} />
                 </div>
             </div>
