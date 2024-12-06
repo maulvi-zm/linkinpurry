@@ -99,7 +99,6 @@ export const getFeedsWithCursorPagination = async (
         take: limit + 1, // Fetch one extra to determine if there are more pages
         ...(cursor ? {
             cursor: { id: cursor },
-            skip: 1, // Skip the cursor item itself
         } : {})
     });
 
@@ -122,9 +121,9 @@ export const getFeedsWithCursorPagination = async (
         nextCursor: nextCursor ? nextCursor.toString() : null
     };
 
-    await redisClient.set(cacheKey, JSON.stringify(result), {
-        EX: 60 * 5, // Cache for 5 minutes
-    });
+    // await redisClient.set(cacheKey, JSON.stringify(result), {
+    //     EX: 60 * 5, // Cache for 5 minutes
+    // });
 
     console.log(`Cache set for key: ${cacheKey}`);
     return result;

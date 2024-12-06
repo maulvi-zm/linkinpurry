@@ -70,38 +70,36 @@ export function FeedCard({
                             </Avatar>
                             <div className="flex-1">
                                 <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-2">
+                                        <span className="font-semibold">
+                                            {post.creatorName}
+                                        </span>
+                                        <span className="text-gray-500 text-sm">
+                                            · {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
+                                        </span>
+                                    </div>
                                     {onEdit && onDelete && post.creatorId === user?.userId && (
-                                        <>
-                                            <div className="flex items-center space-x-2">
-                                                <span className="font-semibold">
-                                                    {post.creatorName}
-                                                </span>
-                                                <span className="text-gray-500 text-sm">
-                                                    · {formatDistanceToNow(new Date(post.createdAt), { addSuffix: true })}
-                                                </span>
-                                            </div>
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger className="focus:outline-none">
-                                                    <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent>
-                                                    <DropdownMenuItem
-                                                        onSelect={() => onEdit(post)}
-                                                        className="cursor-pointer"
-                                                    >
-                                                        <Edit className="mr-2 h-4 w-4" />
-                                                        Edit
-                                                    </DropdownMenuItem>
-                                                    <DropdownMenuItem
-                                                        onSelect={() => onDelete(post)}
-                                                        className="cursor-pointer text-red-500"
-                                                    >
-                                                        <Trash2 className="mr-2 h-4 w-4" />
-                                                        Delete
-                                                    </DropdownMenuItem>
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        </>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger className="focus:outline-none">
+                                                <MoreVertical className="h-4 w-4 text-gray-500 hover:text-gray-700" />
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent>
+                                                <DropdownMenuItem
+                                                    onSelect={() => onEdit(post)}
+                                                    className="cursor-pointer"
+                                                >
+                                                    <Edit className="mr-2 h-4 w-4" />
+                                                    Edit
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onSelect={() => onDelete(post)}
+                                                    className="cursor-pointer text-red-500"
+                                                >
+                                                    <Trash2 className="mr-2 h-4 w-4" />
+                                                    Delete
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     )}
                                 </div>
                                 {editingPostId === post.id && handleSaveEdit && setEditingContent ? (
