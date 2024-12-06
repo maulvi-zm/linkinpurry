@@ -2,6 +2,7 @@ import { api } from "@/lib/axios";
 import { handleApiError } from "./api.error";
 import { ApiResponse } from "@/types/general.type";
 import { GetConnectionRequestResponse, GetConnectionResponse } from "@/types/connection.type";
+import { GetProfileResponse } from "@/types/user.type";
 
 
 export const connectionService = {
@@ -78,5 +79,20 @@ export const connectionService = {
         } catch (error) {
             throw handleApiError(error, 'Connection action failed');
         }
+    },
+
+    getConnectionRecommendation: async (id: string): Promise<GetProfileResponse[]> => {
+        try {
+            const response: ApiResponse<GetProfileResponse[]> = await api.get(`/connection/recommendations/${id}`);
+
+            const data = response.data;
+            if (!data.success) {
+                throw new Error(data.message || 'Connection recommendations fetching failed');
+            }
+
+            return data.body;
+        } catch (error) {
+            throw handleApiError(error, 'Connection reccomendations fetching failed');
+        }
     }
-};
+}

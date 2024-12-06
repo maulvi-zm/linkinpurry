@@ -19,7 +19,6 @@ export default function ConnectionRequest() {
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<Error | null>(null)
 
-    // Get user ID safely, using useMemo to prevent unnecessary recalculations
     const userId = useMemo(() => {
         try {
             return isAuthenticated() ? user : null
@@ -49,18 +48,15 @@ export default function ConnectionRequest() {
     }
 
     useEffect(() => {
-        // Only fetch if authenticated
         if (userId) {
             fetchConnectionRequests()
             const pollInterval = setInterval(fetchConnectionRequests, 30000) // 30 seconds
 
-            // Cleanup interval on component unmount
             return () => clearInterval(pollInterval)
         }
     }, [userId])
 
 
-    // Render unauthenticated state
     if (!isAuthenticated()) {
         return (
             <Card>
@@ -75,7 +71,6 @@ export default function ConnectionRequest() {
         )
     }
 
-    // Render loading state
     if (isLoading) {
         return (
             <Card>
@@ -90,7 +85,6 @@ export default function ConnectionRequest() {
         )
     }
 
-    // Render error state
     if (error) {
         return (
             <Card>
@@ -105,7 +99,6 @@ export default function ConnectionRequest() {
         )
     }
 
-    // Render main content
     return (
         <Card>
             <CardHeader>
