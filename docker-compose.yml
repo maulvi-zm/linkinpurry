@@ -26,6 +26,8 @@ services:
     env_file:
       - path: ./.env
         required: true
+    environment:
+      - REDIS_URL=redis://redis:6379
 
   frontend:
     build:
@@ -63,4 +65,3 @@ services:
     env_file:
       - path: ./.env
         required: true
-
