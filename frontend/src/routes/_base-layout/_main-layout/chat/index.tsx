@@ -38,7 +38,7 @@ export default function ChatList() {
                 {chats.map((chat) => (
                     <li
                         key={chat.userId}
-                        className="flex items-center justify-between p-4 border rounded-lg cursor-pointer"
+                        className="flex items-center justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-200"
                         onClick={() => handleChatClick(chat.userId)}
                     >
                         <div>

@@ -24,12 +24,12 @@ export function NavMain({
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton tooltip={item.title}>
-                            {item.icon && <IconLink icon={<item.icon size={18} />} to={item.href} />}
-                            <Link to={item.href}>
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
+                        <Link to={item.href}>
+                            <SidebarMenuButton tooltip={item.title}>
+                                {item.icon && <IconLink icon={<item.icon size={18} />} to={item.href} />}
+                                    <span>{item.title}</span>
+                            </SidebarMenuButton>
+                        </Link>
                     </SidebarMenuItem>
                 ))}
             </SidebarMenu>

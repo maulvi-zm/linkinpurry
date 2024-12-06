@@ -45,7 +45,7 @@ export default function Chat() {
     const scrollToBottom = () => {
         console.log('scroll')
         messagesEndRef.current?.scrollIntoView({
-            behavior: 'smooth'
+            behavior: 'auto'
         })
     }
 
