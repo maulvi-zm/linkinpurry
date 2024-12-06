@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
+import { useState, useEffect } from 'react';
 import { authService } from '@/services/auth.service';
 import { LoginRequest, RegisterRequest } from '@/types/auth.type';
 
@@ -10,172 +11,117 @@ type User = {
     exp: number;
 } | null;
 
-const LOCAL_STORAGE_KEY = 'authState';
-const TTL = 60 * 60 * 1000; // 1 hour
-
-const loadCachedAuthState = () => {
-    try {
-        const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (cached) {
-            const parsed = JSON.parse(cached);
-            const isValid = Date.now() < parsed.cacheExpiry;
-            return isValid ? parsed.state : null;
-        }
-    } catch {
-        localStorage.removeItem(LOCAL_STORAGE_KEY);
-    }
-    return null;
+export type AuthContextType = {
+    isAuthenticated: boolean;
+    user: User;
+    login: (credentials: LoginRequest) => Promise<any>;
+    register: (userInfo: RegisterRequest) => Promise<any>;
+    logout: () => Promise<void>;
 };
 
-export const useAuth = () => {
-    const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-        const cached = loadCachedAuthState();
-        return cached?.isAuthenticated ?? false;
-    });
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-    const [isLoading, setIsLoading] = useState<boolean>(() => {
-        const cached = loadCachedAuthState();
-        return cached?.isLoading ?? true;
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const [isAuthenticated, setIsAuthenticated] = useState(() => {
+        const token = localStorage.getItem('token');
+        const expiry = localStorage.getItem('tokenExpiry');
+        return !!token && (expiry ? Date.now() < parseInt(expiry) : true);
     });
 
     const [user, setUser] = useState<User>(() => {
-        const cached = loadCachedAuthState();
-        return cached?.user ?? null;
+        const storedUser = localStorage.getItem('user');
+        return storedUser ? JSON.parse(storedUser) : null;
     });
 
-    const saveAuthStateToCache = useCallback((isAuthenticated: boolean, isLoading: boolean, user: User) => {
+    const login = async (credentials: LoginRequest) => {
         try {
-            localStorage.setItem(LOCAL_STORAGE_KEY,
-                JSON.stringify({
-                    state: {
-                        isAuthenticated,
-                        isLoading,
-                        user
-                    },
-                    cacheExpiry: Date.now() + TTL
-                })
-            );
+            const response = await authService.login(credentials);
+            const userData = await authService.getSelf();
+            const expiryTime = Date.now() + 60 * 60 * 1000; // 1 hour from now
+
+            localStorage.setItem('token', response.token);
+            localStorage.setItem('tokenExpiry', expiryTime.toString());
+            localStorage.setItem('user', JSON.stringify(userData.data));
+
+            setIsAuthenticated(true);
+            setUser(userData.data);
+
+            console.log('User logged in', userData.data);
+            return response;
         } catch (error) {
-            console.error('Failed to save auth state', error);
+            console.error('Login failed', error);
+            throw error;
         }
-    }, [isAuthenticated, isLoading, user]);
+    };
 
-    const login = useCallback(
-        async (credentials: LoginRequest) => {
-            try {
-                const response = await authService.login(credentials);
+    const register = async (userInfo: RegisterRequest) => {
+        try {
+            const response = await authService.register(userInfo);
+            const userData = await authService.getSelf();
+            const expiryTime = Date.now() + 60 * 60 * 1000; // 1 hour from now
 
-                if (!response) {
-                    throw new Error('Invalid response');
-                }
+            localStorage.setItem('token', response.token);
+            localStorage.setItem('tokenExpiry', expiryTime.toString());
+            localStorage.setItem('user', JSON.stringify(userData.data));
 
-                const self = await authService.getSelf();
+            setIsAuthenticated(true);
+            setUser(userData.data);
 
-                saveAuthStateToCache(true, false, self.data);
-                setIsAuthenticated(true);
-                setIsLoading(false);
-                setUser(self.data);
+            return response;
+        } catch (error) {
+            logout();
+            throw error;
+        }
+    };
 
-                return response;
-            } catch (error) {
-                setIsAuthenticated(false);
-                setIsLoading(false);
-                setUser(null);
-                localStorage.removeItem(LOCAL_STORAGE_KEY);
-                throw error;
-            }
-        },
-        [saveAuthStateToCache]
-    );
-
-    const register = useCallback(
-        async (userInfo: RegisterRequest) => {
-            try {
-                const response = await authService.register(userInfo);
-
-                if (!response) {
-                    throw new Error('Invalid response');
-                }
-
-                const self = await authService.getSelf();
-
-                saveAuthStateToCache(true, false, self.data);
-                setIsAuthenticated(true);
-                setIsLoading(false);
-                setUser(self.data);
-
-                return response;
-            } catch (error) {
-                setIsAuthenticated(false);
-                setIsLoading(false);
-                setUser(null);
-                localStorage.removeItem(LOCAL_STORAGE_KEY);
-                throw error;
-            }
-        },
-        [saveAuthStateToCache]
-    );
-
-    const logout = useCallback(async (): Promise<any> => {
+    const logout = async () => {
         try {
             await authService.logout();
-            return true;
         } catch (error) {
             console.error('Logout failed', error);
         } finally {
+            localStorage.removeItem('token');
+            localStorage.removeItem('tokenExpiry');
+            localStorage.removeItem('user');
+
+            // Update state
             setIsAuthenticated(false);
-            setIsLoading(false);
             setUser(null);
-            localStorage.removeItem(LOCAL_STORAGE_KEY);
-        }
-
-        return false;
-    }, []);
-
-    const checkAuthStatus = async () => {
-        try {
-            const state = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "");
-            const { isAuthenticated, user } = state.state;
-
-            saveAuthStateToCache(isAuthenticated, true, user);
-
-            setIsAuthenticated(isAuthenticated);
-            setUser(user);
-            setIsLoading(false);
-
-            return true;
-        } catch {
-            setIsAuthenticated(false);
-            setIsLoading(false);
-            setUser(null);
-            localStorage.removeItem(LOCAL_STORAGE_KEY);
-            return false;
         }
     };
 
     useEffect(() => {
-        if (!isAuthenticated && !isLoading) {
-            checkAuthStatus();
+        const token = localStorage.getItem('token');
+        const expiry = localStorage.getItem('tokenExpiry');
+
+        if (token) {
+            if (expiry && Date.now() >= parseInt(expiry)) {
+                logout();
+            }
         }
     }, []);
 
-    return useMemo(() => ({
-        isAuthenticated: () => isAuthenticated,
-        isLoading,
-        user,
-        login,
-        register,
-        logout,
-        updateAuthStatus: checkAuthStatus
-    }), [
-        isAuthenticated,
-        isLoading,
-        user,
-        login,
-        register,
-        logout,
-        checkAuthStatus
-    ]);
+    return (
+        <AuthContext.Provider value={{
+            isAuthenticated,
+            user,
+            login,
+            register,
+            logout
+        }}>
+            {children}
+        </AuthContext.Provider>
+    );
 };
 
-export type AuthContext = ReturnType<typeof useAuth>;
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+
+    if (context === undefined) {
+        throw new Error('useAuth must be used within an AuthProvider');
+    }
+
+    return context;
+};
+
+export default AuthContext;

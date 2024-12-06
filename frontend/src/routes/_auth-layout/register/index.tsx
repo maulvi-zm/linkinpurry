@@ -19,8 +19,7 @@ import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth-layout/register/')({
     beforeLoad: ({ context }) => {
-        context.auth.updateAuthStatus()
-        if (context.auth.isAuthenticated()) {
+        if (context.auth.isAuthenticated) {
             throw redirect({ to: '/' });
         }
     },

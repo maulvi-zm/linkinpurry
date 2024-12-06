@@ -149,7 +149,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
 
                             </div>
                         </div>
-                        {(isAuthenticated() && id === activeId) && (
+                        {(isAuthenticated && id === activeId) && (
                             <ProfileEditNamePhoto
                                 currentName={profile.name}
                                 currentPhotoUrl={profile.profile_photo}
@@ -162,7 +162,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                     <Card className="w-full">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="font-bold text-xl">Work History</CardTitle>
-                            {(isAuthenticated() && id === activeId) && (
+                            {(isAuthenticated && id === activeId) && (
                                 <WorkHistoryEdit
                                     currentWorkHistory={profile.work_history}
                                     onSave={handleWorkHistoryChange}
@@ -180,7 +180,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="font-bold text-xl">Skills</CardTitle>
 
-                            {(isAuthenticated() && id === activeId) && (
+                            {(isAuthenticated && id === activeId) && (
                                 <SkillAdd onAdd={handleAddSkill} value={profile.skills} />
                             )}
 

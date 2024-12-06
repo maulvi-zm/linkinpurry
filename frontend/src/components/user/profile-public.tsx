@@ -42,10 +42,10 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                                     </Link>
                                 </div>
                             </div>
-                            {(isAuthenticated() && !profileData.is_connected) && (
+                            {(isAuthenticated && !profileData.is_connected) && (
                                 <ConnectionButton userId={id} />
                             )}
-                            {(isAuthenticated() && profileData.is_connected) && (
+                            {(isAuthenticated && profileData.is_connected) && (
                                 <DeleteConnectionButton userId={id} />
                             )}
                         </div>
@@ -80,7 +80,7 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                     </Card>
                 </div>
             </div>
-            {(isAuthenticated() && profileData.is_connected) && (
+            {(isAuthenticated && profileData.is_connected) && (
                 <div className="mt-8 space-y-4">
                     <p className='text-xl font-bold'>Posts</p>
                     <FeedCard

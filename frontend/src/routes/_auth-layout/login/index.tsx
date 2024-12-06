@@ -17,9 +17,8 @@ import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_auth-layout/login/')({
-    beforeLoad: async ({ context }) => {
-        console.log(context.auth.isAuthenticated())
-        if (context.auth.isAuthenticated()) {
+    loader: async ({ context }) => {
+        if (context.auth.isAuthenticated) {
             throw redirect({ to: '/' });
         }
     },
@@ -32,9 +31,9 @@ const formSchema = z.object({
 })
 
 function LoginForm() {
+    console.log('masuk ke login')
     const navigate = useNavigate({ from: 'login' })
     const { login } = useAuth()
-    const { updateAuthStatus } = useAuth()
     const { toast } = useToast()
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -49,14 +48,16 @@ function LoginForm() {
         setIsLoading(true)
 
         try {
-            await login(values);
+            const success = await login(values);
+
+            if (!success) {
+                throw new Error("Invalid credentials");
+            }
 
             toast({
                 title: "Success!",
                 description: "You have been logged in successfully.",
             })
-
-            updateAuthStatus()
 
             navigate({ to: '/' });
         } catch (error) {

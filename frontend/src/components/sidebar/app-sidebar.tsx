@@ -55,7 +55,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <NavMain items={data.navMain} />
             </SidebarContent>
             <SidebarFooter>
-                {isAuthenticated() ? (
+                {isAuthenticated ? (
                     <NavUser />
                 ) : (
                     <SidebarMenu>
@@ -73,4 +73,5 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarRail />
         </Sidebar>
     )
+
 }

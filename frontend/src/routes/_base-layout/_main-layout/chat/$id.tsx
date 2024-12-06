@@ -7,11 +7,9 @@ import { Message, MessageResponse } from '@/types/chat.type'
 import { chatService } from '@/services/chat.service'
 import { Input } from '@/components/ui/input'
 
-
 export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
     beforeLoad: async ({ context }) => {
-        context.auth.updateAuthStatus()
-        const isAuthenticated = context.auth.isAuthenticated();
+        const isAuthenticated = context.auth.isAuthenticated;
         if (!isAuthenticated) {
             throw redirect({
                 to: '/login',
@@ -25,14 +23,15 @@ export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
 })
 
 export default function Chat() {
+    const { user } = useAuth()
+
     const socket = io('http://localhost:3000', {
         transports: ['websocket'],
         auth: {
-            userId: JSON.parse(localStorage.getItem('authState')!)?.state.user.userId ?? ''
+            userId: user!.userId
         }
     })
 
-    const { user } = useAuth()
     const { id } = Route.useParams()
     const [messages, setMessages] = useState<MessageResponse[]>([])
     const [input, setInput] = useState('')

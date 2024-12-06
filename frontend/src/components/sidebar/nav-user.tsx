@@ -28,7 +28,7 @@ import { useAuth } from "@/hooks/use-auth"
 
 export function NavUser() {
     const navigate = useNavigate()
-    const { user, logout, updateAuthStatus } = useAuth()
+    const { user, logout } = useAuth()
     const { isMobile } = useSidebar()
 
 
@@ -36,7 +36,6 @@ export function NavUser() {
         try {
             await logout()
 
-            await updateAuthStatus()
             navigate({ to: '/login' })
         } catch (error) {
             console.error('Logout failed', error);

@@ -4,7 +4,7 @@ import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import DynamicBreadcrumb from '@/components/sidebar/dynamic-breadcrumb'
 import { ModeToggle } from '@/components/theme-handler/mode-toggle'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import {
     SidebarInset,
@@ -40,7 +40,7 @@ function MainLayout() {
     };
 
     useEffect(() => {
-        if (!isSubscribed && isAuthenticated()) {
+        if (!isSubscribed && isAuthenticated) {
             toast({
                 title: "Enable notifications",
                 description: "You can enable notifications to receive updates when someone messages you or when there are new posts",
@@ -60,7 +60,7 @@ function MainLayout() {
                         <DynamicBreadcrumb />
                     </div>
                     <div className='flex gap-2'>
-                        {isAuthenticated() && isMobile &&
+                        {isAuthenticated && isMobile &&
                             (
                                 <>
                                     <Dialog>
@@ -70,6 +70,9 @@ function MainLayout() {
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-fit p-0">
+                                            <DialogHeader>
+                                                <DialogTitle></DialogTitle>
+                                            </DialogHeader>
                                             <ConnectionRequest />
                                         </DialogContent>
                                     </Dialog>
@@ -80,6 +83,9 @@ function MainLayout() {
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-fit p-0">
+                                            <DialogHeader>
+                                                <DialogTitle></DialogTitle>
+                                            </DialogHeader>
                                             <ConnectionRecommendation />
                                         </DialogContent>
                                     </Dialog>

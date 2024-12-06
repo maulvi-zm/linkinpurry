@@ -8,8 +8,8 @@ import { useAuth } from '@/hooks/use-auth'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/feed/')({
     beforeLoad: async ({ context }) => {
-        context.auth.updateAuthStatus()
-        const isAuthenticated = context.auth.isAuthenticated();
+        console.log(context.auth.isAuthenticated)
+        const isAuthenticated = context.auth.isAuthenticated;
         if (!isAuthenticated) {
             throw redirect({
                 to: '/login',

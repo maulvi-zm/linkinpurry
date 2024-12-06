@@ -5,8 +5,7 @@ import { Chat } from '@/types/chat.type'
 
 export const Route = createFileRoute('/_base-layout/_main-layout/chat/')({
     beforeLoad: async ({ context }) => {
-        context.auth.updateAuthStatus()
-        const isAuthenticated = context.auth.isAuthenticated();
+        const isAuthenticated = context.auth.isAuthenticated;
         if (!isAuthenticated) {
             throw redirect({
                 to: '/login',

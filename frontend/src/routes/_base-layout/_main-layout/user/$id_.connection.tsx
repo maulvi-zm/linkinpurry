@@ -26,10 +26,10 @@ function ConnectionListPage() {
                 {users.map((user) => (
                     <Link to={'/user/$id'} params={{ id: user.id }} key={user.id}>
                         <UserCard key={user.id} user={user}>
-                            {isAuthenticated() && !user.is_connected && (
+                            {isAuthenticated && !user.is_connected && (
                                 <ConnectionButton userId={user.id} />
                             )}
-                            {(isAuthenticated() && user.is_connected) && (
+                            {(isAuthenticated && user.is_connected) && (
                                 <DeleteConnectionButton userId={user.id} />
                             )}
                         </UserCard>

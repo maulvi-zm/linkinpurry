@@ -16,7 +16,7 @@ export default function ProfilePage() {
 
     console.log('profileData', profileData)
 
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
         return <ProfilePublic profileData={profileData} />
     }
 
