@@ -24,7 +24,9 @@ export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
 
 export default function Chat() {
     const { user } = useAuth()
-
+    const [isTyping, setIsTyping] = useState(false)
+    const typingTimeoutRef = useRef<NodeJS.Timeout>()
+    
     const socket = io('http://localhost:3000', {
         transports: ['websocket'],
         auth: {
@@ -36,21 +38,50 @@ export default function Chat() {
     const [messages, setMessages] = useState<MessageResponse[]>([])
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(true)
+    const [recipientIsTyping, setRecipientIsTyping] = useState(false)
     const messagesEndRef = useRef<HTMLDivElement>(null)
 
     const currentUserId = BigInt(user!.userId)
     const recipientUserId = BigInt(id)
 
     const scrollToBottom = () => {
-        console.log('scroll')
         messagesEndRef.current?.scrollIntoView({
             behavior: 'auto'
         })
     }
 
+    const handleTyping = () => {
+        if (!isTyping) {
+            setIsTyping(true)
+            socket.emit('typing_start', {
+                from_id: currentUserId.toString(),
+                to_id: recipientUserId.toString()
+            })
+        }
+
+        if (typingTimeoutRef.current) {
+            clearTimeout(typingTimeoutRef.current)
+        }
+
+        typingTimeoutRef.current = setTimeout(() => {
+            setIsTyping(false)
+            socket.emit('typing_stop', {
+                from_id: currentUserId.toString(),
+                to_id: recipientUserId.toString()
+            })
+        }, 2000)
+    }
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         if (input.trim() && currentUserId && recipientUserId) {
+            if (isTyping) {
+                setIsTyping(false)
+                if (typingTimeoutRef.current) {
+                    clearTimeout(typingTimeoutRef.current)
+                }
+            }
+
             const message: Omit<Message, 'id' | 'timestamp'> = {
                 from_id: currentUserId.toString(),
                 to_id: recipientUserId.toString(),
@@ -91,6 +122,19 @@ export default function Chat() {
         socket.on('new_message', (msg: MessageResponse) => {
             if (msg.from_id === recipientUserId.toString()) {
                 setMessages((prev) => [...prev, msg])
+                setRecipientIsTyping(false)
+            }
+        })
+
+        socket.on('typing_start', (data) => {
+            if (data.from_id === recipientUserId.toString()) {
+                setRecipientIsTyping(true)
+            }
+        })
+
+        socket.on('typing_stop', (data) => {
+            if (data.from_id === recipientUserId.toString()) {
+                setRecipientIsTyping(false)
             }
         })
 
@@ -101,10 +145,15 @@ export default function Chat() {
 
         return () => {
             socket.off('new_message')
+            socket.off('typing_start')
+            socket.off('typing_stop')
             socket.emit('leave_chat', {
                 currentUserId: currentUserId.toString(),
                 recipientUserId: recipientUserId.toString()
             })
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current)
+            }
         }
     }, [id])
 
@@ -149,6 +198,17 @@ export default function Chat() {
                             </div>
                         )
                     })}
+                    {recipientIsTyping && (
+                        <div className="flex items-start mt-4">
+                            <div className="bg-gray-200 text-gray-800 p-2 rounded-2xl">
+                                <div className="flex space-x-1">
+                                    <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                    <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                    <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     <div ref={messagesEndRef} />
                 </div>
             </div>
@@ -160,7 +220,10 @@ export default function Chat() {
                 >
                     <Input
                         value={input}
-                        onChange={(e) => setInput(e.target.value)}
+                        onChange={(e) => {
+                            setInput(e.target.value)
+                            handleTyping()
+                        }}
                         placeholder="Type a message..."
                     />
                     <button

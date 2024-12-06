@@ -11,6 +11,14 @@ interface MessagePayload {
     message: string;
 }
 
+interface TypingPayload {
+    from_id: string;
+    to_id: string;
+}
+
+// buat map antara string dengan timeout untuk track typing
+const typingUsers = new Map<string, NodeJS.Timeout>();
+
 export default function setupWebsocket(httpServer: ServerType) {
     const io = new Server(httpServer, {
         cors: {
@@ -43,8 +51,68 @@ export default function setupWebsocket(httpServer: ServerType) {
             socket.leave(chatRoom);
         });
 
+        // Handle typing indicator
+        socket.on('typing_start', (payload: TypingPayload) => {
+            const chatRoom = getChatRoomId(BigInt(payload.from_id), BigInt(payload.to_id));
+            const typingKey = `${chatRoom}_${payload.from_id}`;
+            
+            // Clear existing timeout if any
+            if (typingUsers.has(typingKey)) {
+                clearTimeout(typingUsers.get(typingKey));
+            }
+
+            // Set new timeout
+            const timeout = setTimeout(() => {
+                socket.to(chatRoom).emit('typing_stop', {
+                    from_id: payload.from_id,
+                    to_id: payload.to_id
+                });
+                typingUsers.delete(typingKey);
+            }, 5000);
+
+            typingUsers.set(typingKey, timeout);
+
+            // Emit typing start event to chat room
+            socket.to(chatRoom).emit('typing_start', {
+                from_id: payload.from_id,
+                to_id: payload.to_id
+            });
+        });
+
+        // Handle manual typing stop
+        socket.on('typing_stop', (payload: TypingPayload) => {
+            const chatRoom = getChatRoomId(BigInt(payload.from_id), BigInt(payload.to_id));
+            const typingKey = `${chatRoom}_${payload.from_id}`;
+
+            // Clear timeout if exists
+            if (typingUsers.has(typingKey)) {
+                clearTimeout(typingUsers.get(typingKey));
+                typingUsers.delete(typingKey);
+            }
+
+            // Emit typing stop event to chat room
+            socket.to(chatRoom).emit('typing_stop', {
+                from_id: payload.from_id,
+                to_id: payload.to_id
+            });
+        });
+
         socket.on('send_message', async (msg: MessagePayload) => {
             try {
+                // Clear typing indicator when message is sent
+                const chatRoom = getChatRoomId(BigInt(msg.from_id), BigInt(msg.to_id));
+                const typingKey = `${chatRoom}_${msg.from_id}`;
+                
+                if (typingUsers.has(typingKey)) {
+                    clearTimeout(typingUsers.get(typingKey));
+                    typingUsers.delete(typingKey);
+                    
+                    socket.to(chatRoom).emit('typing_stop', {
+                        from_id: msg.from_id,
+                        to_id: msg.to_id
+                    });
+                }
+
                 const savedMessage = await prisma.chat.create({
                     data: {
                         from_id: BigInt(msg.from_id),
@@ -68,8 +136,6 @@ export default function setupWebsocket(httpServer: ServerType) {
                 };
 
                 sendChatNotification(BigInt(msg.from_id), BigInt(msg.to_id), msg.message);
-
-                const chatRoom = getChatRoomId(BigInt(msg.from_id), BigInt(msg.to_id));
                 socket.to(chatRoom).emit('new_message', serializedMessage);
             } catch (error) {
                 console.error('Error saving message:', error);
@@ -77,6 +143,14 @@ export default function setupWebsocket(httpServer: ServerType) {
         });
 
         socket.on('disconnect', () => {
+            // Clean up any typing indicators for this user
+            for (const [key, timeout] of typingUsers.entries()) {
+                if (key.includes(currentUserId.toString())) {
+                    clearTimeout(timeout);
+                    typingUsers.delete(key);
+                }
+            }
+            
             socket.leave(`user_${currentUserId}`);
             console.log(`User ${currentUserId} disconnected and left room user_${currentUserId}`);
         });
