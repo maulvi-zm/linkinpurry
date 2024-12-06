@@ -18,6 +18,8 @@ RUN npx prisma generate
 
 RUN npm run build
 
+RUN mkdir uploads
+
 ENV PORT=3000
 
 EXPOSE 3000

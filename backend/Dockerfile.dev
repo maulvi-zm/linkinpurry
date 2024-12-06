@@ -11,9 +11,7 @@ COPY ./prisma ./prisma
 
 RUN npm ci
 
-COPY --chown=node:node . .
-
-COPY ./.env.example ./.env
+RUN mkdir uploads
 
 ENV PORT=3000
 
