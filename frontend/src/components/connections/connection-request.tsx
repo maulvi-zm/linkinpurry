@@ -21,11 +21,11 @@ export default function ConnectionRequest() {
 
     const userId = useMemo(() => {
         try {
-            return isAuthenticated() ? user : null
+            return isAuthenticated ? user : null
         } catch {
             return null
         }
-    }, [isAuthenticated()])
+    }, [isAuthenticated])
 
 
     const handleDelete = (requestId: string) => {
@@ -57,7 +57,7 @@ export default function ConnectionRequest() {
     }, [userId])
 
 
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
         return (
             <Card>
                 <CardHeader>

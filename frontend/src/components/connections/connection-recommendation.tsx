@@ -23,11 +23,11 @@ export default function ConnectionRecommendation() {
 
     const userId = useMemo(() => {
         try {
-            return isAuthenticated() ? user : null
+            return isAuthenticated ? user : null
         } catch {
             return null
         }
-    }, [isAuthenticated()])
+    }, [isAuthenticated])
 
     const fetchConnectionRequests = async () => {
         if (!userId) return;
@@ -52,7 +52,7 @@ export default function ConnectionRecommendation() {
         }
     }, [userId])
 
-    if (!isAuthenticated()) {
+    if (!isAuthenticated) {
         return (
             <Card>
                 <CardHeader>
@@ -101,7 +101,7 @@ export default function ConnectionRecommendation() {
                 <CardDescription>Create new connection to expand your network!</CardDescription>
             </CardHeader>
             <CardContent>
-                {recommendations.length <= 0 || !isAuthenticated() ? (
+                {recommendations.length <= 0 || !isAuthenticated ? (
                     <EmptyBox text="No connection recommendation" />
                 ) : (
                     <ScrollArea className="flex gap-2 flex-col max-h-40 overflow-y-auto">
