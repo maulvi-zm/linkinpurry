@@ -202,3 +202,80 @@ export const getAllConnections = async (user_id: bigint) => {
         },
     });
 };
+
+export async function getRecommendations(userId: bigint) {
+    const directConnections = await prisma.connection.findMany({
+        where: {
+            OR: [
+                { from_id: userId },
+                { to_id: userId },
+            ],
+        },
+        select: {
+            from_id: true,
+            to_id: true,
+        },
+    });
+
+    const directConnectionIds = directConnections.flatMap(conn => [conn.from_id, conn.to_id]).filter(id => id !== userId);
+
+    const secondDegreeConnections = await prisma.connection.findMany({
+        where: {
+            OR: [
+                { from_id: { in: directConnectionIds } },
+                { to_id: { in: directConnectionIds } },
+            ],
+            AND: {
+                NOT: {
+                    OR: [
+                        { from_id: userId },
+                        { to_id: userId },
+                    ],
+                },
+            },
+        },
+        select: {
+            from_id: true,
+            to_id: true,
+        },
+    });
+
+    const secondDegreeConnectionIds = secondDegreeConnections.flatMap(conn => [conn.from_id, conn.to_id])
+        .filter(id => !directConnectionIds.includes(id) && id !== userId);
+
+    const thirdDegreeConnections = await prisma.connection.findMany({
+        where: {
+            OR: [
+                { from_id: { in: secondDegreeConnectionIds } },
+                { to_id: { in: secondDegreeConnectionIds } },
+            ],
+            AND: {
+                NOT: {
+                    OR: [
+                        { from_id: userId },
+                        { to_id: userId },
+                    ],
+                },
+            },
+        },
+        select: {
+            from_id: true,
+            to_id: true,
+        },
+    });
+
+    const thirdDegreeConnectionIds = thirdDegreeConnections.flatMap(conn => [conn.from_id, conn.to_id])
+        .filter(id => !directConnectionIds.includes(id) && !secondDegreeConnectionIds.includes(id) && id !== userId);
+
+    const allRecommendationIds = Array.from(new Set([...secondDegreeConnectionIds, ...thirdDegreeConnectionIds]));
+
+    const recommendations = await prisma.users.findMany({
+        where: {
+            id: {
+                in: allRecommendationIds,
+            },
+        },
+    });
+
+    return recommendations;
+}

@@ -130,3 +130,29 @@ export const getAllConnectionsRoute = createRoute({
         500: errorResponse,
     },
 });
+
+export const getRecommendationsRoute = createRoute({
+    operationId: 'getRecommendations',
+    tags: ['connection'],
+    method: 'get',
+    path: '/connection/recommendations/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: GetAllConnectionsSchema,
+                },
+            },
+            description: 'Recommendations fetched successfully',
+        },
+        400: errorResponse,
+        404: notFoundResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
