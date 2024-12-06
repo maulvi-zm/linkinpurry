@@ -184,11 +184,11 @@ export default function Chat() {
                 </div>
                 {recipientIsTyping && (
                     <div className="flex items-center ml-2 mt-1 align-middle gap-1">
-                        <div className="bg-gray-200 text-gray-800 p-2 rounded-2xl">
+                        <div className="bg-[#fb6415] text-gray-800 p-2 rounded-2xl">
                             <div className="flex space-x-1">
-                                <div className="w-1 h-1 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                                <div className="w-1 h-1 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                                <div className="w-1 h-1 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                                <div className="w-1 h-1 bg-white rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                <div className="w-1 h-1 bg-white rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                <div className="w-1 h-1 bg-white rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                             </div>
                         </div>
                     </div>
