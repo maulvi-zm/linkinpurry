@@ -30,7 +30,7 @@ export const GetAllConnectionsSchema = z.object({
         name: z.string().nullable(),
         work_history: z.string().nullable(),
         skills: z.string().nullable(),
-        connection_count: z.number(),
+        connection_count: z.number().optional(),
         profile_photo: z.string(),
         is_connected: z.boolean()
     })),

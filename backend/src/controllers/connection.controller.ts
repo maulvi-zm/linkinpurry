@@ -205,16 +205,21 @@ connectionRouter.openapi(getRecommendationsRoute, async (c) => {
 
         const recommendations = await ConnectionRepo.getRecommendations(BigInt(user_id));
 
+        const recommendationsWithConnectionStatus = await Promise.all(recommendations.map(async user => ({
+            email: user.email,
+            name: user.full_name,
+            skills: user.skills,
+            profile_photo: user.profile_photo_path,
+            work_history: user.work_history,
+            username: user.username,
+            createdAt: user.created_at.toISOString(),
+            is_connected: await isConnected(user.id, BigInt(user_id)),
+        })));
+
         return c.json({
             success: true,
             message: 'Recommendations fetched successfully',
-            body: recommendations.map(user => ({
-                id: user.id.toString(),
-                email: user.email,
-                name: user.full_name,
-                username: user.username,
-                createdAt: user.created_at.toISOString(),
-            })),
+            body: recommendationsWithConnectionStatus,
         }, 200);
     } catch (error) {
         console.error('Recommendations fetch error:', error);
