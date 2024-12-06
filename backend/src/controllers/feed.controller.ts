@@ -1,9 +1,11 @@
 import { FeedRequest, EditFeed } from '../types/feed.type';
 import { createAuthRouter } from '../utils/router';
-import { createFeedRoute, deleteFeedRoute, getFeedsRoute, updateFeedRoute } from '../routes/feed.route'; import { createFeed, deleteFeed, getFeedById, getFeedsWithCursorPagination, updateFeed } from '../repositories/feed.repo';
+import { createFeedRoute, deleteFeedRoute, getFeedsRoute, updateFeedRoute } from '../routes/feed.route';
+import { createFeed, deleteFeed, getFeedById, getFeedsWithCursorPagination, updateFeed } from '../repositories/feed.repo';
 import { sendNewPostNotification } from './push.controller';
 
 export const protectedFeedRouter = createAuthRouter();
+
 protectedFeedRouter.openapi(createFeedRoute, async (c) => {
     try {
         const user = c.get('user'); // Assuming you have middleware to extract userId
@@ -54,8 +56,7 @@ protectedFeedRouter.openapi(updateFeedRoute, async (c) => {
             message: 'Failed to update feed'
         }, 500);
     }
-})
-
+});
 
 protectedFeedRouter.openapi(deleteFeedRoute, async (c) => {
     try {
@@ -70,7 +71,7 @@ protectedFeedRouter.openapi(deleteFeedRoute, async (c) => {
             }, 404);
         }
 
-        const deledtedFeed = await deleteFeed(feedId, BigInt(user.userId));
+        const deletedFeed = await deleteFeed(feedId, BigInt(user.userId));
 
         return c.json({
             success: true,
@@ -83,7 +84,7 @@ protectedFeedRouter.openapi(deleteFeedRoute, async (c) => {
             message: 'Failed to delete feed'
         }, 500);
     }
-})
+});
 
 protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
     try {
@@ -100,8 +101,8 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
         const transformedFeeds = feeds.map((feed: any) => ({
             id: feed.id.toString(),
             content: feed.content,
-            createdAt: feed.created_at.toISOString(),
-            updatedAt: feed.updated_at.toISOString(),
+            createdAt: new Date(feed.created_at).toISOString(),
+            updatedAt: new Date(feed.updated_at).toISOString(),
             creatorId: feed.user_id.toString(),
             creatorName: feed.user.full_name,
             creatorPhoto: feed.user.profile_photo_path
