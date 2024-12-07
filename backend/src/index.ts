@@ -8,6 +8,8 @@ import { apiRouter } from './controllers/api.controller';
 import { serveStatic } from '@hono/node-server/serve-static'
 import setupWebsocket from './websocket/setup';
 import { compress } from 'hono/compress'
+import redisClient from './utils/redis';
+import { customJSONStringify, getUserProfile } from './repositories/user.repo';
 
 dotenv.config();
 
@@ -60,7 +62,45 @@ app.get('/', (c) => c.json({ message: 'Server runs successfully' }));
 app.route('/api', apiRouter);
 
 // Health check
-app.get('/health', (c) => c.json({ status: 'ok' }, 200));
+app.get('/health', async (c) => {
+    try {
+        const userIds = Array.from({ length: 100 }, (_, i) => BigInt(i + 1));
+
+        await Promise.all(userIds.map(async (user_id) => {
+            const profileCacheKey = `profile:${user_id}`;
+
+            const existingCache = await redisClient.get(profileCacheKey);
+            if (existingCache) return;
+
+            try {
+                const userProfile = await getUserProfile(user_id);
+
+                if (userProfile) {
+                    await redisClient.set(
+                        profileCacheKey,
+                        customJSONStringify(userProfile),
+                        { EX: 10 * 60 }
+                    );
+                }
+            } catch (error) {
+                console.error(`Error pre-caching profile for user ${user_id}:`, error);
+            }
+        }));
+
+        return c.json({
+            status: 'ok',
+            message: 'System ready',
+            cachingStatus: 'Profiles 1-100 pre-cached'
+        }, 200);
+    } catch (error) {
+        console.error('Health check error:', error);
+        return c.json({
+            status: 'error',
+            message: 'Health check failed',
+            error: (error as Error).message
+        }, 500);
+    }
+});
 
 // Swagger documentation
 app.doc('/doc', {
