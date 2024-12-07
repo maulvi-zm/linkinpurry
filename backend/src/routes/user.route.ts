@@ -1,0 +1,102 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { GetProfileResponseSchema, UpdateProfileRequestSchema, UpdateProfileResponseSchema } from "../types/user.type";
+import { authorizationErrorResponse, errorResponse, notFoundResponse } from "../types/response.type";
+
+export const updateProfileRoute = createRoute({
+    operationId: 'updateProfile',
+    tags: ['profile'],
+    method: 'put',
+    path: '/profile/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+        body: {
+            content: {
+                'multipart/form-data': {
+                    schema: UpdateProfileRequestSchema,
+                },
+            },
+        },
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: UpdateProfileResponseSchema,
+                    example: {
+                        success: true,
+                        message: 'Profile updated successfully',
+                        body: {},
+                    },
+                },
+            },
+            description: 'Profile updated successfully',
+        },
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
+
+export const getProfileRoute = createRoute({
+    operationId: 'getProfile',
+    tags: ['profile'],
+    method: 'get',
+    path: '/profile/{user_id}',
+    request: {
+        params: z.object({
+            user_id: z.string(),
+        }),
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: GetProfileResponseSchema,
+                },
+            },
+            description: 'Profile fetched successfully',
+        },
+        400: errorResponse,
+        404: notFoundResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    }
+});
+
+export const getAllProfileRoute = createRoute({
+    operationId: 'getAllProfile',
+    tags: ['profile'],
+    method: 'get',
+    path: '/profile',
+    request: {
+        query: z.object({
+            search: z.string().optional(),
+        }),
+    },
+    responses: {
+        200: {
+            content: {
+                'application/json': {
+                    schema: z.object({
+                        success: z.boolean(),
+                        message: z.string(),
+                        body: z.array(z.object({
+                            username: z.string(),
+                            name: z.string().nullable().optional(),
+                            work_history: z.string().optional().nullable(),
+                            skills: z.string().optional().nullable(),
+                            connection_count: z.number(),
+                            profile_photo: z.string(),
+                            is_connected: z.boolean().optional(),
+                        })),
+                    }),
+                },
+            },
+            description: 'Profiles fetched successfully',
+        },
+        400: errorResponse,
+        401: authorizationErrorResponse,
+        500: errorResponse,
+    },
+});
