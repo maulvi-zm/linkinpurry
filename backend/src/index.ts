@@ -58,6 +58,9 @@ app.onError((err, c) => {
 app.get('/', (c) => c.json({ message: 'Server runs successfully' }));
 app.route('/api', apiRouter);
 
+// Health check
+app.get('/health', (c) => c.json({ status: 'ok' }, 200));
+
 // Swagger documentation
 app.doc('/doc', {
     openapi: '3.1.0',
