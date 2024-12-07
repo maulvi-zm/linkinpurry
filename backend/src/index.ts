@@ -80,7 +80,7 @@ app.use('/uploads/*', serveStatic({
 }))
 
 // Start server
-const port = parseInt('3000');
+const port = parseInt(process.env.PORT || '3000', 10);
 
 const httpserver = serve({
     fetch: app.fetch,
