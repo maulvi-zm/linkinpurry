@@ -41,10 +41,10 @@ export default function Feed() {
                 queryParams.append('cursor', cursor)
             }
 
-            const response = await api.get(`/feeds?${queryParams.toString()}`)
+            const response = await api.get(`/feed?${queryParams.toString()}`)
 
             if (response.data.success) {
-                const newPosts = response.data.data.feeds
+                const newPosts = response.data.body.feeds
 
                 setPosts(prev =>
                     resetPosts
@@ -52,8 +52,8 @@ export default function Feed() {
                         : [...prev, ...newPosts]
                 )
 
-                setCursor(response.data.data.nextCursor)
-                setHasMore(!!response.data.data.nextCursor)
+                setCursor(response.data.body.cursor)
+                setHasMore(!!response.data.body.cursor)
             }
         } catch (error) {
             console.error('Failed to fetch feeds', error)

@@ -111,9 +111,9 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
         return c.json({
             success: true,
             message: 'Feeds retrieved successfully',
-            data: {
+            body: {
                 feeds: transformedFeeds,
-                nextCursor: nextCursor ? nextCursor.toString() : null
+                cursor: nextCursor ? nextCursor.toString() : null
             }
         }, 200);
     } catch (error) {

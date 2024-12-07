@@ -110,7 +110,7 @@ export const deleteFeedRoute = createRoute({
 
 export const getFeedsRoute = createRoute({
     method: 'get',
-    path: '/feeds',
+    path: '/feed',
     tags: ['feed'],
     request: {
         query: z.object({
