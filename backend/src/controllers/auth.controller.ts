@@ -25,7 +25,7 @@ loginRouter.openapi(loginRoute, async (c) => {
                 success: false,
                 message: 'Invalid email or password',
                 body: {}
-            }, 401);
+            }, 200);
         }
 
         const token = jwt.sign(

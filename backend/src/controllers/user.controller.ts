@@ -101,7 +101,7 @@ profileRouter.openapi(getProfileRoute, async (c) => {
         if (!cachedProfile && userProfile) {
             await redisClient.set(
                 profileCacheKey,
-                JSON.stringify(userProfile),
+                customJSONStringify(userProfile),
                 { EX: 60 * 60 } // 1 hour cache
             );
         }
@@ -120,15 +120,35 @@ profileRouter.openapi(getProfileRoute, async (c) => {
         }
 
         const connectionCount = userProfile.connection_to.length;
-        const relevantPosts = (userProfile.feed || []).map((feed: any) => ({
-            id: JSON.parse(customJSONStringify(feed.id)),
-            content: feed.content,
-            creatorName: userProfile.full_name,
-            creatorPhoto: userProfile.profile_photo_path,
-            creatorId: userProfile.id.toString(),
-            updatedAt: feed.updated_at.toISOString(),
-            createdAt: feed.created_at,
-        }));
+
+        if (user && (is_connected || requester_id === userProfile.id)) {
+            const relevantPosts = (userProfile.feed || []).map((feed: any) => ({
+                id: feed.id.toString(),
+                content: feed.content,
+                creatorName: userProfile.full_name,
+                creatorPhoto: userProfile.profile_photo_path,
+                creatorId: userProfile.id.toString(),
+                updatedAt: feed.updated_at,
+                createdAt: feed.created_at,
+            }));
+
+            const baseResponse = {
+                success: true,
+                message: 'Profile fetched successfully',
+                body: {
+                    username: userProfile.username,
+                    name: userProfile.full_name,
+                    work_history: userProfile.work_history,
+                    skills: userProfile.skills,
+                    connection_count: connectionCount,
+                    profile_photo: userProfile.profile_photo_path,
+                    relevant_posts: user && (is_connected || requester_id === userProfile.id) ? relevantPosts : undefined,
+                    is_connected: is_connected
+                }
+            };
+
+            return c.json(baseResponse, 200);
+        }
 
         const baseResponse = {
             success: true,
@@ -140,13 +160,11 @@ profileRouter.openapi(getProfileRoute, async (c) => {
                 skills: userProfile.skills,
                 connection_count: connectionCount,
                 profile_photo: userProfile.profile_photo_path,
-                relevant_posts: user && (is_connected || requester_id === userProfile.id) ? relevantPosts : undefined,
                 is_connected: is_connected
             }
         };
 
         return c.json(baseResponse, 200);
-
     } catch (error) {
         console.error('Profile fetch error:', error);
         return c.json({

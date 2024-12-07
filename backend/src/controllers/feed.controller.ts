@@ -115,8 +115,8 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
         const transformedFeeds = feeds.map((feed: any) => ({
             id: feed.id.toString(),
             content: feed.content,
-            createdAt: new Date(feed.created_at).toISOString(),
-            updatedAt: new Date(feed.updated_at).toISOString(),
+            createdAt: feed.created_at,
+            updatedAt: feed.updated_at,
             creatorId: feed.user_id.toString(),
             creatorName: feed.user.full_name,
             creatorPhoto: feed.user.profile_photo_path

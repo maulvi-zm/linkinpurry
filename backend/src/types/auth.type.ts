@@ -25,8 +25,8 @@ export const AuthResponseSchema = z.object({
     success: z.boolean(),
     message: z.string(),
     body: z.object({
-        token: z.string(),
-    }),
+        token: z.string().optional(),
+    })
 });
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
