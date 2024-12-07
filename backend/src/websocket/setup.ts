@@ -24,6 +24,7 @@ export default function setupWebsocket(httpServer: ServerType) {
         cors: {
             origin: ['http://localhost:3000', 'http://localhost:5173'],
         },
+        transports: ['websocket'],
     });
 
     io.use(async (socket, next) => {
