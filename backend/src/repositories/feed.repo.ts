@@ -1,6 +1,5 @@
 import { PrismaClient } from '@prisma/client';
 import { FeedRequest, EditFeed } from '../types/feed.type';
-import redisClient from '../utils/redis';
 
 const prisma = new PrismaClient();
 
@@ -17,8 +16,8 @@ export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
     });
 
     const cacheKey = `feeds:${user_id}:start:10`;
-    await redisClient.del(cacheKey); // Invalidate cache for the user
-    console.log(`Cache invalidated for key: ${cacheKey}`);
+    // await redisClient.del(cacheKey); // Invalidate cache for the user
+    // console.log(`Cache invalidated for key: ${cacheKey}`);
 
     return createdFeed;
 };
@@ -37,9 +36,9 @@ export const updateFeed = async (id: bigint, user_id: bigint, feedData: EditFeed
         }
     });
 
-    const cacheKey = `feeds:${user_id}:start:10`;
-    await redisClient.del(cacheKey); // Invalidate cache for the user
-    console.log(`Cache invalidated for key: ${cacheKey}`);
+    // const cacheKey = `feeds:${user_id}:start:10`;
+    // await redisClient.del(cacheKey); // Invalidate cache for the user
+    // console.log(`Cache invalidated for key: ${cacheKey}`);
 
     return updatedFeed;
 };
@@ -61,9 +60,9 @@ export const deleteFeed = async (feedId: bigint, userId: bigint) => {
         }
     });
 
-    const cacheKey = `feeds:${userId}:start:10`;
-    await redisClient.del(cacheKey); // Invalidate cache for the user
-    console.log(`Cache invalidated for key: ${cacheKey}`);
+    // const cacheKey = `feeds:${userId}:start:10`;
+    // await redisClient.del(cacheKey); // Invalidate cache for the user
+    // console.log(`Cache invalidated for key: ${cacheKey}`);
 
     return deletedFeed;
 };
@@ -73,15 +72,15 @@ export const getFeedsWithCursorPagination = async (
     cursor?: bigint,
     limit: number = 10
 ) => {
-    const cacheKey = `feeds:${user_id}:${cursor || 'start'}:${limit}`;
-    const cachedFeeds = await redisClient.get(cacheKey);
+    // const cacheKey = `feeds:${user_id}:${cursor || 'start'}:${limit}`;
+    // const cachedFeeds = await redisClient.get(cacheKey);
+    //
+    // if (cachedFeeds) {
+    //     console.log(`Cache hit for key: ${cacheKey}`);
+    //     return JSON.parse(cachedFeeds);
+    // }
 
-    if (cachedFeeds) {
-        console.log(`Cache hit for key: ${cacheKey}`);
-        return JSON.parse(cachedFeeds);
-    }
-
-    console.log(`Cache miss for key: ${cacheKey}`);
+    // console.log(`Cache miss for key: ${cacheKey}`);
     const feeds = await prisma.feed.findMany({
         where: {
             OR: [
@@ -125,6 +124,6 @@ export const getFeedsWithCursorPagination = async (
     //     EX: 60 * 5, // Cache for 5 minutes
     // });
 
-    console.log(`Cache set for key: ${cacheKey}`);
+    // console.log(`Cache set for key: ${cacheKey}`);
     return result;
 };
