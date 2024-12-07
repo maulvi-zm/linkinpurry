@@ -50,7 +50,7 @@ services:
   db:
     image: postgres:latest
     ports:
-      - "5436:5432"
+      - "5432:5432"
     command: ["postgres", "-c", "password_encryption=md5"]
     env_file:
       - path: ./.env
