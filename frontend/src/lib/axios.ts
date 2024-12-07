@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { redirect } from '@tanstack/react-router';
 
 export const api = axios.create({
     withCredentials: true,
