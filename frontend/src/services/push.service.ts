@@ -42,8 +42,8 @@ export const subscribeToPushNotifications = async (vapidPublicKey: string) => {
         // Register service worker
         const registration = await navigator.serviceWorker.register('/service-worker.js');
 
-        const ready = await navigator.serviceWorker.ready;
-        // Subscribe to push notifications
+        await navigator.serviceWorker.ready;
+
         const subscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: vapidPublicKey
