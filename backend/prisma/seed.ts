@@ -16,7 +16,7 @@ async function main() {
 
     const users: Array<users> = [];
 
-    for (let i = 0; i < 100; i++) {
+    for (let i = 1; i <= 101; i++) {
         users.push({
             id: BigInt(i),
             username: `user${i}wbd`,
