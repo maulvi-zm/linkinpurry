@@ -187,8 +187,8 @@ export default function Chat() {
                 <div className="h-full p-4 space-y-1">
                     {messages.map((msg, index) => {
                         const isSameUserAsPrevious =
-                            index > 0 && messages[index - 1].user === msg.user;
-
+                        index > 0 && messages[index - 1].user === msg.user;
+                        
                         return (
                             <div
                                 key={index}
@@ -200,24 +200,33 @@ export default function Chat() {
                                         {msg.user === 'You' ? 'You' : receiverName}
                                     </span>
                                 )}
-                                <div
-                                    className={`block p-2 rounded-2xl text-base ${msg.user === 'You'
-                                        ? 'bg-[#fb6415] text-white'
-                                        : 'bg-gray-200 text-gray-800'
-                                        }`}
-                                >
-                                    {msg.message}
+                                <div className="flex items-center">
+                                    {msg.user === 'You' && (
+                                        <span className="text-xs text-gray-400 mr-1 mt-4">
+                                            {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                    )}
+                                    <div
+                                        className={`block p-2 rounded-2xl text-base ${msg.user === 'You'
+                                            ? 'bg-[#fb6415] text-white'
+                                            : 'bg-gray-200 text-gray-800'
+                                            }`}
+                                    >
+                                        {msg.message}
+                                    </div>
+                                    {msg.user !== 'You' && (
+                                        <span className="text-xs text-gray-400 ml-1 mt-4">
+                                            {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                    )}
                                 </div>
-                                <span className="text-xs text-gray-400 mt-1">
-                                    {new Date(msg.timestamp).toLocaleTimeString()}
-                                </span>
                             </div>
                         );
                     })}
 
                     {recipientIsTyping && (
                         <div className="flex items-center justify-start mb-4">
-                            <div className="bg-gray-200 rounded-2xl px-3 py-3 shadow-md flex items-center">
+                            <div className="bg-gray-200 rounded-2xl px-2 py-2 mb-1 shadow-md flex items-center">
                                 <div className="flex space-x-[6px]">
                                     <div
                                         className="w-2 h-2 bg-gray-200 rounded-full animate-bounce"
