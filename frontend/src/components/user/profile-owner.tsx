@@ -186,13 +186,15 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
 
                         </CardHeader>
                         <CardContent>
-                            <div className="flex flex-wrap gap-2">
-                                {profile.skills.split(',').map((skill) => (
-                                    <Badge key={skill} variant="secondary" className="text-sm font-medium">
-                                        {skill}
-                                    </Badge>
-                                ))}
-                            </div>
+                            {profile.skills && (
+                                <div className="flex flex-wrap gap-2">
+                                    {profile.skills.split(',').map((skill) => (
+                                        <Badge key={skill} variant="secondary" className="text-sm font-medium">
+                                            {skill}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </div>

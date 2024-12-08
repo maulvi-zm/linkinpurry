@@ -1,9 +1,25 @@
 ## Pembagian Tugas
 
 <u>Server-side</u>
-- 1: 13522xxx
-- 2: 13522xxx
+- Login: 
+- Register: 
+- Profil: 
+- Feed: 
+- Daftar Pengguna: 
+- Permintaan Koneksi: 
+- Daftar Koneksi: 
+- Halaman Chat: 
+- Typing Indicator: 
+- Connection recommendation: 13522155
 
 <u>Client-side</u>
-- 1: 13522xxx
-- 2: 13522xxx
+- Login: 
+- Register: 
+- Profil: 
+- Feed: 13522155, 
+- Daftar Pengguna: 
+- Permintaan Koneksi: 
+- Daftar Koneksi:
+- Halaman Chat: 
+- Typing Indicator: 
+- Connection recommendation: 

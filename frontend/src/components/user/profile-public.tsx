@@ -64,12 +64,12 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                         </CardContent>
                     </Card>
 
-                    {profileData.skills && (
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="font-bold text-xl">Skills</CardTitle>
-                            </CardHeader>
-                            <CardContent>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="font-bold text-xl">Skills</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {profileData.skills && (
                                 <div className="flex flex-wrap gap-2">
                                     {profileData.skills.split(',').map((skill) => (
                                         <Badge key={skill} variant="secondary" className="text-sm font-medium">
@@ -77,9 +77,9 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                                         </Badge>
                                     ))}
                                 </div>
-                            </CardContent>
-                        </Card>
-                    )}
+                            )}
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
             {(isAuthenticated && profileData.is_connected) && (
