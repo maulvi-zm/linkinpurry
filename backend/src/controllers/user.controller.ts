@@ -3,9 +3,10 @@ import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../rout
 import { getUserProfilePhotoPath, updateUser, customJSONStringify, getAllProfiles, getUserProfile } from '../repositories/user.repo';
 import { isConnected } from '../repositories/connection.repo';
 import path from 'path';
-import * as fs from 'fs';
 import { getCookie } from 'hono/cookie';
 import redisClient from '../utils/redis';
+import { utapi } from '../utils/utapi';
+import { UploadFileResult } from 'uploadthing/types';
 
 export const updateProfileRouter = createAuthRouter();
 export const profileRouter = createRouter();
@@ -26,22 +27,13 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
 
         let profilePhotoPath: string | undefined;
         if (profile_photo) {
-            const buffer = await profile_photo.arrayBuffer();
-            profilePhotoPath = path.join(__dirname, '../..', 'uploads', profile_photo.name);
+            const response: UploadFileResult = await utapi.uploadFiles(profile_photo);
 
-            const lastProfilePath = await getUserProfilePhotoPath(BigInt(user_id));
-
-            if (lastProfilePath !== null) {
-                const lastProfileFileName = path.basename(lastProfilePath);
-                const lastProfileFilePath = path.join(__dirname, '../..', 'uploads', lastProfileFileName);
-
-                if (fs.existsSync(lastProfileFilePath)) {
-                    fs.unlinkSync(lastProfileFilePath);
-                }
+            if (response.data === null) {
+                throw new Error('Profile photo upload failed');
             }
 
-            fs.writeFileSync(profilePhotoPath, Buffer.from(buffer));
-            profilePhotoPath = 'http://localhost:3000/uploads/' + profile_photo.name;
+            profilePhotoPath = response.data.url;
         }
 
         const user = await updateUser(
