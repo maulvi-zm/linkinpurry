@@ -30,10 +30,14 @@ export default function Chat() {
     const [receiverName, setReceiverName] = useState("");
     const typingTimeoutRef = useRef<NodeJS.Timeout>();
 
-    const socket = io(process.env.VITE_API_URL!.split('/api')[0], {
+    if (!user || !user.userId) {
+        throw new Error('User is not defined');
+    }
+
+    const socket = io('https://mellow-learning-production.up.railway.app', {
         transports: ['websocket'],
         auth: {
-            userId: user!.userId
+            userId: user.userId
         }
     });
 
