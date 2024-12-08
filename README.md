@@ -8,7 +8,7 @@
 
 ## Description
 
-LinkInPurry adalah platform berbasis web yang dirancang untuk mempermudah agen dalam mengelola profil mereka, berkomunikasi, dan terhubung dengan agen lainnya. Aplikasi ini mendukung fitur-fitur seperti manajemen profil pengguna, autentikasi berbasis JWT, dan integrasi REST API untuk komunikasi antara frontend dan backend. Dibangun menggunakan Node.js, TypeScript, dan Hono untuk backend, serta React dan Vite untuk frontend, aplikasi ini menyediakan pengalaman pengguna yang responsif dan aman.
+LinkInPurry is a web-based platform designed to facilitate agents in managing their profiles, communicating, and connecting with other agents. The application supports features such as user profile management, JWT-based authentication, and REST API integration for communication between the frontend and backend. Built using Node.js, TypeScript, and Hono for the backend, and React with Vite for the frontend, the application delivers a responsive and secure user experience.
 
 ## How to Install and Run the Server
 
@@ -17,7 +17,7 @@ LinkInPurry adalah platform berbasis web yang dirancang untuk mempermudah agen d
 2. start the docker with:
 
    ```sh
-   docker-compose up -V --build
+   docker compose up -V --build
    ```
 
 ## Dokumentasi API
