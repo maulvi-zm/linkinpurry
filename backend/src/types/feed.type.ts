@@ -24,9 +24,9 @@ export const FeedResponseSchema = z.object({
 export const GetFeedsResponseSchema = z.object({
     success: z.boolean(),
     message: z.string(),
-    data: z.object({
+    body: z.object({
         feeds: z.array(FeedResponseSchema),
-        nextCursor: z.string().optional().nullable()
+        cursor: z.string().optional().nullable()
     })
 });
 

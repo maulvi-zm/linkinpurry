@@ -1,8 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../utils/prisma';
 import { FeedRequest, EditFeed } from '../types/feed.type';
-import redisClient from '../utils/redis';
-
-const prisma = new PrismaClient();
 
 export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
     const createdFeed = await prisma.feed.create({
@@ -15,10 +12,6 @@ export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
             user: true
         }
     });
-
-    const cacheKey = `feeds:${user_id}:start:10`;
-    await redisClient.del(cacheKey); // Invalidate cache for the user
-    console.log(`Cache invalidated for key: ${cacheKey}`);
 
     return createdFeed;
 };
@@ -36,10 +29,6 @@ export const updateFeed = async (id: bigint, user_id: bigint, feedData: EditFeed
             user: true
         }
     });
-
-    const cacheKey = `feeds:${user_id}:start:10`;
-    await redisClient.del(cacheKey); // Invalidate cache for the user
-    console.log(`Cache invalidated for key: ${cacheKey}`);
 
     return updatedFeed;
 };
@@ -61,10 +50,6 @@ export const deleteFeed = async (feedId: bigint, userId: bigint) => {
         }
     });
 
-    const cacheKey = `feeds:${userId}:start:10`;
-    await redisClient.del(cacheKey); // Invalidate cache for the user
-    console.log(`Cache invalidated for key: ${cacheKey}`);
-
     return deletedFeed;
 };
 
@@ -73,15 +58,6 @@ export const getFeedsWithCursorPagination = async (
     cursor?: bigint,
     limit: number = 10
 ) => {
-    const cacheKey = `feeds:${user_id}:${cursor || 'start'}:${limit}`;
-    const cachedFeeds = await redisClient.get(cacheKey);
-
-    if (cachedFeeds) {
-        console.log(`Cache hit for key: ${cacheKey}`);
-        return JSON.parse(cachedFeeds);
-    }
-
-    console.log(`Cache miss for key: ${cacheKey}`);
     const feeds = await prisma.feed.findMany({
         where: {
             OR: [
@@ -121,10 +97,5 @@ export const getFeedsWithCursorPagination = async (
         nextCursor: nextCursor ? nextCursor.toString() : null
     };
 
-    // await redisClient.set(cacheKey, JSON.stringify(result), {
-    //     EX: 60 * 5, // Cache for 5 minutes
-    // });
-
-    console.log(`Cache set for key: ${cacheKey}`);
     return result;
 };

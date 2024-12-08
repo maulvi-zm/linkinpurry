@@ -14,11 +14,12 @@ async function main() {
     await prisma.push_subscriptions.deleteMany();
     await prisma.users.deleteMany();
 
-    const users: Array<Omit<users, 'id'>> = [];
+    const users: Array<users> = [];
 
-    for (let i = 0; i < 100; i++) {
+    for (let i = 1; i <= 101; i++) {
         users.push({
-            username: `user${i}`,
+            id: BigInt(i),
+            username: `user${i}wbd`,
             email: `user${i}@example.com`,
             password_hash: bcrypt.hashSync(`password${i}`, SALT_ROUNDS),
             full_name: faker.person.fullName(),
@@ -31,9 +32,11 @@ async function main() {
     }
 
     // Create users
-    const createdUsers = await Promise.all(
-        users.map(user => prisma.users.create({ data: user }))
-    );
+    const createdUsers: any[] = [];
+    for (const user of users) {
+        const createdUser = await prisma.users.create({ data: user });
+        createdUsers.push(createdUser);
+    }
 
     // Generate 1000 feeds
     const feeds = createdUsers.flatMap((user: any, userIndex: any) =>

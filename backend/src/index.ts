@@ -1,14 +1,13 @@
-
 import { serve } from '@hono/node-server';
 import { swaggerUI } from '@hono/swagger-ui';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import * as dotenv from 'dotenv';
 import { cors } from 'hono/cors'; import { HTTPException } from 'hono/http-exception';
-import { requestId, type RequestIdVariables } from 'hono/request-id';
-import { performance } from 'perf_hooks';
+import { type RequestIdVariables } from 'hono/request-id';
 import { apiRouter } from './controllers/api.controller';
 import { serveStatic } from '@hono/node-server/serve-static'
 import setupWebsocket from './websocket/setup';
+import { compress } from 'hono/compress'
 
 dotenv.config();
 
@@ -23,22 +22,24 @@ const app = new OpenAPIHono<{
 });
 
 // Middleware
-app.use('*', requestId());
-app.use(async (c, next) => {
-    const { method } = c.req;
-    const path = c.req.url;
-    const params = new URLSearchParams(c.req.url.split('?')[1]);
-    const start = performance.now();
-    await next();
-    const end = performance.now();
-    console.log({
-        requestId: c.var.requestId,
-        path,
-        params: Object.fromEntries(params),
-        method,
-        duration: end - start,
-    });
-});
+app.use('*', compress());
+
+// app.use('*', requestId());
+// app.use(async (c, next) => {
+//     const { method } = c.req;
+//     const path = c.req.url;
+//     const params = new URLSearchParams(c.req.url.split('?')[1]);
+//     const start = performance.now();
+//     await next();
+//     const end = performance.now();
+//     console.log({
+//         requestId: c.var.requestId,
+//         path,
+//         params: Object.fromEntries(params),
+//         method,
+//         duration: end - start,
+//     });
+// });
 
 // CORS
 app.use(cors({
@@ -58,6 +59,9 @@ app.onError((err, c) => {
 app.get('/', (c) => c.json({ message: 'Server runs successfully' }));
 app.route('/api', apiRouter);
 
+// Health check
+app.get('/health', (c) => c.json({ status: 'ok' }, 200));
+
 // Swagger documentation
 app.doc('/doc', {
     openapi: '3.1.0',
@@ -76,7 +80,7 @@ app.use('/uploads/*', serveStatic({
 }))
 
 // Start server
-const port = parseInt('3000');
+const port = parseInt(process.env.PORT || '3000', 10);
 
 const httpserver = serve({
     fetch: app.fetch,

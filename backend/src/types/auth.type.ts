@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const LoginRequestSchema = z.object({
-    identifier: z.string().email(),
+    identifier: z.string(),
     password: z.string().min(6),
 });
 
@@ -25,8 +25,8 @@ export const AuthResponseSchema = z.object({
     success: z.boolean(),
     message: z.string(),
     body: z.object({
-        token: z.string(),
-    }),
+        token: z.string().optional(),
+    })
 });
 
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
