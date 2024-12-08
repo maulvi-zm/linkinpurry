@@ -4,7 +4,6 @@ export const UpdateProfileRequestSchema = z.object({
     name: z.string().optional(),
     profile_photo: z.any().openapi({
         type: 'string' as const,
-        format: 'binary' as const,
     }).optional(),
     work_history: z.string().optional(),
     skills: z.string().optional(),
