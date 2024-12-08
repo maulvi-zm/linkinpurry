@@ -9,7 +9,7 @@ export const protectedFeedRouter = createAuthRouter();
 
 protectedFeedRouter.openapi(createFeedRoute, async (c) => {
     try {
-        const user = c.get('user'); // Assuming you have middleware to extract userId
+        const user = c.get('user');
         const body = await c.req.json() as FeedRequest;
 
         const feed = await createFeed(BigInt(user.userId), body);
@@ -131,12 +131,12 @@ protectedFeedRouter.openapi(getFeedsRoute, async (c) => {
             }
         };
 
-        if (!cachedResponse) {
+        if (!cachedResponse && cursor) {
             await redisClient.set(
                 cacheKey,
                 JSON.stringify({ feeds, nextCursor }),
                 {
-                    EX: 60 * 5 // 5 minutes cache expiration
+                    EX: 60 * 5
                 }
             );
         }

@@ -55,7 +55,13 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
         return c.json({
             success: true,
             message: 'Profile updated successfully',
-            body: JSON.parse(customJSONStringify(user)),
+            body: {
+                username: user.username,
+                name: user.full_name,
+                work_history: user.work_history,
+                skills: user.skills,
+                profile_photo: user.profile_photo_path,
+            }
         }, 200);
     } catch (error) {
         console.error('Profile update error:', error);
@@ -74,19 +80,14 @@ profileRouter.openapi(getProfileRoute, async (c) => {
         const requester_id = user ? BigInt(user.userId) : null;
 
         const profileCacheKey = `profile:${user_id}`;
-        const connectionCacheKey = `connection:${user_id}:${requester_id}`;
 
         let cachedProfile = null;
         let cachedConnection = null;
 
         try {
-            const [profileCache, connectionCache] = await Promise.all([
-                redisClient.get(profileCacheKey),
-                requester_id ? redisClient.get(connectionCacheKey) : null
-            ]);
+            const profileCache = await redisClient.get(profileCacheKey)
 
             cachedProfile = profileCache ? JSON.parse(profileCache) : null;
-            cachedConnection = connectionCache ? JSON.parse(connectionCache) : null;
         } catch (cacheError) {
             console.error('Cache retrieval error:', cacheError);
         }
@@ -98,20 +99,11 @@ profileRouter.openapi(getProfileRoute, async (c) => {
             : (requester_id ? await isConnected(BigInt(user_id), requester_id) : false);
 
         // cache the profile for 1 hour
-        if (!cachedProfile && userProfile) {
+        if (!cachedProfile && userProfile && requester_id !== userProfile.id) {
             await redisClient.set(
                 profileCacheKey,
                 customJSONStringify(userProfile),
-                { EX: 60 * 60 } // 1 hour cache
-            );
-        }
-
-        // cache the connection for 15 minutes
-        if (requester_id && cachedConnection === null) {
-            await redisClient.set(
-                connectionCacheKey,
-                JSON.stringify(is_connected),
-                { EX: 60 * 15 } // 15 minutes cache
+                { EX: 5 * 60 } // 1 hour cache
             );
         }
 
