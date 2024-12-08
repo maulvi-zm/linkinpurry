@@ -1,6 +1,6 @@
-import { PrismaClient, users } from '@prisma/client';
+import { users } from '@prisma/client';
+import prisma from '../utils/prisma';
 
-const prisma = new PrismaClient();
 
 // Custom JSON serializer to handle BigInt
 export const customJSONStringify = (obj: any): string => {

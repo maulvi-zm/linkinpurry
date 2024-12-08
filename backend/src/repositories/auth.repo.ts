@@ -1,6 +1,5 @@
-import { PrismaClient, users } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { users } from '@prisma/client';
+import prisma from '../utils/prisma';
 
 export async function createUser(username: string, email: string, name: string, hashedPassword: string): Promise<users> {
     return await prisma.users.create({
