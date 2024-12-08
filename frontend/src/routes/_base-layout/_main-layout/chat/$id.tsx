@@ -30,7 +30,7 @@ export default function Chat() {
     const [receiverName, setReceiverName] = useState("");
     const typingTimeoutRef = useRef<NodeJS.Timeout>();
 
-    const socket = io('http://localhost:3000', {
+    const socket = io(process.env.VITE_API_URL!.split('/api')[0], {
         transports: ['websocket'],
         auth: {
             userId: user!.userId
@@ -187,8 +187,8 @@ export default function Chat() {
                 <div className="h-full p-4 space-y-1">
                     {messages.map((msg, index) => {
                         const isSameUserAsPrevious =
-                        index > 0 && messages[index - 1].user === msg.user;
-                        
+                            index > 0 && messages[index - 1].user === msg.user;
+
                         return (
                             <div
                                 key={index}

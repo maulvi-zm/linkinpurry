@@ -20,7 +20,7 @@ const typingUsers = new Map<string, NodeJS.Timeout>();
 export default function setupWebsocket(httpServer: ServerType) {
     const io = new Server(httpServer, {
         cors: {
-            origin: ['http://localhost:3000', 'http://localhost:5173'],
+            origin: [process.env.CORS_ORIGIN!],
         },
         transports: ['websocket'],
     });

@@ -43,7 +43,7 @@ app.use('*', compress());
 
 // CORS
 app.use(cors({
-    origin: ['http://localhost:3000', "http://localhost:5173"],// Exact match to your frontend
+    origin: [process.env.CORS_ORIGIN!.toString()],// Exact match to your frontend
     credentials: true,
 }));
 

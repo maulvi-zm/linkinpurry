@@ -41,9 +41,9 @@ loginRouter.openapi(loginRoute, async (c) => {
 
         setCookie(c, 'auth.access-cookie', token, {
             path: '/',
-            secure: false,
+            secure: true,
             httpOnly: true,
-            sameSite: 'lax',
+            sameSite: 'none',
             maxAge: TOKEN_EXPIRATION,
         });
 
@@ -86,8 +86,8 @@ loginRouter.openapi(registerRoute, async (c) => {
 
         setCookie(c, 'auth.access-cookie', token, {
             path: '/',
-            secure: false,
-            sameSite: 'lax',
+            sameSite: 'none',
+            secure: true,
             httpOnly: true,
             maxAge: TOKEN_EXPIRATION,
         });
@@ -117,9 +117,9 @@ loginProtectedRouter.openapi(selfRoute, async (c) => {
 loginProtectedRouter.openapi(logoutRoute, async (c) => {
     try {
         deleteCookie(c, 'auth.access-cookie', {
-            path: '/',  // Match the path used in login
-            secure: false,
-            sameSite: 'lax',
+            path: '/',
+            sameSite: 'none',
+            secure: true,
             httpOnly: true
         });
 
