@@ -19,10 +19,8 @@ export function UserCard({ user, children }: UserCardProps) {
                         </Avatar>
                         <div>
                             <h2 className="text-xl font-semibold">{user.name}</h2>
-                            <p className="text-sm text-gray-600 mt-1">
-                                {user.work_history.length > 100
-                                    ? `${user.work_history.substring(0, 100)}...`
-                                    : user.work_history}
+                            <p className="text-sm text-gray-600 mt-1 line-clamp-1">
+                                {user.work_history}
                             </p>
                         </div>
                     </div>
