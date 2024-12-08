@@ -69,13 +69,15 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                             <CardTitle className="font-bold text-xl">Skills</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="flex flex-wrap gap-2">
-                                {profileData.skills.split(',').map((skill) => (
-                                    <Badge key={skill} variant="secondary" className="text-sm font-medium">
-                                        {skill}
-                                    </Badge>
-                                ))}
-                            </div>
+                            {profileData.skills && (
+                                <div className="flex flex-wrap gap-2">
+                                    {profileData.skills.split(',').map((skill) => (
+                                        <Badge key={skill} variant="secondary" className="text-sm font-medium">
+                                            {skill}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
