@@ -14,11 +14,10 @@ async function main() {
     await prisma.push_subscriptions.deleteMany();
     await prisma.users.deleteMany();
 
-    const users: Array<users> = [];
+    const users: Array<Omit<users, 'id'>> = [];
 
     for (let i = 1; i <= 101; i++) {
         users.push({
-            id: BigInt(i),
             username: `user${i}wbd`,
             email: `user${i}@example.com`,
             password_hash: bcrypt.hashSync(`password${i}`, SALT_ROUNDS),
