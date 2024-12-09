@@ -285,6 +285,12 @@ export default function Chat() {
                             target.style.height = 'auto';
                             target.style.height = `${target.scrollHeight}px`;
                         }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSubmit(e);
+                            }
+                        }}
                     />
                     <button
                         type="submit"
