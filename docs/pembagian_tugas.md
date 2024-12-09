@@ -19,9 +19,9 @@
 | Register                 | 13522122           |
 | Profil                   | 13522122           |
 | Feed                     | 13522122, 13522155 |
-| Daftar Pengguna          | 13522122           |
+| Daftar Pengguna          | 13522122, 13522155 |
 | Permintaan Koneksi       | 13522122           |
-| Daftar Koneksi           | 13522122           |
+| Daftar Koneksi           | 13522122, 13522155 |
 | Halaman Chat             | 13522122, 13522161 |
 
 ### Bonus Implementation
