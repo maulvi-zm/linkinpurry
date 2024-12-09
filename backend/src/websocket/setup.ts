@@ -52,7 +52,6 @@ export default function setupWebsocket(httpServer: ServerType) {
             socket.leave(chatRoom);
         });
 
-        // Handle typing indicator
         socket.on('typing_start', (payload: TypingPayload) => {
             const chatRoom = getChatRoomId(BigInt(payload.from_id), BigInt(payload.to_id));
             const typingKey = `${chatRoom}_${payload.from_id}`;
@@ -73,25 +72,21 @@ export default function setupWebsocket(httpServer: ServerType) {
 
             typingUsers.set(typingKey, timeout);
 
-            // Emit typing start event to chat room
             socket.to(chatRoom).emit('typing_start', {
                 from_id: payload.from_id,
                 to_id: payload.to_id
             });
         });
 
-        // Handle manual typing stop
         socket.on('typing_stop', (payload: TypingPayload) => {
             const chatRoom = getChatRoomId(BigInt(payload.from_id), BigInt(payload.to_id));
             const typingKey = `${chatRoom}_${payload.from_id}`;
 
-            // Clear timeout if exists
             if (typingUsers.has(typingKey)) {
                 clearTimeout(typingUsers.get(typingKey));
                 typingUsers.delete(typingKey);
             }
 
-            // Emit typing stop event to chat room
             socket.to(chatRoom).emit('typing_stop', {
                 from_id: payload.from_id,
                 to_id: payload.to_id

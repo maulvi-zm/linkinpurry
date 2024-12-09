@@ -68,12 +68,12 @@ export const getFeedsWithCursorPagination = async (
             ]
         },
         include: {
-            user: true // Include user details
+            user: true
         },
         orderBy: {
             created_at: 'desc'
         },
-        take: limit + 1, // Fetch one extra to determine if there are more pages
+        take: limit + 1,
         ...(cursor ? {
             cursor: { id: cursor },
         } : {})
@@ -81,7 +81,7 @@ export const getFeedsWithCursorPagination = async (
 
     let nextCursor: bigint | undefined = undefined;
     if (feeds.length > limit) {
-        const nextItem = feeds.pop(); // Remove the extra item
+        const nextItem = feeds.pop();
         nextCursor = nextItem?.id;
     }
 

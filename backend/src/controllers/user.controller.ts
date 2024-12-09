@@ -4,7 +4,6 @@ import { getUserProfilePhotoPath, updateUser, customJSONStringify, getAllProfile
 import { isConnected } from '../repositories/connection.repo';
 import path from 'path';
 import * as fs from 'fs';
-import { getCookie } from 'hono/cookie';
 import redisClient from '../utils/redis';
 
 export const updateProfileRouter = createAuthRouter();

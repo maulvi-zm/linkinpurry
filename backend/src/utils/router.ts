@@ -24,7 +24,6 @@ export function createRouter() {
     // Optional JWT middleware
     router.use(async (c, next) => {
         try {
-            // Check if JWT cookie exists
             const token = getCookie(c, 'auth.access-cookie');
 
             if (token) {
