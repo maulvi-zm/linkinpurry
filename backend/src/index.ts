@@ -3,7 +3,7 @@ import { swaggerUI } from '@hono/swagger-ui';
 import { OpenAPIHono } from '@hono/zod-openapi';
 import * as dotenv from 'dotenv';
 import { cors } from 'hono/cors'; import { HTTPException } from 'hono/http-exception';
-import { type RequestIdVariables } from 'hono/request-id';
+import { requestId, type RequestIdVariables } from 'hono/request-id';
 import { apiRouter } from './controllers/api.controller';
 import { serveStatic } from '@hono/node-server/serve-static'
 import setupWebsocket from './websocket/setup';
@@ -24,22 +24,22 @@ const app = new OpenAPIHono<{
 // Middleware
 app.use('*', compress());
 
-// app.use('*', requestId());
-// app.use(async (c, next) => {
-//     const { method } = c.req;
-//     const path = c.req.url;
-//     const params = new URLSearchParams(c.req.url.split('?')[1]);
-//     const start = performance.now();
-//     await next();
-//     const end = performance.now();
-//     console.log({
-//         requestId: c.var.requestId,
-//         path,
-//         params: Object.fromEntries(params),
-//         method,
-//         duration: end - start,
-//     });
-// });
+app.use('*', requestId());
+app.use(async (c, next) => {
+    const { method } = c.req;
+    const path = c.req.url;
+    const params = new URLSearchParams(c.req.url.split('?')[1]);
+    const start = performance.now();
+    await next();
+    const end = performance.now();
+    console.log({
+        requestId: c.var.requestId,
+        path,
+        params: Object.fromEntries(params),
+        method,
+        duration: end - start,
+    });
+});
 
 // CORS
 app.use(cors({
