@@ -84,16 +84,14 @@ function UserListPage() {
                         ref={index === users.length - 1 ? lastUserElementRef : undefined}
                         key={user.id}
                     >
-                        <Link to={'/user/$id'} params={{ id: user.id }}>
-                            <UserCard user={user}>
-                                {isAuthenticated && !user.is_connected && (
-                                    <ConnectionButton userId={user.id} />
-                                )}
-                                {(isAuthenticated && user.is_connected) && (
-                                    <DeleteConnectionButton userId={user.id} />
-                                )}
-                            </UserCard>
-                        </Link>
+                        <UserCard user={user}>
+                            {isAuthenticated && !user.is_connected && (
+                                <ConnectionButton userId={user.id} />
+                            )}
+                            {(isAuthenticated && user.is_connected) && (
+                                <DeleteConnectionButton userId={user.id} />
+                            )}
+                        </UserCard>
                     </div>
                 ))}
             </div>

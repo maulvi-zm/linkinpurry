@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
 import { GetProfileResponse } from '@/types/user.type'
+import { Link } from "@tanstack/react-router"
 
 interface UserCardProps {
     user: GetProfileResponse
@@ -18,7 +19,9 @@ export function UserCard({ user, children }: UserCardProps) {
                             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <h2 className="text-xl font-semibold">{user.name}</h2>
+                            <Link to={'/user/$id'} params={{ id: user.id }}>
+                                <h2 className="text-xl font-semibold hover:underline">{user.name}</h2>
+                            </Link>
                             <p className="text-sm text-gray-600 mt-1 line-clamp-1">
                                 {user.work_history}
                             </p>
