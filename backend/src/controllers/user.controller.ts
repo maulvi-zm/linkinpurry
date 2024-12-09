@@ -10,6 +10,20 @@ import redisClient from '../utils/redis';
 export const updateProfileRouter = createAuthRouter();
 export const profileRouter = createRouter();
 
+const processFilename = (filename: string) => {
+    // Change Space to _
+    const newFileName = filename.replace(/\s/g, '_');
+
+    // Remove all special characters
+    const newFileName2 = newFileName.replace(/[^a-zA-Z0-9.]/g, '');
+
+    // Add timestamp to filename
+    const timestamp = new Date().getTime();
+
+    return `${timestamp}_${newFileName2}`;
+
+}
+
 updateProfileRouter.openapi(updateProfileRoute, async (c) => {
     try {
         const { user_id } = c.req.param();
@@ -24,14 +38,16 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
         const skills = data.get("skills");
         const profile_photo = data.get("profile_photo") as File;
 
+
+        const newFileName = processFilename(profile_photo.name);
         let profilePhotoPath: string | undefined;
         if (profile_photo) {
             const buffer = await profile_photo.arrayBuffer();
-            profilePhotoPath = path.join(__dirname, '../..', 'uploads', profile_photo.name);
+            profilePhotoPath = path.join(__dirname, '../..', 'uploads', newFileName);
 
             const lastProfilePath = await getUserProfilePhotoPath(BigInt(user_id));
 
-            if (lastProfilePath !== null) {
+            if (lastProfilePath !== null && lastProfilePath !== "") {
                 const lastProfileFileName = path.basename(lastProfilePath);
                 const lastProfileFilePath = path.join(__dirname, '../..', 'uploads', lastProfileFileName);
 
@@ -41,7 +57,7 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
             }
 
             fs.writeFileSync(profilePhotoPath, Buffer.from(buffer));
-            profilePhotoPath = 'http://localhost:3000/uploads/' + profile_photo.name;
+            profilePhotoPath = 'http://localhost:3000/uploads/' + newFileName;
         }
 
         const user = await updateUser(
