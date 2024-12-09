@@ -95,7 +95,7 @@ function MainLayout() {
                         <ModeToggle />
                     </div>
                 </header>
-                <div className="relative p-4 flex flex-row h-[calc(100vh-64px)] w-full gap-8 justify-items-center">
+                <div className="relative p-4 flex flex-row h-full md:h-[calc(100vh-64px)] w-full gap-8 justify-items-center">
                     <Outlet />
                 </div>
             </SidebarInset>
