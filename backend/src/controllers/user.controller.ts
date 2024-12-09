@@ -39,9 +39,9 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
         const profile_photo = data.get("profile_photo") as File;
 
 
-        const newFileName = processFilename(profile_photo.name);
         let profilePhotoPath: string | undefined;
         if (profile_photo) {
+            const newFileName = processFilename(profile_photo.name);
             const buffer = await profile_photo.arrayBuffer();
             profilePhotoPath = path.join(__dirname, '../..', 'uploads', newFileName);
 
