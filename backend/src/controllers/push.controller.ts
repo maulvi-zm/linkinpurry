@@ -75,7 +75,6 @@ export async function sendPushNotification(
     }
 ) {
     try {
-        // Add more verbose logging
         console.log('Attempting to send notification to userId:', userId);
 
         const subscriptions = await getUserSubscriptions(userId);
@@ -129,7 +128,6 @@ export async function sendPushNotification(
     } catch (error) {
         console.error('Error sending push notifications', error);
 
-        // Log additional details if it's an error object
         if (error instanceof Error) {
             console.error('Error Name:', error.name);
             console.error('Error Message:', error.message);
@@ -137,7 +135,6 @@ export async function sendPushNotification(
         }
     }
 }
-// Example notification sending functions
 export async function sendChatNotification(
     senderId: bigint,
     recipientId: bigint,

@@ -42,7 +42,7 @@ export default function ChatList() {
                     >
                         <div>
                             <h2 className="text-lg font-semibold">{chat.userName}</h2>
-                            <p className="text-sm text-gray-500">{chat.lastMessage}</p>
+                            <p className="text-sm text-gray-500 truncate max-w-xs">{chat.lastMessage}</p>
                         </div>
 
                         {chat.timestamp &&

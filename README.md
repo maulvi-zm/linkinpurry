@@ -32,17 +32,23 @@ Developing this web is not an easy job for oneself, and thus this assignment was
 
 Developing this web is ineed a challenge, but it doesn't stop there because we want to go beyond. We implement some of the bonus spesification that will be explain [here](./docs/bonus.md).
 
+## Run Test
+
+For the sake of load test in the demo, we're bound to run some endpoint and response checker on our local server that can be seen here:
+- [profile](./docs/run_test/profile.png)
+- [feed](./docs/run_test/feed.png)
+
 ## Developers
 
 <div align="center">
 
 > "Small team, big dreams, endless possibilities."
 
-| **Name**                | **NIM**  |
-| ----------------------- | -------- |
+|                        **Name**                         | **NIM**  |
+| ------------------------------------------------------- | -------- |
 | [Maulvi Ziadinda Maulana](https://github.com/maulvi-zm) | 13522122 |
-| [Axel Santadi Warih](https://github.com/AxelSantadi)      | 13522155 |
-| [Mohammad Akmal Ramadan](https://github.com/akmalrmn)  | 13522161 |
+| [Axel Santadi Warih](https://github.com/AxelSantadi)    | 13522155 |
+| [Mohammad Akmal Ramadan](https://github.com/akmalrmn)   | 13522161 |
 
 </div>
 
