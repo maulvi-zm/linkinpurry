@@ -31,7 +31,7 @@ export function ProfilePublic({ profileData }: { profileData: GetProfileResponse
                         </div>
                         <div className="flex items-center justify-between w-full text-center">
                             <div>
-                                <div className="text-lg font-bold">184</div>
+                                <div className="text-lg font-bold">{posts.length}</div>
                                 <div className="text-xs text-muted-foreground">Posts</div>
                             </div>
                             <div>
