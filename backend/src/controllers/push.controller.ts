@@ -3,6 +3,7 @@ import { getPublicKeyRoute, subscribeRoute, unsubscribeRoute } from '../routes/p
 import { saveUserSubscription, deleteUserSubscription, getUserSubscriptions } from '../repositories/push.repo';
 import webpush from 'web-push';
 import { getAllConnections } from '../repositories/connection.repo';
+import { getName } from '../repositories/user.repo';
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY!;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY!;
@@ -142,9 +143,10 @@ export async function sendChatNotification(
     recipientId: bigint,
     message: string
 ) {
+    const name = await getName(senderId);
     await sendPushNotification(recipientId, {
         title: 'New Message',
-        body: `New message from ${senderId}`,
+        body: `New message from ${name}`,
         data: {
             type: 'chat',
             senderId: senderId.toString(),
@@ -158,11 +160,12 @@ export async function sendNewPostNotification(
     postId: bigint
 ) {
     const connections = await getAllConnections(userId);
+    const name = await getName(userId);
 
     const notificationPromises = connections.map((connection: any) =>
         sendPushNotification(connection.connection_from[0].from_id, {
             title: 'New Post',
-            body: `${userId} has a new post`,
+            body: `${name} has a new post`,
             data: {
                 type: 'post',
                 userId: userId.toString(),
