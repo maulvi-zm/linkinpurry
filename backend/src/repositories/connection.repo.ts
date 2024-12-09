@@ -19,6 +19,9 @@ export const getConnectionRequests = async (user_id: bigint) => {
         include: {
             from_user: true,
         },
+        orderBy: {
+            created_at: 'desc'
+        }
     });
 };
 

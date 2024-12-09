@@ -10,6 +10,15 @@ export const customJSONStringify = (obj: any): string => {
     );
 };
 
+export async function getName(userId: bigint): Promise<string | null | undefined> {
+    const user = await prisma.users.findUnique({
+        where: { id: userId },
+        select: { full_name: true }
+    })
+
+    return user?.full_name;
+}
+
 export async function getUserProfilePhotoPath(userId: bigint): Promise<string | null> {
     const user = await prisma.users.findUnique({
         where: { id: userId },
@@ -37,7 +46,7 @@ export async function updateUser(
 }
 
 export async function getAllProfiles(
-    searchQuery: string, 
+    searchQuery: string,
     requesterId: bigint | null,
     offset: number = 0,
     limit: number = 10
@@ -63,9 +72,9 @@ export async function getAllProfiles(
             connection_from: true,
             connection_to: true,
         },
-        skip: offset,   
-        take: limit,     
-        orderBy: {       
+        skip: offset,
+        take: limit,
+        orderBy: {
             id: 'asc'
         }
     });
