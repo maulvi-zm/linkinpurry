@@ -1,11 +1,11 @@
-# Implementasi Bonus
+# Bonus Implementation
 
 <div style="font-size:18px;">
 
-1. Connection recommendation
+1. Connection Recommendation
 </div>
 
-Pada halaman user dan juga feeds, user dapat melihat rekomendasi koneksi yang didapat dari koneksi 2nd and 3rd, menjadikan pengalaman berkoneksi semakin mudah
+On the user and feeds pages, users can see connection recommendations obtained from 2nd and 3rd degree connections, making the connection experience easier.
 
 <Br/>
 
@@ -14,7 +14,7 @@ Pada halaman user dan juga feeds, user dapat melihat rekomendasi koneksi yang di
 2. Typing Indicator
 </div>
 
-Sesuai dengan apa yang ada di spesifikasi, fitur chat dalam web kami sudah dikembangi dengan fitur tambahan yaitu typing indicator, dimana user dapat melihat apakah user lain sedang mengetik pada halaman chat dengannya atau tidak.
+As specified, the chat feature on our website has been enhanced with an additional typing indicator feature, where users can see if another user is typing on the chat page with them.
 
 <Br/>
 
@@ -23,15 +23,24 @@ Sesuai dengan apa yang ada di spesifikasi, fitur chat dalam web kami sudah dikem
 3. Google Lighthouse
 </div>
 
-Sesuai dengan spesifikasi kami juga mengusahakan skor lighthouse yang tinggi, dimana skor yang kami dapat bisa dilihat pada list berikut ini:
+As specified, we also strive for high lighthouse scores, where the scores we obtained can be seen in the following list:
 
-- [Halaman Login](./lighthouse/login.png)
-- [Halaman Register](./lighthouse/register.png)
-- [Halaman Home](./lighthouse/feeds.png)
-- [Halaman Feeds](./lighthouse/feeds.png)
-- [Halaman User](./lighthouse/user.png)
-- [Halaman User(Connected)](./lighthouse/user(connected).png)
-- [Halaman User(Not Connected)](./lighthouse/user(not%20connected).png)
-- [Halaman User(Self)](./lighthouse/user(self).png)
-- [Halaman chat](./lighthouse/chat.png)
-- [Halaman chat(with Other User)](./lighthouse/chat(with%20other%20user).png)
+- [Login Page](./lighthouse/login.png)
+- [Register Page](./lighthouse/register.png)
+- [Home Page](./lighthouse/feeds.png)
+- [Feeds Page](./lighthouse/feeds.png)
+- [User Page](./lighthouse/user.png)
+- [User Page (Connected)](./lighthouse/user(connected).png)
+- [User Page (Not Connected)](./lighthouse/user(not%20connected).png)
+- [User Page (Self)](./lighthouse/user(self).png)
+- [Chat Page](./lighthouse/chat.png)
+- [Chat Page (with Other User)](./lighthouse/chat(with%20other%20user).png)
+
+<Br/>
+
+<div style="font-size:18px;">
+
+4. Caching
+</div>
+
+We also implemented caching to improve the performance and speed of our web application. This ensures that frequently accessed data is stored locally, reducing the need for repeated server requests and enhancing the user experience.
