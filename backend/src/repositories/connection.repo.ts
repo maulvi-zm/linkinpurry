@@ -167,6 +167,22 @@ export const deleteConnection = async (from_id: bigint, to_id: bigint) => {
         },
     });
 
+    // Delete all messages between the two
+    await prisma.chat.deleteMany({
+        where: {
+            OR: [
+                {
+                    from_id,
+                    to_id,
+                },
+                {
+                    from_id: to_id,
+                    to_id: from_id,
+                },
+            ],
+        },
+    });
+
     return 'deleted';
 };
 
