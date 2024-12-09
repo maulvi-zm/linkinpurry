@@ -6,7 +6,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { Message, MessageResponse } from '@/types/chat.type';
 import { chatService } from '@/services/chat.service';
 import { userService } from '@/services/user.service';
-import { Input } from '@/components/ui/input';
 import { IconLink } from "../../../../components/utils/link-icon";
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -265,26 +264,36 @@ export default function Chat() {
             </div>
 
             <div className="rounded-full">
-                <form
-                    onSubmit={handleSubmit}
-                    className="flex items-center gap-2 p-4 max-w-6xl mx-auto"
+            <form
+                onSubmit={handleSubmit}
+                className="flex items-center gap-2 p-4 max-w-6xl mx-auto"
+            >
+                <textarea
+                    value={input}
+                    onChange={(e) => {
+                        setInput(e.target.value);
+                        handleTyping();
+                    }}
+                    placeholder="Type a message..."
+                    rows={1} 
+                    className="flex-grow border border-gray-300 rounded-xl p-2 focus:outline-none focus:border-gray-500 resize-none overflow-y-auto"
+                    style={{
+                        maxHeight: '150px', 
+                    }}
+                    onInput={(e) => {
+                        const target = e.target as HTMLTextAreaElement;
+                        target.style.height = 'auto'; 
+                        target.style.height = `${target.scrollHeight}px`;
+                    }}
+                />
+                <button
+                    type="submit"
+                    className="bg-[#fb6415] text-white rounded-2xl p-2 flex items-center justify-center hover:bg-[#e55b14] disabled:opacity-50"
+                    disabled={!input.trim()}
                 >
-                    <Input
-                        value={input}
-                        onChange={(e) => {
-                            setInput(e.target.value);
-                            handleTyping();
-                        }}
-                        placeholder="Type a message..."
-                    />
-                    <button
-                        type="submit"
-                        className="bg-[#fb6415] text-white rounded-2xl p-2 flex items-center justify-center hover:bg-[#e55b14] disabled:opacity-50"
-                        disabled={!input.trim()}
-                    >
-                        <LucideArrowBigUpDash />
-                    </button>
-                </form>
+                    <LucideArrowBigUpDash />
+                </button>
+            </form>
             </div>
         </div>
     );
