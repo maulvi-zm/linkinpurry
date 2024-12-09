@@ -20,7 +20,7 @@ export function UserConnectionRecommendation({ user, children }: UserCardProps) 
                         <div>
                             <h2 className="text-xl font-semibold">{user.name}</h2>
                             <p className="text-sm text-gray-600 mt-1">
-                                {user.work_history.length > 100
+                                {(user.work_history && user.work_history.length > 100)
                                     ? `${user.work_history.substring(0, 100)}...`
                                     : user.work_history}
                             </p>
