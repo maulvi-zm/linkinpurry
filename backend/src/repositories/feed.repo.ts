@@ -1,6 +1,7 @@
-import prisma from '../utils/prisma';
+import { PrismaClient } from '@prisma/client';
 import { FeedRequest, EditFeed } from '../types/feed.type';
 
+const prisma = new PrismaClient();
 export const createFeed = async (user_id: bigint, feedData: FeedRequest) => {
     const createdFeed = await prisma.feed.create({
         data: {

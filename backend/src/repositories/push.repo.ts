@@ -1,5 +1,7 @@
-import prisma from '../utils/prisma';
+import { PrismaClient } from '@prisma/client';
 import { WebPushSubscription } from '../types/push.type';
+
+const prisma = new PrismaClient();
 
 export async function saveUserSubscription(
     userId: bigint,

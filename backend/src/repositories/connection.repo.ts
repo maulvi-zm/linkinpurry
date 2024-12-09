@@ -1,4 +1,6 @@
-import prisma from '../utils/prisma';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
 
 export const isConnected = async (userId1: string | number | bigint, userId2: string | number | bigint) => {
     const connection = await prisma.connection.findFirst({
