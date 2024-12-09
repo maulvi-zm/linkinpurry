@@ -36,7 +36,12 @@ export async function updateUser(
     });
 }
 
-export async function getAllProfiles(searchQuery: string, requesterId: bigint | null) {
+export async function getAllProfiles(
+    searchQuery: string, 
+    requesterId: bigint | null,
+    offset: number = 0,
+    limit: number = 10
+) {
     const users = await prisma.users.findMany({
         where: {
             OR: [
@@ -58,6 +63,11 @@ export async function getAllProfiles(searchQuery: string, requesterId: bigint | 
             connection_from: true,
             connection_to: true,
         },
+        skip: offset,   
+        take: limit,     
+        orderBy: {       
+            id: 'asc'
+        }
     });
 
     return users;

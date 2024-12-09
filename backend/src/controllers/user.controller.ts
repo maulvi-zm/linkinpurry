@@ -169,13 +169,18 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
 profileRouter.openapi(getAllProfileRoute, async (c) => {
     try {
-        console.log('Fetching all profiles', getCookie(c, 'auth.access-cookie'));
         const user = c.get('user');
         const requester_id = user ? BigInt(user.userId) : null;
 
         const searchQuery = c.req.query('search') || '';
+        const offset = parseInt(c.req.query('offset') || '0');
+        const limit = parseInt(c.req.query('limit') || '10');
 
-        const users = await getAllProfiles(searchQuery, requester_id);
+        const users = await getAllProfiles(
+            searchQuery, 
+            requester_id,
+        
+        );
 
         const profiles = await Promise.all(users.map(async (userProfile) => {
             const is_connected = requester_id ? (await isConnected(userProfile.id, requester_id)) : false;
