@@ -106,11 +106,9 @@ export default function ConnectionRecommendation() {
                 ) : (
                     <ScrollArea className="flex gap-2 flex-col max-h-40 overflow-y-auto">
                         {recommendations.map((user, index) => (
-                            <Link to={'/user/$id'} params={{ id: user.id }} key={index}>
-                                <UserConnectionRecommendation key={user.id} user={user}>
-                                    <ConnectionButton userId={user.id} />
-                                </UserConnectionRecommendation>
-                            </Link>
+                            <UserConnectionRecommendation key={user.id} user={user}>
+                                <ConnectionButton userId={user.id} />
+                            </UserConnectionRecommendation>
                         ))}
                     </ScrollArea>
                 )
