@@ -34,24 +34,24 @@ export const userService = {
         try {
             let url = '/profile';
             const params = new URLSearchParams();
-            
+
             if (query.length > 0) {
                 params.append('search', query);
             }
             params.append('offset', offset.toString());
             params.append('limit', limit.toString());
-    
+
             if (params.toString()) {
                 url += `?${params.toString()}`;
             }
-    
+
             const response: ApiResponse<GetProfileResponse[]> = await api.get(url);
             const data = response.data;
-    
+
             if (!data.success || !data.body) {
                 throw new Error(data.message || 'Failed to fetch users');
             }
-    
+
             return data.body;
         } catch (error) {
             throw handleApiError(error, 'Failed to fetch users');

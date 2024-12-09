@@ -24,34 +24,33 @@ function UserListPage() {
     const [searchTerm, setSearchTerm] = useState('')
     const { isAuthenticated } = useAuth()
 
-    // Create a ref for the intersection observer
     const observerRef = useRef<IntersectionObserver>()
-    // Create a ref for the last user element
+
     const lastUserElementRef = useCallback((node: HTMLDivElement) => {
         if (loading) return
-        
+
         if (observerRef.current) observerRef.current.disconnect()
-        
+
         observerRef.current = new IntersectionObserver(entries => {
             if (entries[0].isIntersecting && hasMore) {
                 loadMoreUsers()
             }
         })
-        
+
         if (node) observerRef.current.observe(node)
     }, [loading, hasMore])
 
     const loadMoreUsers = async () => {
         if (loading || !hasMore) return
-        
+
         setLoading(true)
         try {
             const nextUsers = await userService.getUsers(searchTerm, page * USERS_PER_PAGE, USERS_PER_PAGE)
-            
+
             if (nextUsers.length < USERS_PER_PAGE) {
                 setHasMore(false)
             }
-            
+
             setUsers(prevUsers => [...prevUsers, ...nextUsers])
             setPage(prevPage => prevPage + 1)
         } catch (error) {
@@ -65,7 +64,7 @@ function UserListPage() {
         setSearchTerm(newSearchTerm)
         setPage(1)
         setHasMore(true)
-        
+
         try {
             const result = await userService.getUsers(newSearchTerm, 0, USERS_PER_PAGE)
             setUsers(result)
