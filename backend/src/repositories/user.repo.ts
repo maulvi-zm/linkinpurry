@@ -47,7 +47,6 @@ export async function updateUser(
 
 export async function getAllProfiles(
     searchQuery: string,
-    requesterId: bigint | null,
     offset: number = 0,
     limit: number = 10
 ) {

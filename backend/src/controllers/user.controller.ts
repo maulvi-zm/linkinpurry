@@ -193,9 +193,9 @@ profileRouter.openapi(getAllProfileRoute, async (c) => {
         const limit = parseInt(c.req.query('limit') || '10');
 
         const users = await getAllProfiles(
-            searchQuery, 
-            requester_id,
-        
+            searchQuery,
+            offset,
+            limit
         );
 
         const profiles = await Promise.all(users.map(async (userProfile) => {
