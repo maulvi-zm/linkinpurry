@@ -26,8 +26,13 @@ export const Route = createFileRoute('/_auth-layout/register/')({
     component: RegisterForm,
 })
 
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const formSchema = z.object({
-    username: z.string().min(2).max(50),
+    username: z.string().min(2).max(50).refine((value) => !emailRegex.test(value), {
+        message: "Username cannot be an email",
+    }),
     name: z.string().min(2).max(50),
     email: z.string().email(),
     password: z.string().min(8),

@@ -6,7 +6,9 @@ export const LoginRequestSchema = z.object({
 });
 
 export const RegisterRequestSchema = z.object({
-    username: z.string().min(3),
+    username: z.string().min(3).regex(/^[^@]+$/, {
+        message: "Username cannot be an email",
+    }),
     email: z.string().email(),
     name: z.string(),
     password: z.string().min(8),
