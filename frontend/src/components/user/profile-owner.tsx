@@ -137,7 +137,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                         <div className="flex items-center justify-evenly w-full text-center">
                             <div>
                                 <div className="text-lg font-bold">{posts.length}</div>
-                                <div className="text-xs text-muted-foreground">Postsa</div>
+                                <div className="text-xs text-muted-foreground">Posts</div>
                             </div>
                             <div>
                                 <div className="text-lg font-bold">{profile.connection_count}</div>
