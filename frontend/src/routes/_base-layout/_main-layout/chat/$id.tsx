@@ -8,6 +8,7 @@ import { chatService } from '@/services/chat.service';
 import { userService } from '@/services/user.service';
 import { Input } from '@/components/ui/input';
 import { IconLink } from "../../../../components/utils/link-icon";
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export const Route = createFileRoute('/_base-layout/_main-layout/chat/$id')({
     beforeLoad: async ({ context }) => {
@@ -29,6 +30,7 @@ export default function Chat() {
     const [isTyping, setIsTyping] = useState(false);
     const [receiverName, setReceiverName] = useState("");
     const typingTimeoutRef = useRef<NodeJS.Timeout>();
+    const isMobile = useIsMobile();
 
     const socket = io('http://localhost:3000', {
         transports: ['websocket'],
@@ -207,16 +209,15 @@ export default function Chat() {
                                         </span>
                                     )}
                                     <div
-                                        className={`block p-2 rounded-2xl text-base line-clamp-1 ${msg.user === 'You'
+                                        className={`block p-2 rounded-2xl text-base ${msg.user === 'You'
                                             ? 'bg-[#fb6415] text-white'
                                             : 'bg-gray-200 text-gray-800'
                                             }`}
                                             style={{
-                                                maxWidth: '50ch', // Limit to 50 characters wide
-                                                wordWrap: 'break-word', // Ensure words wrap within the container
-                                                overflowWrap: 'break-word', // Break long words to prevent overflow
+                                                maxWidth: isMobile ? '30ch' : '50ch',
+                                                wordWrap: 'break-word', 
+                                                overflowWrap: 'break-word',
                                             }}
-                                        
                                     >
                                         {msg.message}
                                     </div>
