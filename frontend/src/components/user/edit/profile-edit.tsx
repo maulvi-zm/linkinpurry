@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 interface ProfileEditNamePhotoProps {
     currentName: string
     currentPhotoUrl: string
-    onSave: (name: string, photo: File) => void
+    onSave: (name: string, photo?: File) => void
 }
 
 export function ProfileEditNamePhoto({ currentName, currentPhotoUrl, onSave }: ProfileEditNamePhotoProps) {
@@ -28,6 +28,8 @@ export function ProfileEditNamePhoto({ currentName, currentPhotoUrl, onSave }: P
     const handleSave = () => {
         if (selectedFile) {
             onSave(name, selectedFile)
+        } else {
+            onSave(name)
         }
     }
 

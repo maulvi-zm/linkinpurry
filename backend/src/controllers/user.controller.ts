@@ -2,14 +2,26 @@ import { createAuthRouter, createRouter } from '../utils/router';
 import { getProfileRoute, updateProfileRoute, getAllProfileRoute } from '../routes/user.route';
 import { getUserProfilePhotoPath, updateUser, customJSONStringify, getAllProfiles, getUserProfile } from '../repositories/user.repo';
 import { isConnected } from '../repositories/connection.repo';
-import path from 'path';
-import { getCookie } from 'hono/cookie';
 import redisClient from '../utils/redis';
 import { utapi } from '../utils/utapi';
 import { UploadFileResult } from 'uploadthing/types';
 
 export const updateProfileRouter = createAuthRouter();
 export const profileRouter = createRouter();
+
+const processFilename = (filename: string) => {
+    // Change Space to _
+    const newFileName = filename.replace(/\s/g, '_');
+
+    // Remove all special characters
+    const newFileName2 = newFileName.replace(/[^a-zA-Z0-9.]/g, '');
+
+    // Add timestamp to filename
+    const timestamp = new Date().getTime();
+
+    return `${timestamp}_${newFileName2}`;
+
+}
 
 updateProfileRouter.openapi(updateProfileRoute, async (c) => {
     try {
@@ -24,6 +36,7 @@ updateProfileRouter.openapi(updateProfileRoute, async (c) => {
         const work_history = data.get("work_history");
         const skills = data.get("skills");
         const profile_photo = data.get("profile_photo") as File;
+
 
         let profilePhotoPath: string | undefined;
         if (profile_photo) {
@@ -161,13 +174,18 @@ profileRouter.openapi(getProfileRoute, async (c) => {
 
 profileRouter.openapi(getAllProfileRoute, async (c) => {
     try {
-        console.log('Fetching all profiles', getCookie(c, 'auth.access-cookie'));
         const user = c.get('user');
         const requester_id = user ? BigInt(user.userId) : null;
 
         const searchQuery = c.req.query('search') || '';
+        const offset = parseInt(c.req.query('offset') || '0');
+        const limit = parseInt(c.req.query('limit') || '10');
 
-        const users = await getAllProfiles(searchQuery, requester_id);
+        const users = await getAllProfiles(
+            searchQuery,
+            requester_id,
+
+        );
 
         const profiles = await Promise.all(users.map(async (userProfile) => {
             const is_connected = requester_id ? (await isConnected(userProfile.id, requester_id)) : false;

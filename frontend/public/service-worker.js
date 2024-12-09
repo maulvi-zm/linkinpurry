@@ -8,15 +8,13 @@ self.addEventListener('activate', function (event) {
 
 
 self.addEventListener('push', function (event) {
-    // Check if event.data exists
     if (!event.data) {
-        // console.warn('Push event had no data');
         return;
     }
 
     const data = event.data.json();
 
-    // console.log('Notification data:', data);
+    console.log('Notification data:', data);
     const options = {
         body: data.body,
         icon: '/shell.svg',
@@ -37,7 +35,6 @@ self.addEventListener('push', function (event) {
 self.addEventListener('notificationclick', function (event) {
     event.notification.close();
 
-    // Handle different notification types
     const data = event.notification.data;
 
     event.waitUntil(
@@ -50,7 +47,7 @@ function getRedirectUrl(data) {
         case 'chat':
             return `/chat/${data.senderId}`;
         case 'post':
-            return `//`;
+            return `/feed`;
         default:
             return '/';
     }

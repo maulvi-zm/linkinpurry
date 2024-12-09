@@ -30,9 +30,22 @@ export const userService = {
      * @returns Array of Users if successful
      * @throws Error if retrieval fails
      */
-    getUsers: async (query: string = ''): Promise<GetProfileResponse[]> => {
+    getUsers: async (query: string = '', offset: number = 0, limit: number = 10): Promise<GetProfileResponse[]> => {
         try {
-            const response: ApiResponse<GetProfileResponse[]> = await api.get('/profile' + (query.length > 0 ? `?search=${query}` : ''));
+            let url = '/profile';
+            const params = new URLSearchParams();
+
+            if (query.length > 0) {
+                params.append('search', query);
+            }
+            params.append('offset', offset.toString());
+            params.append('limit', limit.toString());
+
+            if (params.toString()) {
+                url += `?${params.toString()}`;
+            }
+
+            const response: ApiResponse<GetProfileResponse[]> = await api.get(url);
             const data = response.data;
 
             if (!data.success || !data.body) {

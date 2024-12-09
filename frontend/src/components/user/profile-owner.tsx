@@ -69,10 +69,10 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
         }
     }
 
-    const handleNamePhotoChange = async (name: string, photo: File) => {
+    const handleNamePhotoChange = async (name: string, photo?: File) => {
         try {
             const result = await userService.updateProfileGeneral(id, photo, name)
-            setProfile(prev => ({ ...prev, name, avatarUrl: result.profile_photo }))
+            setProfile(prev => ({ ...prev, name: result.name, profile_photo: result.profile_photo }))
 
             toast({
                 title: 'Success',
@@ -136,7 +136,7 @@ export function ProfileOwner({ profileData }: { profileData: GetProfileResponse 
                         </div>
                         <div className="flex items-center justify-evenly w-full text-center">
                             <div>
-                                <div className="text-lg font-bold">184</div>
+                                <div className="text-lg font-bold">{posts.length}</div>
                                 <div className="text-xs text-muted-foreground">Posts</div>
                             </div>
                             <div>
