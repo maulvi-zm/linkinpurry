@@ -169,7 +169,7 @@ export default function Chat() {
     }, [id]);
 
     useEffect(() => {
-        if (messages.length > 0) {
+        if (messages && messages.length > 0) {
             scrollToBottom();
         }
     }, [messages, recipientIsTyping]);
@@ -188,8 +188,8 @@ export default function Chat() {
                 <div className="h-full p-4 space-y-1">
                     {messages.map((msg, index) => {
                         const isSameUserAsPrevious =
-                        index > 0 && messages[index - 1].user === msg.user;
-                        
+                            index > 0 && messages[index - 1].user === msg.user;
+
                         return (
                             <div
                                 key={index}
@@ -212,11 +212,11 @@ export default function Chat() {
                                             ? 'bg-[#fb6415] text-white'
                                             : 'bg-gray-200 text-gray-800'
                                             }`}
-                                            style={{
-                                                maxWidth: isMobile ? '30ch' : '50ch',
-                                                wordWrap: 'break-word', 
-                                                overflowWrap: 'break-word',
-                                            }}
+                                        style={{
+                                            maxWidth: isMobile ? '30ch' : '50ch',
+                                            wordWrap: 'break-word',
+                                            overflowWrap: 'break-word',
+                                        }}
                                     >
                                         {msg.message}
                                     </div>
@@ -264,36 +264,36 @@ export default function Chat() {
             </div>
 
             <div className="rounded-full">
-            <form
-                onSubmit={handleSubmit}
-                className="flex items-center gap-2 p-4 max-w-6xl mx-auto"
-            >
-                <textarea
-                    value={input}
-                    onChange={(e) => {
-                        setInput(e.target.value);
-                        handleTyping();
-                    }}
-                    placeholder="Type a message..."
-                    rows={1} 
-                    className="flex-grow border border-gray-300 rounded-xl p-2 focus:outline-none focus:border-gray-500 resize-none overflow-y-auto"
-                    style={{
-                        maxHeight: '150px', 
-                    }}
-                    onInput={(e) => {
-                        const target = e.target as HTMLTextAreaElement;
-                        target.style.height = 'auto'; 
-                        target.style.height = `${target.scrollHeight}px`;
-                    }}
-                />
-                <button
-                    type="submit"
-                    className="bg-[#fb6415] text-white rounded-2xl p-2 flex items-center justify-center hover:bg-[#e55b14] disabled:opacity-50"
-                    disabled={!input.trim()}
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex items-center gap-2 p-4 max-w-6xl mx-auto"
                 >
-                    <LucideArrowBigUpDash />
-                </button>
-            </form>
+                    <textarea
+                        value={input}
+                        onChange={(e) => {
+                            setInput(e.target.value);
+                            handleTyping();
+                        }}
+                        placeholder="Type a message..."
+                        rows={1}
+                        className="flex-grow border dark:bg-black border-gray-300 rounded-xl p-2 focus:outline-none focus:border-gray-500 resize-none overflow-y-auto"
+                        style={{
+                            maxHeight: '150px',
+                        }}
+                        onInput={(e) => {
+                            const target = e.target as HTMLTextAreaElement;
+                            target.style.height = 'auto';
+                            target.style.height = `${target.scrollHeight}px`;
+                        }}
+                    />
+                    <button
+                        type="submit"
+                        className="bg-[#fb6415] text-white rounded-2xl p-2 flex items-center justify-center hover:bg-[#e55b14] disabled:opacity-50"
+                        disabled={!input.trim()}
+                    >
+                        <LucideArrowBigUpDash />
+                    </button>
+                </form>
             </div>
         </div>
     );
