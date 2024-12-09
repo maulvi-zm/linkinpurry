@@ -1,4 +1,6 @@
-import prisma from '../utils/prisma';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
 
 export const customJSONStringify = (obj: any): string => {
     return JSON.stringify(obj, (_key, value) =>

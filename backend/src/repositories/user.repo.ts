@@ -1,5 +1,6 @@
-import { users } from '@prisma/client';
-import prisma from '../utils/prisma';
+import { PrismaClient, users } from '@prisma/client';
+
+const prisma = new PrismaClient();
 
 
 // Custom JSON serializer to handle BigInt

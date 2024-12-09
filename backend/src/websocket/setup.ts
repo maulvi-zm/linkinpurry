@@ -1,7 +1,9 @@
 import { ServerType } from '@hono/node-server';
 import { Server } from 'socket.io';
 import { sendChatNotification } from '../controllers/push.controller';
-import prisma from '../utils/prisma';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
 
 interface MessagePayload {
     from_id: string;
