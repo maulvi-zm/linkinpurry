@@ -207,10 +207,16 @@ export default function Chat() {
                                         </span>
                                     )}
                                     <div
-                                        className={`block p-2 rounded-2xl text-base ${msg.user === 'You'
+                                        className={`block p-2 rounded-2xl text-base line-clamp-1 ${msg.user === 'You'
                                             ? 'bg-[#fb6415] text-white'
                                             : 'bg-gray-200 text-gray-800'
                                             }`}
+                                            style={{
+                                                maxWidth: '50ch', // Limit to 50 characters wide
+                                                wordWrap: 'break-word', // Ensure words wrap within the container
+                                                overflowWrap: 'break-word', // Break long words to prevent overflow
+                                            }}
+                                        
                                     >
                                         {msg.message}
                                     </div>
