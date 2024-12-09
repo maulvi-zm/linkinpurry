@@ -38,6 +38,10 @@ For the sake of load test in the demo, we're bound to run some endpoint and resp
 - [profile](./docs/run_test/profile.png)
 - [feed](./docs/run_test/feed.png)
 
+## Deployment
+
+Of course if you don't have the resource to start our web from the repo, we have it deployed just in case you want to taste our web, it's just [right around the corner.](https://alluring-imagination-production.up.railway.app)
+
 ## Developers
 
 <div align="center">
