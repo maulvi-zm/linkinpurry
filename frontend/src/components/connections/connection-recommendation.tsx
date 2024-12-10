@@ -8,7 +8,6 @@ import {
 import { ScrollArea } from "../ui/scroll-area"
 import EmptyBox from "./empty-box"
 import { GetProfileResponse } from "@/types/user.type"
-import { Link } from "@tanstack/react-router"
 import { ConnectionButton } from "./connection-button"
 import { useAuth } from "@/hooks/use-auth"
 import { useEffect, useMemo, useState } from "react"
@@ -105,12 +104,10 @@ export default function ConnectionRecommendation() {
                     <EmptyBox text="No connection recommendation" />
                 ) : (
                     <ScrollArea className="flex gap-2 flex-col max-h-40 overflow-y-auto">
-                        {recommendations.map((user, index) => (
-                            <Link to={'/user/$id'} params={{ id: user.id }} key={index}>
-                                <UserConnectionRecommendation key={user.id} user={user}>
-                                    <ConnectionButton userId={user.id} />
-                                </UserConnectionRecommendation>
-                            </Link>
+                        {recommendations.map((user) => (
+                            <UserConnectionRecommendation key={user.id} user={user}>
+                                <ConnectionButton userId={user.id} />
+                            </UserConnectionRecommendation>
                         ))}
                     </ScrollArea>
                 )
