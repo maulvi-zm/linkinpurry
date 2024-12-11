@@ -101,7 +101,7 @@ jobs:
           SERVER_ENDPOINT: ${{ needs.start-server.outputs.server-endpoint }}
 
   load-test-feed:
-    needs: load-test-profile
+    needs: [start-server, load-test-profile]
     if: always() && (needs.load-test-profile.result == 'success' || needs.load-test-profile.result == 'failure')
     runs-on: self-hosted
     steps:
